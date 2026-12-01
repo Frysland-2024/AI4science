@@ -83,3 +83,16 @@
 **本次 2026-11-20 的 GitHub-only 提交仅保存上面的文字结论及证据索引**，没有同步电脑上的大目录、CSV/JSON、脚本、源 PDF、图、原始 RAW、CIF 或本地分支。待设备重新可用后，如确有必要，应对照原始表格和 QA 检查文字中的数值，且仅在研究者指示下将完整可复现产物纳入 Git。保留所有负结果；不要覆写原始测量数据。
 
 **决策：** 接受“尚未定相”的明确负结果；停止靠无限增加假设结构追逐软件评分。保留 Sc-1/Sc-2 不同烧结条件的既定事实。该结论不更改 AI4science 七晶系 PXRD 主线的研究合同、数据集、模型或计算授权。
+
+
+## 7. 2026-12-01 后续局部诊断与 Ti 去向
+
+> **后续独立协作记录；不覆盖 11-19 的历史结果。状态仍为 INCONCLUSIVE / PHASE NOT IDENTIFIED。** 研究者授权按材料化学与元素守恒继续进行有边界的本地探索；七晶系 PXRD 毕设不变。
+
+- 11-22 本地角域留出竞争未找到可靠单胞/第二胞，11-23 COD 元素限定筛查亦未定相；详见 `verification_sc/angular_holdout/竞争假设检验总结_20261122.md` 和 `verification_sc/cod_search_match_20261123/COD_SEARCH_MATCH_REPORT.md`。
+- 12-01 本地 `peak_family_diagnostics_20261201/RESULTS.md`：62 对共同峰的九种积分条件不能稳定分离峰族；33° 局部双分量模型有改善但宽度触及边界，未证明独立反射或物相。
+- 12-01 `chemistry_constrained_20261201/RESULTS.md`：NaScO₂（层状/立方代理）+ 金红石、NaScTiO₄ + 金红石及平均层状固溶代理均不支持主要实验谱。27.434° 金红石主峰附近无明显峰，不等于所有 TiO₂ 被排除。
+- 12-01 `ti_sink_freudenbergite_20261201/RESULTS.md`：1977 年 Pies/Weiss Landolt-Börnstein e1184 的二手索引列出 Na₂Sc₂Ti₆O₁₆，但尚未取得原始 Sc 结构或实验粉末表。基于 Ishiguro 等 (1978) Fe 基 Freudenbergite 实验坐标构建 Sc 代理（AMCSd 0009624；https://www.mindat.org/min-1608.html ），不将其视为已知 Sc 实验结构。条件守恒式 0.25 NaScTiO₄ + 0.125 Na₂Sc₂Ti₆O₁₆ = Na₀.₅Sc₀.₅TiO₃，不需要金红石或 Na 损失。未调晶胞代理的理论 ≥5% 线一对一 ±0.15° 匹配 19/41、18/41，包含 14.27、15.08、24.47、32.96° 等，但大量理论强线未匹配。局部网格下守恒模型全谱相对 L2 残差 0.708183/0.671323（NaScTiO₄ 单相对照 0.968343/0.962191），历史角域留出残差 0.659941/0.617783；宽度触及上限。此为探索性代理筛查，非 Rietveld Rwp，非相分数，不确认物相。
+- **下一步科学问题：** Ti 的归宿。优先追溯 Na₂Sc₂Ti₆O₁₆ 原始文献、晶胞和粉末衍射表，以实际 Sc 数据检验而非扩大代理自由度。无完整三元相图、热力学或新实验表征，不能确定反应路径。
+
+本次 Git 仅同步摘要及本地证据索引；上述目录、源数据、脚本、图、CSV/JSON 保存在原 Windows 路径 `E:\AI4science\milly_ceramics_xrd_20261023\analysis_reproduction\verification_sc\` 下，未上传至 Git。未修改冻结果。
