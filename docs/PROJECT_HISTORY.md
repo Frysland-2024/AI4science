@@ -4,6 +4,12 @@ This file is the **public, concise history** of how the PXRD project evolved. It
 
 For current scientific claims, use [CURRENT_STATE.md](CURRENT_STATE.md) and the tracked result reports. History explains *how the project changed*; it does not override the current state.
 
+## 2026-12-01: 陶瓷 XRD 协作结项与科研方法复盘
+
+**研究者反思（非新增实验结果）：** 用户认为这次转向材料学家的思考方式是一次有价值的成功经验。根据现有记录回溯，前期大量结构搜索、索引和谱图匹配无法可靠确定物相；后期从名义组成、烧结过程、元素守恒和可能的反应产物出发，追踪 Na–Sc–Ti–O 历史合成文献，找到 Reid & Sienko (1967) 关于相同名义组成的直接合成先例，再用计算检验候选物相。关键是领域知识约束假设空间，而非无止境增加搜索规模。负结果用于缩小假设空间，不能被当作所有结构均不可能的证明。计算工具服务于材料学问题，不能以自由拟合替代结构证据；停止条件应服从真实证据和协作目标。此为依据已有研究记录重建的方法转折，不宣称准确还原研究者当时的每一步心理过程，也不把共同发现归为独占成果。
+
+**结项决定：** 个人 Milly/YIXIN 协作任务已完成交付，不再主动推进。见[证据与交接](MILLY_SC_XRD_NEGATIVE_RESULTS_2026-11-19.md#2026-12-01-closure-and-handoff)。冻结 PXRD 分类主线不变。
+
 ## 2026-11-19: Anthropic 的光谱研究与通用科研 Agent——“手与脑子”以及野牛问题的延续
 
 **记录类型：研究者对 AI4Science 科学方法、工具分工和人机理解边界的阶段性反思；不是新实验结果、已证实的产业趋势或对当前 PXRD 主线的修改。** 本次讨论延续 [2026-11-10 的 Vibe Research / 野牛反思](#2026-11-10-vibe-research-的双刃剑自己不知道不理解的能力思考时间与野牛)，外部研究与研究者观点严格分开记录。

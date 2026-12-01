@@ -1,5 +1,7 @@
 # Milly 的 Sc 陶瓷 XRD：2026-11-19 负结果与证据边界归档
 
+> **Historical record:** The negative findings below remain valid as dated evidence. Their earlier inconclusive status is superseded by the provisional 2026-12-01 assessment at the end. Personal assistance is CLOSED / HANDED OFF; no new work is authorized.
+>
 > **记录日期：** 2026-11-20（整理 2026-11-19 本机分析与讨论）
 >
 > **结论状态：INCONCLUSIVE / PHASE NOT IDENTIFIED。** 现有计算未给出可信的 Sc 物相鉴定；这不是证明“无解”，也不是确认任一种猜测副相。本文记录已经执行过的工作、可复核的数字及其限制，不申请继续运行或新增实验。
@@ -104,3 +106,14 @@
 - Avdeev 等 1998 ECM 报告 https://xray.cz/ecm-cd/ecm/abstract/all/259.htm 列出 Na₉ScTi₁₀O₂₆ 实验晶胞 C2/m, a=37.559, b=2.979, c=9.443 Å, beta=93.66°；1999 年原始精修论文 44(4),536–539。未取得坐标。该相是独立富 Ti 候选，但需其他富 Sc 相满足名义元素守恒。
 - 本机 `ti_sink_freudenbergite_20261201/literature_followup/` 下新增固定峰列随机平移对照及 Na₉ScTi₁₀O₂₆ 晶胞几何检验，未扩大代理拟合。±0.15° 低角 10–26° 代理线均匹配 4/4，3000 次循环平移随机平均 0.73/0.77，达到观察值比例约 1.5%/1.4%；26–80° 15/37、14/37 对比随机平均 12.30/12.26。候选与区域为历史事后选择，非正式显著性检验。Na₉ScTi₁₀O₂₆ 几何允许反射合并后 293 条，63/64 个实验特征匹配对比随机 55.17/55.34；高角匹配与随机接近，不能据此定相。运行成功，脚本、CSV、输入哈希及文献获取边界已保存本地，未上传原始数据。
 - 优先获取 1995 年原文（或真实 Sc 粉末衍射数据），不扩大代理结构参数。状态仍 INCONCLUSIVE / PHASE NOT IDENTIFIED。冻结主线不变。
+
+## 2026-12-01 closure and handoff
+
+**Owner decision: CLOSED / HANDED OFF.** Personal ceramic-XRD assistance (2026-10-23 to 2026-12-01) is complete and delivered. This is not closure of the laboratory's entire project or definitive phase confirmation.
+
+- La/Eu/Ho/Lu structural comparisons were delivered. Ho2Ti2O7 and Lu2Ti2O7 were proposed as pyrochlore candidates for additional reflections, not quantified phases.
+- Reid & Sienko (1967), [DOI 10.1021/ic50048a028](https://doi.org/10.1021/ic50048a028), p. 322, directly reports that attempted synthesis of Na2Sc2Ti4O12 (equivalent to nominal Na0.5Sc0.5TiO3) yielded Na2Sc2Ti6O16 and NaScTiO4. The measured Na2Sc2Ti6O16 cell is a=12.442, b=3.845, c=6.578 angstrom, beta=107.49 degrees. The NaScTi3O8-type model uses this cell and proxy atomic coordinates; exact structure not confirmed.
+- Final local assessment: NaScTi3O8-type and Sc2TiO5 have strong candidate support; NaScTiO4 has limited additional support. The three-phase combination is the best of four tested candidate sets, not a unique solution. Fixed-parameter Le Bail Rwp=17.90% and 16.59% for Sc-1 (1175 C) and Sc-2 (1200 C). Relative peak intensities remain imperfect. The delivery plot's individual simulated profiles are independently normalized references, not additive Le Bail phase contributions or weight fractions. No definitive phase assignment, quantitative phase fractions, measured sodium loss, or fourth phase is claimed.
+- Handoff: owner updated the collaboration document and delivered the comparison PDF and 1967 paper. YIXIN stated that he had independently found the Na2Sc2Ti6O16 main phase the preceding week, acknowledged the fitting and said he would read and organize the results for Milly. Credit: independent literature-based corroboration, candidate secondary-phase investigation and full-pattern comparison; not exclusive priority for main-phase discovery. No claim about prior secondary-phase work by the collaborator or guaranteed authorship. Communication evidence is from owner-provided screenshots, not an independent Feishu audit.
+- Local evidence remains under `E:/AI4science/milly_ceramics_xrd_20261023/analysis_reproduction/verification_sc/`: `YIXIN_MILLY_PROJECT_CLOSURE_20261201.md`, `reid1967_final_hypothesis_validation_20261201/FINAL_ASSESSMENT.md`, `RESULTS.md` in that same final-validation directory, and `YIXIN_continuous_phase_delivery/` therein. Delivery PDF remains in the local desktop YIXIN_XRD_Continuous folder. Raw data, licensed papers, collaborator communications and local artifacts are not uploaded.
+- No proactive literature search, candidate enumeration, fitting, experiments or follow-up. Any new collaboration request requires a separate explicit owner decision. See [methodological retrospective](PROJECT_HISTORY.md#2026-12-01-陶瓷-xrd-协作结项与科研方法复盘). The separate frozen PXRD classification thesis and machine-readable execution state are unchanged.
