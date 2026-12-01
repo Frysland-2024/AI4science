@@ -96,3 +96,11 @@
 - **下一步科学问题：** Ti 的归宿。优先追溯 Na₂Sc₂Ti₆O₁₆ 原始文献、晶胞和粉末衍射表，以实际 Sc 数据检验而非扩大代理自由度。无完整三元相图、热力学或新实验表征，不能确定反应路径。
 
 本次 Git 仅同步摘要及本地证据索引；上述目录、源数据、脚本、图、CSV/JSON 保存在原 Windows 路径 `E:\AI4science\milly_ceramics_xrd_20261023\analysis_reproduction\verification_sc\` 下，未上传至 Git。未修改冻结果。
+
+
+### 12-01 文献追溯及固定峰列对照
+
+- 取得新的二手结构族证据：Komissarova, L.N., *Inorganic and Analytical Chemistry of Scandium* (2001), p.71 Table 8（https://ru.djvu.online/file/RSZ3LmuaF15yV ）的在线 OCR 将约简式 NaScTi₃O₈（OCR 为 NaScTijOg，结合 Pies/Weiss 化学式索引解读）列为单斜 Freudenbergite 型，并引参考文献 888：Nalbandyan V.B., Medvedeva L.I., Ivleva T.I., Тройные оксиды натрия, скандия и титана, Ж. неорган. химии 40(3), 403–408 (1995)，ChemInform 索引 https://doi.org/10.1002/chin.199534025 。尚未获取原文或核对该书页面图像，未获得实测 Sc 晶胞/坐标/粉末表。MSU 馆藏目录 https://www.chem.msu.ru/rus/jlib/cyr/269/39.html 确认该期，无全文。此为结构族线索升级，不确认样品物相。
+- Avdeev 等 1998 ECM 报告 https://xray.cz/ecm-cd/ecm/abstract/all/259.htm 列出 Na₉ScTi₁₀O₂₆ 实验晶胞 C2/m, a=37.559, b=2.979, c=9.443 Å, beta=93.66°；1999 年原始精修论文 44(4),536–539。未取得坐标。该相是独立富 Ti 候选，但需其他富 Sc 相满足名义元素守恒。
+- 本机 `ti_sink_freudenbergite_20261201/literature_followup/` 下新增固定峰列随机平移对照及 Na₉ScTi₁₀O₂₆ 晶胞几何检验，未扩大代理拟合。±0.15° 低角 10–26° 代理线均匹配 4/4，3000 次循环平移随机平均 0.73/0.77，达到观察值比例约 1.5%/1.4%；26–80° 15/37、14/37 对比随机平均 12.30/12.26。候选与区域为历史事后选择，非正式显著性检验。Na₉ScTi₁₀O₂₆ 几何允许反射合并后 293 条，63/64 个实验特征匹配对比随机 55.17/55.34；高角匹配与随机接近，不能据此定相。运行成功，脚本、CSV、输入哈希及文献获取边界已保存本地，未上传原始数据。
+- 优先获取 1995 年原文（或真实 Sc 粉末衍射数据），不扩大代理结构参数。状态仍 INCONCLUSIVE / PHASE NOT IDENTIFIED。冻结主线不变。
