@@ -50,6 +50,21 @@ Tier C / D 只有在审稿人、读者或内部核查**明确询问统计审计�
 
 边界：模拟域证据来自已使用 Test 的 post-main 补充实验，说明相同预算下性能提高，不证明节省了多少母结构；RRUFF-301 是已完成的历史 few-shot 证据，不是 zero-shot 或当前正式外部基准，且绝对准确率仍有限。此规则仅改变表达优先级，不改变冻结结果、评估协议、项目状态或科研贡献归属。
 
+
+### 1.2 发表价值的评价尺度：约 5 个百分点不是天然不足（2026-12-02，owner decision）
+
+**不以主观设定的最低提升幅度否定科研成果。** PXRD / XRD 机器学习领域已发表工作中存在约 5 个百分点的分类性能改善；这种量级可以成为有意义的研究结果，但不是通用发表门槛或录用保证。评价应结合科学问题、方法贡献、匹配基准、公平评估、稳定性、外部域证据及局限性。
+
+同行文献参照（非同一 benchmark，不作直接性能排名）：
+
+- Schopmans, Reiser & Friederich, *Digital Discovery* 2 (2023), 1414–1424, [DOI: 10.1039/D3DD00071K](https://doi.org/10.1039/D3DD00071K)：可检索论文正文显示 ResNet-10 与 ResNet-50 的 ICSD test accuracy 分别为 73.4% 与 79.3%，即 +5.9 pp；这是架构规模比较，不等同于本项目的同源关系监督对照。
+- *Interpretable X-ray diffraction spectra analysis using confidence evaluated deep learning enhanced by template element replacement*, *npj Computational Materials* 11, 281 (2025), [DOI: 10.1038/s41524-025-01743-x](https://doi.org/10.1038/s41524-025-01743-x)：可检索的出版方摘要报告分类准确率改善约 5%；仅凭摘要不能确定是相对百分比还是绝对百分点，不将其记作 +5 pp。
+- Owner 提供的其余待核验线索：Oviedo et al. (2019)、Tiong et al. (2020)、opXRD (2025)，以及 Schopmans et al. 其他比较中的提升数值。正式引用前核查原文、实验条件和计算口径；本轮未能打开上述两篇论文的完整出版方正文，以上核对限于可检索正文片段、表中数值及摘要。
+
+**本项目的评价修正：** 冻结的五组 matched-seed Dynamic ERM vs Dynamic JS 模拟单因素 OOD 主结果为 Macro-F1 0.65074 → 0.70534（+5.46 pp），不应仅因增幅约 5 pp 而低估其潜在发表价值。结合 RRUFF-301 few-shot、CNRS-318 及各自证据边界评价完整方法贡献；不得将 Macro-F1 与同行 Accuracy 视为同一指标，也不得据此保证发表或声称优于同行。保留 §1.1 的相对提升表达规范，同时保留绝对值、百分点及必要的不确定性。
+
+本记录仅修正科研评价尺度，不改变冻结结果、项目状态、论文 LOW 优先级、V11 DEFERRED 状态或实验执行授权。
+
 ---
 
 ## 2. Tier A — community-standard performance（主结果层）
