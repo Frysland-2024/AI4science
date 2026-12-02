@@ -2,7 +2,8 @@
 
 **状态：** 当前有效，适用于 `Frysland-2024/AI4science` 的 PXRD 同源关系监督分类项目  
 **首次生效：** 2026-08-28  
-**汇报边界修订：** 2026-09-13
+**汇报边界修订：** 2026-09-13  
+**对外成果表达修订：** 2026-12-02
 
 ## 1. 总原则
 
@@ -25,6 +26,29 @@ Tier D — engineering / reproducibility：本地保存，不做结果汇报
 这里的“常规汇报”包括：论文 Results 主文、项目总结、技术报告和对外 README headline。
 
 Tier C / D 只有在审稿人、读者或内部核查**明确询问统计审计、复现或工程执行问题**时才调出。
+
+---
+
+### 1.1 对外成果表达：优先相对基准提升（2026-12-02，owner decision）
+
+对申请材料（CV、Form 4、研究计划中的既有成果）、项目简介、汇报 PPT、摘要及简短 headline，**默认优先报告相对于匹配基准模型的相对提升（relative improvement over the baseline），而不是单独报告绝对分数或百分点差**。明确基准、指标、实验域及必要的评价条件；百分比必须注明是 relative improvement，不得混淆为 percentage points。
+
+对越高越好的指标，relative improvement (%) = 100 × (proposed − baseline) / baseline。当跨数据预算总结时，默认先用各预算的模型平均分计算相对提升，再对预先定义的全部预算等权平均；注明平均口径，不只挑选最有利的预算。基准为零时不计算相对提升。正式科研结果表、图及复现材料继续完整保留基准/改进模型绝对值、百分点差及适用的不确定性；在绝对性能较低或其他重要限制影响解释时，不得用相对百分比掩盖该限制。
+
+**已核实的 PXRD 表达示例（匹配 Dynamic ERM vs Dynamic JS，非新实验）：**
+
+| 实验 | 指标与预算 | 各预算相对提升 | 等权平均相对提升 |
+|---|---|---|---:|
+| 模拟域母结构预算补充实验 | 单因素 OOD Macro-F1；10/25/50/100% 独立训练母结构 | 12.99% / 9.96% / 7.18% / 8.35% | **9.62%（约 10%）** |
+| RRUFF-301 真实域历史 few-shot | locked-test Accuracy；每类 1/2/5 个标注样本 | 12.85% / 15.65% / 15.86% | **14.79%（约 15%）** |
+
+数据来源：[母结构预算原始结果 JSON](../xrd_robustness/reports/parent_budget_efficiency/results.json)、[RRUFF-301 few-shot 原始结果 JSON](../xrd_robustness/reports/rruff301_fewshot_results.json)。两个百分比是不同指标、不同任务的预算等权平均，不能合并为一个总提升。
+
+推荐简洁英文表述：
+
+> Compared with the matched baseline, the proposed method achieved average relative improvements of approximately 10% in simulated OOD Macro-F1 and 15% in real-domain few-shot classification accuracy across the respective data budgets.
+
+边界：模拟域证据来自已使用 Test 的 post-main 补充实验，说明相同预算下性能提高，不证明节省了多少母结构；RRUFF-301 是已完成的历史 few-shot 证据，不是 zero-shot 或当前正式外部基准，且绝对准确率仍有限。此规则仅改变表达优先级，不改变冻结结果、评估协议、项目状态或科研贡献归属。
 
 ---
 
