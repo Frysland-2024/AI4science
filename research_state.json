@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "date": "2026-12-04",
   "direction": "PXRD seven-crystal-system classification",
   "execution": "DEFERRED",
@@ -8,7 +8,7 @@
   "issue55": "OPEN_DEFERRED",
   "benchmark": "RRUFF-Cu1011",
   "stages": {
-    "cuifa_stage0": "NOT_RUN",
+    "target_stage0": "NOT_RUN",
     "hpo": "NOT_RUN",
     "confirmation": "NOT_RUN",
     "final_training": "NOT_RUN",

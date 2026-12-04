@@ -68,7 +68,7 @@ def main():
     for name in ("README.md","AGENTS.md","LICENSE","THIRD_PARTY_NOTICES.md","CITATION.md"):
         p=ROOT/name
         if p.is_file():files[p]=p.relative_to(ROOT).as_posix()
-    for name in ("CURRENT_STATE.md","PROJECT_HISTORY.md","SIMULATOR_V11_READINESS_20261103.md","STRUCTURE_LIBRARY_154975_TRAINING_ADAPTER.md","PXRD_CNN11_V10_NUMERICAL_DECISION_20261103.md"):
+    for name in ("CURRENT_STATE.md","PROJECT_HISTORY.md","SIMULATOR_V11_READINESS_20261103.md","STRUCTURE_LIBRARY_154975_TRAINING_ADAPTER.md","PXRD_CNN11_V10_NUMERICAL_DECISION_20261103.md","RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md"):
         p=ROOT/"docs"/name
         if p.is_file():files[p]=p.relative_to(ROOT).as_posix()
     if not args.source_only:
@@ -76,7 +76,7 @@ def main():
             files[p]="reference_windows_resnet_joint/"+p.name
         for p in sorted((ROOT/"_local"/"resnet_joint_20261103"/"protocols").glob("*.json")):
             files[p]="reference_windows_resnet_joint/protocols/"+p.name
-    for name in ("verify_payload.py","verify_peak_cache.py","one_click_v11.py","v11_prefetch.py","smoke_prefetch.py","start_server.sh","start_windows.ps1","windows_cuda_smoke.py","hpo_handoff.py","research_status.py","train_microbatch.py","benchmark_windows_v11.py","preflight.sh","build_peak_tables.sh","setup_linux.sh","README.md","payload_contract.py","verify_source_snapshot.py","create_migration_bundles.py","gradient_gate_v11_train_108478.json","gradient_gate_v11_v9style_train_108478.json"):
+    for name in ("verify_payload.py","verify_peak_cache.py","one_click_v11.py","cloud_budget.py","phase2_delivery.py","v11_prefetch.py","smoke_prefetch.py","start_server.sh","start_windows.ps1","windows_cuda_smoke.py","hpo_handoff.py","research_status.py","train_microbatch.py","benchmark_windows_v11.py","preflight.sh","build_peak_tables.sh","setup_linux.sh","README.md","payload_contract.py","verify_source_snapshot.py","create_migration_bundles.py","gradient_gate_v11_train_108478.json","gradient_gate_v11_v9style_train_108478.json"):
         p=ROOT/"server_migration"/name
         if not p.is_file():raise RuntimeError(f"Missing current-worktree migration source: {p}")
         files[p]=p.relative_to(ROOT).as_posix()

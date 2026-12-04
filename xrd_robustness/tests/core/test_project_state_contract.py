@@ -53,6 +53,7 @@ def test_public_report_directory_matches_positive_allowlist() -> None:
     } == {
         "RESULTS.md",
         "PARENT_BUDGET_EFFICIENCY.md",
+        "v11_train_only_init_gradients_20261109.json",
         "simulated_test_results.json",
         "rruff301_fewshot_results.json",
         "validation_results.json",
