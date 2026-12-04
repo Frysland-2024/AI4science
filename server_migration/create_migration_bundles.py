@@ -97,6 +97,9 @@ def main():
         dirty=git("status","--porcelain","--untracked-files=normal","--",*rels)
         if dirty:
             raise RuntimeError("Source-only snapshot has uncommitted included files: "+dirty)
+    for file in files:
+        if file.suffix == ".sh" and b"\r" in file.read_bytes():
+            raise RuntimeError(f"Linux script must have LF line endings: {file}")
     code_path=DEST/("source_snapshot_current.zip" if args.source_only else "source_snapshot.zip")
     temporary=code_path.with_name(code_path.name+".partial")
     manifest_files={

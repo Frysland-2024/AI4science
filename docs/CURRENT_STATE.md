@@ -37,7 +37,7 @@
 
 **Planning arithmetic, not measured or approved:** 8 x 50 + 2 x 100 + 3 x 100 = 900 full parent epochs (97,630,200 Train-parent exposures before early stopping), up to 90 six-profile Validation passes (12,552,300 profile-parent exposures). GPU-hours = (97,630,200 / measured Train parents/s + 12,552,300 / measured Validation profile-parents/s)/3600, plus reserve and other costs. Core estimate excludes optional ERM cost; budget it separately if approved. No rental, GPU-hours or execution authorized.
 
-**Readiness boundary:** current runner has a hardware-specific HPO approval gate and serial JS-only execution. Target-neutral approval, final budget enforcement and locked scoring/export need implementation/verification. Legacy state key `cuifa_stage0` remains NOT_RUN until a reviewed target-neutral schema migration. Issue #55 remains the tracker. This direction supersedes prior HPO-study requirements and additional comparison tracks, not integrity gates or execution pause.
+**Readiness boundary:** the cloud-readiness implementation candidate supports a target-neutral approval schema, persistent estimated billing limits, safe training/panel pauses, and separately gated Test/RRUFF scoring and export. The runner remains serial JS-only. Real target Stage 0, provider billing stop, end-to-end actual scoring, and independent review remain outstanding; execution stays DEFERRED. See server_migration/README.md for the candidate interface. Issue #55 remains the tracker.
 
 ## Historical technical receipts and decisions (non-operative)
 
