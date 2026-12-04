@@ -42,11 +42,13 @@ The old freeze is archived.
 
     def test_structured_status_source_does_not_require_legacy_heading(self):
         state = {
-            "schema": 1,
+            "schema": 2,
             "date": "2026-11-21",
             "direction": "PXRD seven-crystal-system classification",
-            "results": "FROZEN",
-            "manuscript_priority": "LOW",
+            "phase1_status": "COMPLETE",
+            "phase1_results": "FROZEN",
+            "phase2_status": "INCOMPLETE",
+            "manuscript_status": "BLOCKED_PENDING_PHASE2",
             "execution": "DEFERRED",
             "local_preflight": "PASS",
             "issue61": "CLOSED_LOCAL_SCOPE",
@@ -126,6 +128,10 @@ The old freeze is archived.
     def test_unrun_v11_completion_fails(self):
         self.put("README.md", "RRUFF-Cu1011. V11 training completed.\n")
         self.assertTrue(any("claimed complete" in x for x in self.issues()))
+
+    def test_phase1_standalone_paper_claim_fails(self):
+        self.put("README.md", "RRUFF-Cu1011. Phase 1 is sufficient for a standalone paper.\n")
+        self.assertTrue(any("overclaimed" in x for x in self.issues()))
 
     def test_broken_link_fails(self):
         self.put("README.md", "RRUFF-Cu1011. [missing](docs/nonexistent.md)\n")

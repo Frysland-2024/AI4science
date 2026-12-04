@@ -1,8 +1,8 @@
 # Measurement-Equivalence Supervision from Simulator Provenance for PXRD Classification
 
-**Status:** manuscript scaffold with completed simulated, RRUFF-301 few-shot and CNRS-318 zero-shot results; figures and source-backed prose remain in progress.
+**Status:** Historical Phase 1 scaffold / interim research notes only. Not a standalone manuscript and not ready for writing or submission. The complete paper requires completed Phase 2 (V10-V11) results and evidence review. Phase 2 execution is deferred; see [current state](../docs/CURRENT_STATE.md).
 
-**Updated:** 2026-08-29
+**Original scaffold:** 2026-08-29; **scope corrected:** 2026-12-04
 
 **Result source:** [`reports/RESULTS.md`](reports/RESULTS.md)  
 **Evidence / framing closure:** [`../docs/PXRD_EVIDENCE_CLOSURE.md`](../docs/PXRD_EVIDENCE_CLOSURE.md)

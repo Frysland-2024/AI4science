@@ -4,6 +4,8 @@
 **日期：2026-09-29**  
 **作用：** 统一 README、论文、技术报告与后续公开说明中的项目定位。
 
+**2026-12-04 scope clarification:** This framing describes the completed Phase 1 method and interim evidence (through V9), not a complete standalone paper. The project requires Phase 2 (V10-V11) scale-up, optimization and competitive real-domain evaluation before manuscript writing; Phase 2 execution is deferred. See [current state](CURRENT_STATE.md).
+
 ## 1. 一句话定位
 
 > **本项目是 PXRD 七晶系监督学习方法研究：利用在线模拟器保留的母结构 provenance，把同一晶体结构在不同测量条件下生成的谱视为 measurement-equivalent views，并将这种同源关系转化为额外监督。**

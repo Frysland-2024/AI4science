@@ -5,8 +5,9 @@
 This guide is a navigation layer—not a replacement for the frozen experiment files or result reports. The [README](../README.md) gives the shortest overview; [CURRENT_STATE.md](CURRENT_STATE.md) is authoritative on scientific status.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-11-21):** PXRD seven-crystal-system classification. Results: **FROZEN**; manuscript priority: **LOW**; V11 execution: **DEFERRED**.
+**Research status (2026-12-04):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
+- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
 - Prospective benchmark: **RRUFF-Cu1011**.
 - Cuifa Stage 0: NOT_RUN; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
@@ -23,7 +24,7 @@ This guide is a navigation layer—not a replacement for the frozen experiment f
 
 **Intervention:** keep the standard two-view cross-entropy objective and add **Jensen–Shannon consistency between the two predicted class distributions**. Compare against a **matched two-view Dynamic ERM** baseline, not a one-view baseline.
 
-**Conclusion supported by the completed study:** the additional relationship-supervision term improves simulated OOD Macro-F1, the observed RRUFF-301 few-shot adaptation curve and the directional CNRS-318 zero-shot comparison. Absolute CNRS performance remains low and uncertain.
+**Conclusion supported by the completed first phase:** the additional relationship-supervision term improves simulated OOD Macro-F1, the observed RRUFF-301 few-shot adaptation curve and the directional CNRS-318 zero-shot comparison. Absolute CNRS performance remains low and uncertain.
 
 The simulator acts as both a **data generator** and a **relationship supervisor**. This is the method framing; JS divergence, online augmentation and ResNet are established components.
 
@@ -60,7 +61,7 @@ The controlled difference is **the loss term**. Both methods use the same parent
 
 For the exact mathematical implementation and fairness checks, use the [method-detail audit](PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md). For the physical construction and limits of measurement transformations, see [simulation config](../xrd_robustness/configs/simulation.method_transfer.frozen.json) and [perturbation evidence](PXRD_PERTURBATION_EVIDENCE.md).
 
-## Completed evaluation settings (frozen evidence, not new evaluation tasks)
+## Phase 1 completed evaluation settings (interim evidence, not new evaluation tasks)
 
 | Domain | Setup | What it does—and does not—show |
 |---|---|---|
@@ -86,7 +87,7 @@ The **ResNet implementation is adapted from ML4pXRDs** under the [third-party no
 
 ## Current scope and historical tracks
 
-- **Active main project:** [xrd_robustness](../xrd_robustness/) — preserve completed classification comparisons; V11 plans are technical references subject to current status and separate authorization. For active status, use [CURRENT_STATE](CURRENT_STATE.md).
+- **Active main project:** [xrd_robustness](../xrd_robustness/) — preserve Phase 1 classification comparisons; Phase 2 scale-up and competitive evaluation are necessary for the complete research contribution, with execution deferred subject to separate authorization. For active status, use [CURRENT_STATE](CURRENT_STATE.md).
 - **Archived / inactive numerical-inversion research:** [xrd_inversion](../xrd_inversion/) contains forward-model / recoverability gates; its formal report records **288/288** clean P2-R successes while other nominal-start and nuisance diagnostics fail. **No neural training** was run for those numerical gates, and this is **not** evidence of a validated real-domain ML inversion model.
 - **PR #46 inversion benchmark:** partial synthetic exploration: 42 models, 8,085 primary rows, q-accuracy gate **0/42**, per-DOF cell-MAE constraint **41/42**. PR43 test parents were already opened; new-architecture stress and real RRUFF validation were not run. It does not establish method superiority.
 - **Completed supplementary study:** [parent-structure efficiency results](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) — 40 models across four independent-parent budgets. JS performs better at each matched budget, but no quantitative parent saving is demonstrated; this reuses a previously evaluated Test.
