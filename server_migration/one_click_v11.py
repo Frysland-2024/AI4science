@@ -24,7 +24,7 @@ from dataclasses import asdict
 from v11_prefetch import V11PairPrefetchPool, iter_prefetched_batches, enqueue_train_lookahead
 from train_microbatch import paired_optimizer_step
 from payload_contract import PAYLOAD_CONTRACT_VERSION
-from cloud_budget import CloudBudget, load_approved_budget_config
+from cloud_budget import CloudBudget, load_approved_budget_config, LocalTimeBudget, load_local_time_approval
 
 ROOT=Path(os.environ.get("AI4SCIENCE_ROOT", str(Path(__file__).resolve().parents[1]))).resolve()
 XRD=ROOT/"xrd_robustness"
@@ -2275,6 +2275,8 @@ def main():
     parser.add_argument("--validation-bf16",action="store_true",help="Opt-in only after BF16 vs FP32 Validation parity checks")
     parser.add_argument("--max-gpu-hours",type=float,default=12.0,
                         help="Per-invocation session cap, checked between full optimizer steps; resume-safe")
+    parser.add_argument("--execution-target",choices=["cloud","local"],default="cloud",
+                        help="Explicit local uses owner time cap only; cloud retains rental budget")
     parser.add_argument("--cloud-budget-config",type=Path,default=None,
                         help="JSON cloud rental, caps, billing start and mock/none instance-stop settings; required for run/final")
     parser.add_argument("--stage0-receipt",type=Path,default=None,
@@ -2284,7 +2286,9 @@ def main():
     parser.add_argument("--final-approval",type=Path,default=None,
                         help="Independent final training approval bound to Stage0, frozen recommendation and contract SHA")
     args=parser.parse_args()
-    if args.mode in ("run", "final") and args.cloud_budget_config is None:
+    if args.execution_target=="local" and args.cloud_budget_config is not None:
+        parser.error("Local execution does not accept cloud rental budget")
+    if args.mode in ("run", "final") and args.execution_target=="cloud" and args.cloud_budget_config is None:
         parser.error("--cloud-budget-config is required for run/final")
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
@@ -2302,16 +2306,33 @@ def main():
         study_dir=ROOT/"server_runs"/"v11_a0_js_optuna"
         with exclusive_file_lock(study_dir/".study.lock"):
             if args.mode in ("run", "final"):
-                config=load_approved_budget_config(args.cloud_budget_config,
-                    args.hpo_approval if args.mode=="run" else args.final_approval)
-                args._cloud_budget=CloudBudget(study_dir/"cloud_budget_ledger.json",config)
+                approval_path=args.hpo_approval if args.mode=="run" else args.final_approval
+                opposite = "cloud_budget_ledger.json" if args.execution_target=="local" else "local_time_ledger.json"
+                if (study_dir/opposite).exists():
+                    raise RuntimeError("Existing study uses another execution target; reviewed migration required")
+                if args.execution_target=="local":
+                    hours=load_local_time_approval(approval_path)
+                    science=contract(args)
+                    # Do not create a local ledger until actual host evidence and
+                    # independent stage authorization have passed verification.
+                    if args.mode=="run":
+                        verify_cuifa_stage0_approval(args.stage0_receipt,approval_path,science)
+                    else:
+                        verify_target_stage0_receipt(args.stage0_receipt,science)
+                        verify_final_approval(approval_path,args.stage0_receipt,
+                            study_dir/"final_recommendation.json",study_dir/"contract.json")
+                    args._cloud_budget=LocalTimeBudget(
+                        study_dir/"local_time_ledger.json",hours)
+                else:
+                    config=load_approved_budget_config(args.cloud_budget_config,approval_path)
+                    args._cloud_budget=CloudBudget(study_dir/"cloud_budget_ledger.json",config)
                 try:
                     pause_v11_at_safe_boundary(None,0,0,lambda: None,
                         cloud_budget=args._cloud_budget,stage=args.mode+"_startup")
                     run_pipeline(args)
                 except V11BudgetPause as pause:
-                    event("CLOUD_BUDGET_PAUSE",detail=str(pause),
-                          billing_status=args._cloud_budget.snapshot["billing_status"])
+                    event("LOCAL_TIME_PAUSE" if args.execution_target=="local" else "CLOUD_BUDGET_PAUSE",
+                          detail=str(pause),billing_status=args._cloud_budget.snapshot["billing_status"])
             else:
                 run_pipeline(args)
     else:

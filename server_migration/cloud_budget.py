@@ -106,3 +106,73 @@ class CloudBudget:
         # A mock or absent adapter cannot confirm that billing stopped.
         self.snapshot['billing_status'] = 'ASSUMED_RUNNING'
         self._persist()
+
+
+def load_local_time_approval(approval_path):
+    """Local single-GPU execution: explicit owner time cap, no rental accounting."""
+    if not approval_path:
+        raise RuntimeError("Local execution requires independent owner approval")
+    approval = json.loads(Path(approval_path).read_text(encoding="utf-8"))
+    hours = approval.get("approved_gpu_hours") if isinstance(approval, dict) else None
+    if (not isinstance(approval, dict) or approval.get("execution_target") != "local"
+            or isinstance(hours, bool) or not isinstance(hours, (int, float))
+            or not math.isfinite(hours) or hours <= 0
+            or "cloud_budget_config_sha256" in approval):
+        raise RuntimeError("Local owner approval must explicitly specify execution_target=local and positive approved_gpu_hours, without cloud budget")
+    return float(hours)
+
+
+class LocalTimeBudget:
+    """Conservative elapsed-hour cap across restarts; idle time counts, no fees."""
+    def __init__(self, path, hours, *, now=None):
+        self.path = Path(path)
+        if isinstance(hours, bool) or not isinstance(hours, (int, float)) or not math.isfinite(hours) or hours <= 0:
+            raise ValueError("Invalid local time limit")
+        self.hours = float(hours)
+        self.stage_gpu_hours_limit = None
+        now = time.time() if now is None else now
+        if not math.isfinite(now) or now < 0:
+            raise ValueError("Invalid local clock")
+        if self.path.exists():
+            self.snapshot = json.loads(self.path.read_text(encoding="utf-8"))
+            if self.snapshot.get("schema") != "local-time-budget-v1":
+                raise ValueError("Wrong local ledger schema")
+            if self.hours < self.snapshot["approved_gpu_hours"]:
+                raise ValueError("Local cap cannot be reduced on resume")
+        else:
+            self.snapshot = {"schema":"local-time-budget-v1", "started_at":now,
+                "last_checked_at":now, "approved_gpu_hours":self.hours,
+                "billing_status":"NOT_APPLICABLE_LOCAL", "stop_request":None}
+        self.check("startup", now=now)
+
+    def _persist(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.path.with_name(self.path.name + ".partial")
+        with temp.open("w", encoding="utf-8") as stream:
+            json.dump(self.snapshot, stream, indent=2, allow_nan=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, self.path)
+
+    def check(self, stage, *, now=None):
+        now = time.time() if now is None else now
+        if not math.isfinite(now) or now < self.snapshot["last_checked_at"]:
+            raise ValueError("Local budget clock moved backwards")
+        elapsed = (now-self.snapshot["started_at"])/3600
+        cap = self.hours
+        if self.stage_gpu_hours_limit is not None:
+            cap = min(cap,self.stage_gpu_hours_limit)
+        reached = elapsed >= cap
+        persist = (reached or stage != self.snapshot.get("stage")
+                   or now-self.snapshot.get("last_persisted_at",0) >= 30
+                   or self.snapshot["approved_gpu_hours"] != self.hours)
+        self.snapshot.update(last_checked_at=now, stage=stage, elapsed_wall_hours=elapsed,
+            approved_gpu_hours=self.hours, active_gpu_hours_limit=cap, limit_reached=reached)
+        if persist:
+            self.snapshot["last_persisted_at"]=now
+            self._persist()
+        return reached
+
+    def request_stop(self, stage):
+        self.snapshot["stop_request"]={"stage":stage,"status":"LOCAL_TRAINING_PAUSE_ONLY"}
+        self._persist()

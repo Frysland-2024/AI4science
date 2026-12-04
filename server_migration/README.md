@@ -426,3 +426,22 @@ python server_migration/controlled_dispatcher.py status
 ~~~
 
 Approval requires the owner to perform that explicit local action. The dispatcher is not registered on cuifa by the laptop's read-only scheduled task. No Stage 0, HPO, final, Test or RRUFF job is launched as part of this compatibility change.
+
+
+### Native Windows, zero-rental local campaign
+
+The kit launcher defaults to local execution for individual run/final commands. Copy
+\`prepare_windows_kit.py\`, \`start_windows_kit.ps1\` and \`START_kit.bat\` to the
+delivery root as \`prepare_windows.py\`, \`start_windows.ps1\` and \`START.bat\`.
+Use the existing CUDA Python environment, run plan, then obtain a real Stage 0
+receipt under an owner-approved duration. For a single campaign, the owner JSON
+uses schema \`v11-phase2-campaign-v1\`, the existing five stages, actual hashed
+files, \`execution_target: "local"\` and positive \`approved_gpu_hours\`; omit
+the cloud budget file and cloud rental fields. Launch
+\`start_windows.ps1 -Mode campaign -Campaign <approved.json> -Python <python.exe>\`.
+The local time ledger conservatively counts elapsed wall hours including gaps
+between invocations, shared by HPO, final and locked scoring. Cloud remains the
+default for direct runner CLI and existing Linux cloud launcher. No fake prices,
+no synthetic Stage 0 receipts, no implicit owner approval. Held-out scores may
+only be produced after frozen model selection and evidence gates. No formal
+execution is authorized by this documentation.
