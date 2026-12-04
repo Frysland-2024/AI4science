@@ -36,6 +36,18 @@ class SourceSnapshotTests(unittest.TestCase):
             zf.writestr(PAYLOAD_MANIFEST_MEMBER,json.dumps(manifest).encode())
         return archive,members,manifest
 
+    def test_cloud_modules_are_required_and_packaged(self):
+        builder=(ROOT / "create_migration_bundles.py").read_text(encoding="utf-8")
+        for filename in ("cloud_budget.py", "phase2_delivery.py"):
+            self.assertIn("AI4science/server_migration/" + filename, PAYLOAD_REQUIRED_FILES)
+            self.assertIn('"' + filename + '"', builder)
+
+    def test_rruff_scoring_sources_are_required(self):
+        for name in ("evaluation/rruff_cu1011.py", "evaluation/metrics.py",
+                     "models/ml4pxrd_resnet1d.py", "structure_data.py"):
+            self.assertIn("AI4science/xrd_robustness/src/xrd_robustness/" + name, PAYLOAD_REQUIRED_FILES)
+        self.assertIn("AI4science/docs/RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md", PAYLOAD_REQUIRED_FILES)
+
     def test_manifest_and_extracted_tree_hashes_pass(self):
         with tempfile.TemporaryDirectory() as temp:
             archive,members,expected=self.make_archive(temp)

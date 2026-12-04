@@ -6,13 +6,19 @@
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
 - Prospective benchmark: **RRUFF-Cu1011**.
-- Cuifa Stage 0: NOT_RUN; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
+- Target Stage 0: NOT_RUN; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
 This launcher guide is a technical reference, not authorization to execute. See [CURRENT_STATE.md](../docs/CURRENT_STATE.md).
 
 **2026-12-04 delivery-first direction (design only):** reuse the JS-only HPO/final path for a single final real-domain literature comparison; no mandatory ERM or data-budget experiments. V11 matched ERM is optional if surplus compute and separate approval permit; current runner is JS-only and the optional path is not implemented or run. CUIFA is optional. The current hardware-specific HPO approval gate, final budget enforcement and locked scoring/export require implementation/verification before cloud execution. See the [current Phase 2 plan](../docs/CURRENT_STATE.md#phase-2-delivery-first-plan-2026-12-04-owner-confirmed-direction-execution-deferred). Older launch instructions are historical, not cloud authorization.
+
+## Phase 2 cloud readiness (implementation candidate, execution still deferred)
+
+The target Stage 0 schema supports the actual host/GPU; the legacy Cuifa schema remains restricted to its original hardware. Run/final require a cloud budget JSON and separate stage approval containing `cloud_budget_config_sha256` for its exact bytes. The ledger tracks estimated instance wall-clock charges across process restarts; `hourly_rate` is the total instance tariff, not a per-GPU tariff. Budget pause saves the last complete optimizer state; long Validation or setup can overrun a soft deadline. The Windows dispatcher reserves up to five minutes before its hard process timeout. Neither a process exit nor a simulated stop confirms that provider billing ended.
+
+`phase2_delivery.py` provides model freeze, RRUFF contract/preflight, separately approved RRUFF scoring and archive export. Independent V11 synthetic Test scoring remains explicitly blocked pending its frozen evaluation protocol and authorization. No real held-out evaluation, provider API integration, target Stage 0 or cloud execution has been performed. Do not use the historical launch examples below as current authorization.
 
 ## Historical cuifa launch safety — 2026-11-10 (NOT_RUN, fail closed)
 

@@ -105,6 +105,23 @@ class ValidationSelection(unittest.TestCase):
                 expected_host="CUIFA-RTX",expected_gpu="RTX 4070 Ti SUPER")
             self.assertEqual(passed["status"],"PASS")
             self.assertLess(passed["estimated_hpo_plus_confirmation_gpu_hours"],100)
+            # New target machines need their own complete, SHA-bound evidence and approval.
+            for gpu in ("NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 4090"):
+                stage.update(schema="ai4science-target-stage0-v1", hostname="CLOUD-01", gpu_name=gpu)
+                receipt.write_text(json.dumps(stage), encoding="utf-8")
+                approval.update(decision="APPROVE_V11_HPO",
+                                stage0_receipt_sha256=hashlib.sha256(receipt.read_bytes()).hexdigest())
+                approval_file.write_text(json.dumps(approval), encoding="utf-8")
+                self.assertEqual(mod.verify_cuifa_stage0_approval(
+                    receipt, approval_file, science, expected_host="CLOUD-01", expected_gpu=gpu)["status"], "PASS")
+                with self.assertRaisesRegex(RuntimeError, "host"):
+                    mod.verify_cuifa_stage0_approval(
+                        receipt, approval_file, science, expected_host="CLOUD-01", expected_gpu="different GPU")
+            stage.update(schema="ai4science-cuifa-stage0-v1", hostname="CUIFA-RTX", gpu_name="RTX 4070 Ti SUPER")
+            receipt.write_text(json.dumps(stage), encoding="utf-8")
+            approval.update(decision="APPROVE_CUIFA_V11_HPO",
+                            stage0_receipt_sha256=hashlib.sha256(receipt.read_bytes()).hexdigest())
+            approval_file.write_text(json.dumps(approval), encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError,"host"):
                 mod.verify_cuifa_stage0_approval(
                     receipt,approval_file,science,expected_host="WRONG-PC",
@@ -122,6 +139,30 @@ class ValidationSelection(unittest.TestCase):
                 mod.verify_cuifa_stage0_approval(
                     receipt,approval_file,science,expected_host="CUIFA-RTX",
                     expected_gpu="RTX 4070 Ti SUPER")
+
+    def test_final_authorization_is_separate_and_binds_all_inputs(self):
+        with tempfile.TemporaryDirectory() as t:
+            base = Path(t)
+            receipt, recommendation, contract_file, approval = [base / x for x in
+                ("stage.json", "recommendation.json", "contract.json", "final_approval.json")]
+            for p in (receipt, recommendation, contract_file):
+                p.write_text(p.name, encoding="utf-8")
+            data = {"schema": "ai4science-v11-final-approval-v1", "decision": "APPROVE_V11_FINAL",
+                    "approved_by": "owner", "stage0_receipt_sha256": mod.digest(receipt),
+                    "recommendation_sha256": mod.digest(recommendation),
+                    "contract_sha256": mod.digest(contract_file)}
+            approval.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(mod.verify_final_approval(approval, receipt, recommendation, contract_file)["status"], "PASS")
+            for artifact in (receipt, recommendation, contract_file):
+                previous = artifact.read_text(encoding="utf-8")
+                artifact.write_text("tampered", encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "Final training blocked"):
+                    mod.verify_final_approval(approval, receipt, recommendation, contract_file)
+                artifact.write_text(previous, encoding="utf-8")
+            data["decision"] = "APPROVE_V11_HPO"
+            approval.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "Final training blocked"):
+                mod.verify_final_approval(approval, receipt, recommendation, contract_file)
 
     def test_budget_only_payload_cache_transition_is_fail_closed(self):
         previous={

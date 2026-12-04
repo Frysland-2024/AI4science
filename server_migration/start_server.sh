@@ -5,6 +5,61 @@ set -euo pipefail
 MODE="plan"
 if [ "$#" -gt 0 ]; then MODE="$1"; shift; fi
 if [ "$MODE" != "--plan" ] && [ "$MODE" != "--run" ] && [ "$MODE" != "--final" ]; then echo "Usage: bash start_server.sh --plan | --run | --final [options]"; exit 2; fi
+# Require the owner-supplied evidence paths before any run preparation. The
+# runner independently verifies their contents, host, hashes and authorization.
+if [ "$MODE" = "--run" ] || [ "$MODE" = "--final" ]; then
+  STAGE0_RECEIPT=""
+  HPO_APPROVAL=""
+  FINAL_APPROVAL=""
+  ARGS=("$@")
+  for ((i=0;i<${#ARGS[@]};i++)); do
+    case "${ARGS[i]}" in
+      --stage0-receipt) if ((i+1<${#ARGS[@]})); then STAGE0_RECEIPT="${ARGS[i+1]}"; fi ;;
+      --stage0-receipt=*) STAGE0_RECEIPT="${ARGS[i]#*=}" ;;
+      --hpo-approval) if ((i+1<${#ARGS[@]})); then HPO_APPROVAL="${ARGS[i+1]}"; fi ;;
+      --hpo-approval=*) HPO_APPROVAL="${ARGS[i]#*=}" ;;
+      --final-approval) if ((i+1<${#ARGS[@]})); then FINAL_APPROVAL="${ARGS[i+1]}"; fi ;;
+      --final-approval=*) FINAL_APPROVAL="${ARGS[i]#*=}" ;;
+    esac
+  done
+  if [ -z "$STAGE0_RECEIPT" ] || [ ! -s "$STAGE0_RECEIPT" ]; then
+    echo "BLOCKED: Stage0 receipt and HPO approval or final approval must be existing nonempty files."
+    exit 3
+  fi
+  STAGE0_RECEIPT="$(cd "$(dirname "$STAGE0_RECEIPT")" && pwd)/$(basename "$STAGE0_RECEIPT")"
+  set -- "$@" --stage0-receipt "$STAGE0_RECEIPT"
+  if [ "$MODE" = "--run" ]; then
+    if [ -z "$HPO_APPROVAL" ] || [ ! -s "$HPO_APPROVAL" ]; then
+      echo "BLOCKED: Stage0 receipt and HPO approval must be existing nonempty files."
+      exit 3
+    fi
+    HPO_APPROVAL="$(cd "$(dirname "$HPO_APPROVAL")" && pwd)/$(basename "$HPO_APPROVAL")"
+    set -- "$@" --hpo-approval "$HPO_APPROVAL"
+  else
+    if [ -z "$FINAL_APPROVAL" ] || [ ! -s "$FINAL_APPROVAL" ]; then
+      echo "BLOCKED: final approval must be an existing nonempty file."
+      exit 3
+    fi
+    FINAL_APPROVAL="$(cd "$(dirname "$FINAL_APPROVAL")" && pwd)/$(basename "$FINAL_APPROVAL")"
+    set -- "$@" --final-approval "$FINAL_APPROVAL"
+  fi
+fi
+if [ "$MODE" = "--run" ] || [ "$MODE" = "--final" ]; then
+  CLOUD_BUDGET_CONFIG=""
+  ARGS=("$@")
+  for ((i=0;i<${#ARGS[@]};i++)); do
+    case "${ARGS[i]}" in
+      --cloud-budget-config) if ((i+1<${#ARGS[@]})); then CLOUD_BUDGET_CONFIG="${ARGS[i+1]}"; fi ;;
+      --cloud-budget-config=*) CLOUD_BUDGET_CONFIG="${ARGS[i]#*=}" ;;
+    esac
+  done
+  if [ -z "$CLOUD_BUDGET_CONFIG" ] || [ ! -s "$CLOUD_BUDGET_CONFIG" ]; then
+    echo "BLOCKED: cloud budget config must be an existing nonempty file."
+    exit 3
+  fi
+  CLOUD_BUDGET_CONFIG="$(cd "$(dirname "$CLOUD_BUDGET_CONFIG")" && pwd)/$(basename "$CLOUD_BUDGET_CONFIG")"
+  set -- "$@" --cloud-budget-config "$CLOUD_BUDGET_CONFIG"
+fi
 KIT="$(cd "$(dirname "$0")" && pwd)"
 DEST="$HOME/research"
 mkdir -p "$DEST"

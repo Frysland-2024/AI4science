@@ -1,8 +1,38 @@
 from pathlib import Path
 import unittest
+import shutil
+import subprocess
+import tempfile
 
 
 class StartServerArgumentForwardingTests(unittest.TestCase):
+    def test_run_without_owner_evidence_stops_before_preflight(self):
+        bash = shutil.which("bash")
+        if not bash:
+            self.skipTest("bash unavailable")
+        script = Path(__file__).resolve().parents[1] / "start_server.sh"
+        result = subprocess.run([bash, str(script), "--run"], text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Stage0 receipt and HPO approval", result.stdout + result.stderr)
+
+    def test_run_and_final_require_cloud_budget_config_before_preflight(self):
+        bash = shutil.which("bash")
+        if not bash:
+            self.skipTest("bash unavailable")
+        script = Path(__file__).resolve().parents[1] / "start_server.sh"
+        with tempfile.TemporaryDirectory() as t:
+            receipt = Path(t) / "receipt.json"
+            approval = Path(t) / "approval.json"
+            receipt.write_text("{}", encoding="utf-8")
+            approval.write_text("{}", encoding="utf-8")
+            for mode, args in (("--run", ["--stage0-receipt", receipt.as_posix(),
+                                           "--hpo-approval", approval.as_posix()]),
+                               ("--final", ["--stage0-receipt", receipt.as_posix(),
+                                             "--final-approval", approval.as_posix()])):
+                result = subprocess.run([bash, str(script), mode, *args], text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("cloud budget config", result.stdout + result.stderr)
+
     def test_study_options_reach_cpu_smoke_and_hpo_runner(self):
         script = Path(__file__).resolve().parents[1] / "start_server.sh"
         content = script.read_text(encoding="utf-8")

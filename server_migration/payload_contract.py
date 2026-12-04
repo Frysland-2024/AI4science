@@ -5,6 +5,8 @@ PAYLOAD_MANIFEST_MEMBER = "AI4science/server_migration/source_snapshot_manifest.
 
 PAYLOAD_REQUIRED_FILES = (
     "AI4science/server_migration/one_click_v11.py",
+    "AI4science/server_migration/cloud_budget.py",
+    "AI4science/server_migration/phase2_delivery.py",
     "AI4science/server_migration/research_status.py",
     "AI4science/server_migration/gradient_gate_v11_train_108478.json",
     "AI4science/server_migration/gradient_gate_v11_v9style_train_108478.json",
@@ -26,6 +28,11 @@ PAYLOAD_REQUIRED_FILES = (
     "AI4science/server_migration/tests/test_launcher_contract.py",
     "AI4science/server_migration/tests/test_source_snapshot.py",
     "AI4science/server_migration/tests/test_hpo_handoff.py",
+    "AI4science/xrd_robustness/src/xrd_robustness/evaluation/rruff_cu1011.py",
+    "AI4science/xrd_robustness/src/xrd_robustness/evaluation/metrics.py",
+    "AI4science/xrd_robustness/src/xrd_robustness/models/ml4pxrd_resnet1d.py",
+    "AI4science/xrd_robustness/src/xrd_robustness/structure_data.py",
+    "AI4science/docs/RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md",
     "AI4science/xrd_robustness/scripts/precompute_peak_tables.py",
     "AI4science/xrd_robustness/scripts/build_merged_library_training_manifest.py",
     "AI4science/xrd_robustness/tests/core/test_merged_library_preflight.py",

@@ -64,12 +64,12 @@ def summarize(study: Path) -> dict:
         "schema": "ai4science-v11-human-handoff-v1",
         "study": str(study),
         "status": "NEEDS_DECISION",
-        "stage": "CUIFA_STAGE0",
+        "stage": "TARGET_STAGE0",
         "completed_hpo_trials": 0,
         "expected_hpo_trials": None,
         "confirmation_results": 0,
         "live_runner_lock": "NOT_OBSERVED",
-        "next_action": "Verify cuifa Stage 0 and approve HPO budget before launching training.",
+        "next_action": "Verify target-host Stage 0 and approve HPO budget before launching training.",
         "boundary": "Local read-only summary; never certifies scientific results or Test/RRUFF execution.",
     }
     try:
