@@ -237,6 +237,12 @@ This is a **human-deliberation safeguard**, not a mandate to slow approved machi
 
 **One-line handoff:** `Question / Why now / Possible outcomes / Decision unlocked / Stop boundary`. If this cannot be stated clearly, prefer `THINK / READ / DEFER` over `EXECUTE`.
 
+### Low-interruption delivery (2026-12-04)
+
+Identify the owner intent from the conversation: discussion, literature discovery, bounded execution, or reflection. Resolve routine implementation and verification autonomously within the authorized scope. Deliver the material evidence, limitations and decisions, without repeatedly prompting for routine progress. Phase 2 is delivery-first under CURRENT_STATE, and no historical workflow authorizes new scientific tasks or GPU spending. A closed, deferred or negative outcome is a valid stopping point.
+
+The local status CLI separates runtime evidence from owner attention (phase and attention); its optional --digest --state-file mode records observations in a private cursor and suppresses routine unchanged output. It sends no notifications and launches no jobs. No scheduler or automation is newly installed or enabled by this change. A local status summary does not certify experimental results or authorize scoring.
+
 ### Ownership and permissions
 
 - **Owner (L3):** research hypothesis, protocol/dataset/split changes, Test/RRUFF release, publication claims, extra GPU rental or compute budget, and permission to enter the next major stage. Always require explicit approval.
