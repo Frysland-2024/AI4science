@@ -268,7 +268,7 @@ def prepare_rruff(study, manifest, inputs, source_snapshot=None):
     return contract
 
 
-def score_rruff(study, manifest, inputs, approval_path, provenance_path, labels_path, batch_size=64, source_snapshot=None):
+def score_rruff(study, manifest, inputs, approval_path, provenance_path, labels_path, batch_size=64, source_snapshot=None, budget_check=None):
     import numpy as np
     import torch
     import one_click_v11 as runner
@@ -333,6 +333,7 @@ def score_rruff(study, manifest, inputs, approval_path, provenance_path, labels_
     batches = []
     with torch.inference_mode():
         for start in range(0, len(ids), batch_size):
+            if budget_check is not None: budget_check()
             logits = model(torch.from_numpy(spectra[start:start+batch_size].copy()).to(device))['logits']
             batches.append(torch.softmax(logits.float(), dim=-1).cpu().numpy())
     probabilities = np.concatenate(batches)
@@ -454,7 +455,7 @@ def load_test_records(shard, cache_root, trainval):
     return records
 
 
-def score_test(study, approval_path, source_snapshot=None):
+def score_test(study, approval_path, source_snapshot=None, budget_check=None):
     import one_click_v11 as runner
     study = Path(study)
     path = study / 'delivery/test_contract.json'
@@ -485,7 +486,7 @@ def score_test(study, approval_path, source_snapshot=None):
         model.to(device)
         factory = runner.factory(read(sim_path), contract['render_seed'], Sampler, build_factory)
         profiles = runner.validate(model, records, load_peaks(records), factory, device, libs,
-                                   64, contract['profiles'], use_bf16=False)
+                                   64, contract['profiles'], use_bf16=False, budget_check=budget_check)
         result = {'status': 'completed', 'n': len(records), 'profiles': profiles,
                   'mean_ood_macro_f1': sum(v['macro_f1'] for v in profiles.values()) / len(profiles),
                   'contract_sha256': sha256(path), 'model_freeze_sha256': contract['model_freeze_sha256'],

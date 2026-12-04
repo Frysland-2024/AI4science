@@ -20,6 +20,10 @@ The target Stage 0 schema supports the actual host/GPU; the legacy Cuifa schema 
 
 `phase2_delivery.py` provides model freeze, RRUFF contract/preflight, separately approved RRUFF scoring and archive export. Independent V11 synthetic Test uses prepare-test (contract only, no held-out inputs) and score-test (separate owner approval bound to the contract and model freeze). The proposed Test protocol mirrors the six OOD profiles and paired-softmax aggregation, fixed render seed 20260721, FP32 and first frozen final seed; all 23,245 distinct Test parents, frozen shard and cache-index hashes, no Test-driven selection. Review and authorize the exact contract before scoring. RRUFF scoring also requires the completed Test receipt, with synthetic_test_score_sha256 pinned in its independent owner approval. No scientific score has been produced. No real held-out evaluation, provider API integration, target Stage 0 or cloud execution has been performed. Do not use the historical launch examples below as current authorization.
 
+### Single campaign entry point (owner decision 2026-12-04)
+
+After target Stage 0 and real RRUFF evidence dispositions, use phase2_campaign.py --campaign PATH --output PATH. The single campaign JSON has schema v11-phase2-campaign-v1, approved=true, approved_by, date, stages=[hpo_confirmation, final, synthetic_test, rruff, export], and files entries (path, sha256) for budget, stage0, source_snapshot, manifest, inputs, provenance and labels. Stage receipts derive automatically from this exact owner authorization, not separate manual approvals. Lower-level CLI commands retain their evidence gates. Missing evidence, changed inputs, exhausted budget or incomplete stages stop the campaign; no score-driven branching. The provider stop adapter remains simulated, and a mid-scoring interruption requires integrity review, not automatic rescoring. No campaign approval is supplied by this repository.
+
 ## Historical cuifa launch safety — 2026-11-10 (NOT_RUN, fail closed)
 
 **Latest source-only transfer:** After committing the exact code, run

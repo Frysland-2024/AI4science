@@ -1288,7 +1288,7 @@ def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
     # Canonical JSON identity is portable across Windows CRLF and Linux LF.
     return panels,canonical_digest(json.loads(index_path.read_text(encoding="utf-8")))
 
-def validate(model,records,peaks,val_factory,device,libs,batch_size,profiles,panels=None,*,use_bf16=False):
+def validate(model,records,peaks,val_factory,device,libs,batch_size,profiles,panels=None,*,use_bf16=False,budget_check=None):
     np,torch,F,_,_,render_pair_batch,*tail=libs
     metrics=tail[-1]
     result={}
@@ -1298,6 +1298,7 @@ def validate(model,records,peaks,val_factory,device,libs,batch_size,profiles,pan
     for profile in profiles:
         labels=[];probas=[]
         for at in range(0,len(records),batch_size):
+            if budget_check is not None: budget_check()
             rows=records[at:at+batch_size]
             if panels is not None:
                 left,right=panels[profile]
