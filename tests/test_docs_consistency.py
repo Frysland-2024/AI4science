@@ -42,7 +42,7 @@ The old freeze is archived.
 
     def test_structured_status_source_does_not_require_legacy_heading(self):
         state = {
-            "schema": 2,
+            "schema": 3,
             "date": "2026-11-21",
             "direction": "PXRD seven-crystal-system classification",
             "phase1_status": "COMPLETE",
@@ -55,7 +55,7 @@ The old freeze is archived.
             "issue55": "OPEN_DEFERRED",
             "benchmark": "RRUFF-Cu1011",
             "stages": {
-                "cuifa_stage0": "NOT_RUN",
+                "target_stage0": "NOT_RUN",
                 "hpo": "NOT_RUN",
                 "confirmation": "NOT_RUN",
                 "final_training": "NOT_RUN",

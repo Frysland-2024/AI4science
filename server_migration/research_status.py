@@ -73,7 +73,7 @@ def summarize(study: Path) -> dict:
         "schema": "ai4science-v11-human-handoff-v1",
         "study": str(study),
         "status": "NEEDS_DECISION",
-        "stage": "CUIFA_STAGE0",
+        "stage": "TARGET_STAGE0",
         "completed_hpo_trials": 0,
         "expected_hpo_trials": None,
         "confirmation_results": 0,
@@ -137,7 +137,7 @@ def summarize(study: Path) -> dict:
                     or output["confirmation_results"] != 2):
                 raise ValueError("final summary exists without complete HPO and confirmation evidence")
             output.update(status="COMPLETED", stage="FINAL_TRAINING_EVIDENCE",
-                          next_action="Final-training metadata is ready to reflect on when convenient. Check evidence and limitations; no next phase is requested or authorized.")
+                          next_action="Final-training metadata is ready to reflect on when convenient. A valid bounded campaign may continue only through its actual evidence gates; this status tool never grants authorization.")
         elif recommendation is not None:
             if (recommendation.get("status") != "hpo_and_confirmation_completed"
                     or recommendation.get("hpo_trial_count") != count
@@ -145,7 +145,7 @@ def summarize(study: Path) -> dict:
                     or output["confirmation_results"] != 2):
                 raise ValueError("HPO recommendation is inconsistent with local completion evidence")
             output.update(status="NEEDS_DECISION", stage="HPO_CONFIRMED",
-                          next_action="HPO evidence is ready to discuss when convenient. Interpret findings and limitations first; final training remains a separate decision.")
+                          next_action="HPO evidence is ready to discuss when convenient. A valid pre-authorized bounded campaign may proceed automatically; this status tool never authorizes execution.")
         elif contract is not None:
             output.update(stage="HPO_NOT_CONFIRMED",
                           next_action="A local study exists, but execution is not confirmed. Inspect host logs when convenient; no automatic continuation.")

@@ -20,7 +20,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Push-Location $root
 try {
     if ($Mode -eq "hpo" -and (-not $Stage0Receipt -or -not $HpoApproval)) {
-        throw "HPO blocked before preflight: cuifa Stage0 evidence (-Stage0Receipt) and explicit approved budget (-HpoApproval) are both required."
+        throw "HPO blocked before preflight: target-host Stage0 evidence (-Stage0Receipt) and explicit approved budget (-HpoApproval) are both required."
     }
     function Invoke-Python([string[]]$Arguments) {
         & $Python @Arguments
@@ -91,7 +91,7 @@ try {
     # GPU microbatch 16 here is a launcher default, not a Cuifa speed claim.
     if ($Mode -eq "hpo") {
         if (-not $Stage0Receipt -or -not $HpoApproval) {
-            throw "HPO blocked: specify -Stage0Receipt and -HpoApproval with cuifa-local verified evidence; -Mode smoke is NOT Stage0 certification."
+            throw "HPO blocked: specify -Stage0Receipt and -HpoApproval with target-host verified evidence; -Mode smoke is NOT Stage0 certification."
         }
         $RunnerArgs = @($RunnerArgs) + @("--stage0-receipt", $Stage0Receipt, "--hpo-approval", $HpoApproval)
         if (@($RunnerArgs) -notcontains "--batch-size") {

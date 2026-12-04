@@ -10,14 +10,14 @@ from pathlib import Path
 DOCS = ["README.md","docs/CURRENT_STATE.md","AGENTS.md","docs/README.md","docs/START_HERE_FOR_SUPERVISORS.md","server_migration/README.md","docs/REVIEWER_GUIDE.md"]
 BEGIN = "<!-- DOCS_SYNC:BEGIN research_status -->"
 END = "<!-- DOCS_SYNC:END research_status -->"
-LABELS = {"cuifa_stage0":"Cuifa Stage 0","hpo":"HPO","confirmation":"Confirmation","final_training":"Final training","synthetic_test":"Synthetic Test","rruff_scoring":"RRUFF scoring"}
+LABELS = {"target_stage0":"Target Stage 0","hpo":"HPO","confirmation":"Confirmation","final_training":"Final training","synthetic_test":"Synthetic Test","rruff_scoring":"RRUFF scoring"}
 SOURCE = "research_state.json"
 
 def load(root):
     s = json.loads((root / SOURCE).read_text(encoding="utf-8"))
     expected = {"schema", "date", "direction", "phase1_status", "phase1_results", "phase2_status", "manuscript_status",
                 "execution", "local_preflight", "issue61", "issue55", "benchmark", "stages"}
-    if not isinstance(s, dict) or set(s) != expected or type(s["schema"]) is not int or s["schema"] != 2:
+    if not isinstance(s, dict) or set(s) != expected or type(s["schema"]) is not int or s["schema"] != 3:
         raise ValueError("invalid state schema")
     date.fromisoformat(s["date"])
     for key, allowed in {
@@ -46,7 +46,7 @@ def load(root):
         raise ValueError("closed local scope requires preflight PASS")
     if s["issue55"] == "OPEN_ACTIVE" and s["execution"] != "ACTIVE":
         raise ValueError("active issue conflicts with deferred execution")
-    if any(s["stages"][k] != "NOT_RUN" for k in LABELS if k != "cuifa_stage0") and s["stages"]["cuifa_stage0"] != "PASS":
+    if any(s["stages"][k] != "NOT_RUN" for k in LABELS if k != "target_stage0") and s["stages"]["target_stage0"] != "PASS":
         raise ValueError("downstream execution requires Stage 0 PASS")
     return s
 
