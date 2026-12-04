@@ -7,7 +7,9 @@
 
 **2026-11-03 presentation style + expanded model-variant library:** [RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md](RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md) (user-approved AlphaDiffract Table-1 minimalist dark presentation reference; Vecsei 2019 Dense/CNN; Choudhary 2025 DGPT-formula; SimXRD Table-5 same-paper architectures). This comparison expansion does **not** change the grading tiers. Source SVG: [assets/alpha_diffract_2026_table1_style_reference.svg](assets/alpha_diffract_2026_table1_style_reference.svg).
 
-## CURRENT ACCEPTANCE SCORECARD — owner decision, 2026-11-03
+**2026-12-04 owner decision supersedes the multi-outcome execution scope below:** Phase 2 requires only the final scaled JS model versus published real-XRD methods. Top-1 zero-shot RRUFF Accuracy is the headline; Macro-F1/ECE from the same predictions are supporting diagnostics. No new ERM, V9-vs-V11 comparison experiment, or independent data-efficiency sweep. Historical tiers remain literature context, not matched-test rankings or automatic acceptance thresholds. See [current plan](CURRENT_STATE.md).
+
+## HISTORICAL ACCEPTANCE SCORECARD — owner decision, 2026-11-03
 
 **Only three top-level research outcomes are assessed: (1) real-RRUFF seven-crystal-system top-1 Accuracy; (2) unique-CIF-parent data-efficiency curve; (3) ECE / probability calibration.** RRUFF Accuracy is the **sole criterion for the 60/80/100 project-performance grade**; data efficiency and ECE remain complementary headline evidence, not substitutes for RRUFF classification performance. Simulated OOD F1 is an internal optimization metric, not a final-grade score. Retain negative historical results and full scientific audit separately.
 

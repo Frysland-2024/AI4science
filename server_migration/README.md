@@ -12,6 +12,8 @@
 
 This launcher guide is a technical reference, not authorization to execute. See [CURRENT_STATE.md](../docs/CURRENT_STATE.md).
 
+**2026-12-04 delivery-first direction (design only):** reuse the JS-only HPO/final path for a single final real-domain literature comparison; no new ERM or data-budget experiments. CUIFA is optional. The current hardware-specific HPO approval gate, final budget enforcement and locked scoring/export require implementation/verification before cloud execution. See the [current Phase 2 plan](../docs/CURRENT_STATE.md#phase-2-delivery-first-plan-2026-12-04-owner-confirmed-direction-execution-deferred). Older launch instructions are historical, not cloud authorization.
+
 ## Historical cuifa launch safety — 2026-11-10 (NOT_RUN, fail closed)
 
 **Latest source-only transfer:** After committing the exact code, run

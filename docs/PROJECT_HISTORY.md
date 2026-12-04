@@ -4,6 +4,10 @@ This file is the **public, concise history** of how the PXRD project evolved. It
 
 For current scientific claims, use [CURRENT_STATE.md](CURRENT_STATE.md) and the tracked result reports. History explains *how the project changed*; it does not override the current state.
 
+## 2026-12-04: Phase 2 delivery-first, real-domain comparison only
+
+Owner narrowed Phase 2 to final scaled JS versus published methods on comparable real XRD data, prioritizing minimal cognitive workload and unnecessary compute. Phase 1 ERM evidence is retained for its original controlled method comparison; no new ERM, independent V9 comparison or data-budget experiments. Cloud is a candidate in place of CUIFA, subject to actual readiness and explicit cost authorization. No new result or execution approval. See [CURRENT_STATE](CURRENT_STATE.md).
+
 ## 2026-12-04: Two-phase PXRD research scope and manuscript gate (owner correction)
 
 Phase 1 (through V9 and its subsequent evidence analyses) is complete and establishes method effectiveness, but is interim evidence only and insufficient for a standalone paper. Phase 2 (V10-V11) is incomplete and currently deferred after simulator/data/pipeline preparation and Train-only diagnostics; target Stage 0, HPO, confirmation, final training, synthetic Test and RRUFF-Cu1011 scoring have not run. Phase 2 addresses scale-up and absolute/competitive real-domain performance. Only the combined research after Phase 2 completion and evidence review is the complete contribution eligible for manuscript writing. The owner also clarified that main is the sole active PXRD research branch; the independent YIXIN collaboration branch and its working materials are completed and separate. Earlier interpretations of the November freeze as project closure or manuscript-only work are superseded; no metrics, protocols or execution authorization change. See [CURRENT_STATE](CURRENT_STATE.md).
