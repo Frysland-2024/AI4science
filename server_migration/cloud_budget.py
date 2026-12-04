@@ -32,6 +32,7 @@ class CloudBudget:
     def __init__(self, path, config, *, now=None):
         self.path = Path(path)
         self.config = dict(config)
+        self.stage_gpu_hours_limit = None
         interval = self.config.get('flush_interval_seconds', 30)
         if isinstance(interval, bool) or not isinstance(interval, (int, float)) or not math.isfinite(interval) or not 1 <= interval <= 300:
             raise ValueError('Invalid cloud budget flush_interval_seconds')
@@ -83,12 +84,15 @@ class CloudBudget:
         gpu_hours = self.identity['initial_gpu_hours'] + hours * self.identity['gpu_count']
         amount = self.identity['initial_amount'] + hours * self.identity['hourly_rate']
         fraction = 1 - self.config['safety_margin_fraction']
-        reached = gpu_hours >= self.config['max_gpu_hours'] * fraction or amount >= self.config['max_amount'] * fraction
+        active_hours = self.config['max_gpu_hours']
+        if self.stage_gpu_hours_limit is not None:
+            active_hours = min(active_hours, self.stage_gpu_hours_limit)
+        reached = gpu_hours >= active_hours * fraction or amount >= self.config['max_amount'] * fraction
         should_persist = (reached or stage != self.snapshot.get('stage')
                           or now - self._last_persisted_at >= self.flush_interval_seconds)
         self.snapshot.update(last_checked_at=now, stage=stage, gpu_hours=gpu_hours,
                              amount=amount, limit_reached=reached,
-                             max_gpu_hours=self.config['max_gpu_hours'], max_amount=self.config['max_amount'],
+                             max_gpu_hours=self.config['max_gpu_hours'], active_gpu_hours_limit=active_hours, max_amount=self.config['max_amount'],
                              safety_margin_fraction=self.config['safety_margin_fraction'])
         if should_persist:
             self._persist()

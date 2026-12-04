@@ -1092,7 +1092,7 @@ VALIDATION_OOD_PROFILES=("ood_shift_negative","ood_shift_positive","ood_broadeni
 
 def prepare_validation_panels(records, peaks, sim, libs, study_dir, *,
                               expected_parents=23245, workers=4, prefetch_batches=3,
-                              native_threads=1, worker_peak_cache=512):
+                              native_threads=1, worker_peak_cache=512, budget_check=None):
     base=Path(study_dir)/"validation_panels_v11"
     base.mkdir(parents=True,exist_ok=True)
     with exclusive_file_lock(base/".prepare.lock"):
@@ -1100,7 +1100,7 @@ def prepare_validation_panels(records, peaks, sim, libs, study_dir, *,
             records,peaks,sim,libs,study_dir,
             expected_parents=expected_parents,workers=workers,
             prefetch_batches=prefetch_batches,native_threads=native_threads,
-            worker_peak_cache=worker_peak_cache,
+            worker_peak_cache=worker_peak_cache,budget_check=budget_check,
         )
 
 def remove_unindexed_validation_panel_files(base, profile):
@@ -1157,7 +1157,7 @@ def legacy_validation_panel_identity_compatible(saved, current):
 
 def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
                               expected_parents=23245, workers=4, prefetch_batches=3,
-                              native_threads=1, worker_peak_cache=512):
+                              native_threads=1, worker_peak_cache=512, budget_check=None):
     """Freeze all full-Validation V11 realizations once, memory-mapped across HPO trials.
 
     This removes repeat CPU rendering of 23245 parents x 2 views x 6 profiles
@@ -1227,6 +1227,7 @@ def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
     panels={}
     try:
         for profile in VALIDATION_OOD_PROFILES:
+            if budget_check is not None: budget_check()
             if profile not in sim["profiles"]:
                 raise RuntimeError(f"Missing V11 validation profile: {profile}")
             names=(profile+".first.npy",profile+".second.npy")
@@ -1255,6 +1256,7 @@ def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
                                                   shape=(len(records),3501))
                 for at,(a,b,y) in iter_prefetched_batches(
                         pool,records,profile=profile,batch_size=64):
+                    if budget_check is not None: budget_check()
                     rows=records[at:at+len(y)]
                     if (a.shape!=(len(rows),3501) or b.shape!=(len(rows),3501)
                         or not np.isfinite(a).all() or not np.isfinite(b).all()):
@@ -1918,6 +1920,12 @@ def run_pipeline(args):
     if args.mode=="run":
         receipt=verify_cuifa_stage0_approval(args.stage0_receipt,args.hpo_approval,c)
         event("TARGET_STAGE0_AND_HPO_BUDGET_APPROVED",**receipt)
+        if getattr(args,"_cloud_budget",None) is not None:
+            # Absolute cumulative instance GPU-hour cap for this approved HPO stage.
+            args._cloud_budget.stage_gpu_hours_limit=receipt["approved_gpu_hours"]
+            pause_v11_at_safe_boundary(None,0,0,lambda: None,
+                cloud_budget=args._cloud_budget,stage="hpo_authorized")
+
     study_dir=ROOT/"server_runs"/"v11_a0_js_optuna"
     contract_file=study_dir/"contract.json"
     runtime_overrides={}
@@ -2047,7 +2055,9 @@ def run_pipeline(args):
     validation_panels,panel_index_sha=prepare_validation_panels(
         val_full,peaks,sim,libs,study_dir,
         workers=args.prefetch_workers,prefetch_batches=args.prefetch_batches,
-        native_threads=args.native_threads,worker_peak_cache=args.worker_peak_cache)
+        native_threads=args.native_threads,worker_peak_cache=args.worker_peak_cache,
+        budget_check=lambda: pause_v11_at_safe_boundary(start+args.max_gpu_hours*3600,0,0,lambda: None,
+            cloud_budget=getattr(args,"_cloud_budget",None),stage=args.mode+"_validation_prepare"))
     event("FULL_VALIDATION_READY",parents=len(val_full),profiles=len(VALIDATION_OOD_PROFILES),
           index_sha256=panel_index_sha)
     if args.mode=="final":

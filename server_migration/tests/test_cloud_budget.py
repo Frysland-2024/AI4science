@@ -111,3 +111,11 @@ def test_budget_config_requires_exact_owner_approved_bytes(tmp_path):
         load_approved_budget_config(budget, approval)
     with pytest.raises(RuntimeError, match='owner approval'):
         load_approved_budget_config(budget, None)
+
+def test_stage_cap_cannot_be_exceeded_by_larger_total_budget(tmp_path):
+    cfg = {**config(), 'max_gpu_hours': 100, 'max_amount': 1000}
+    b = CloudBudget(tmp_path / 'ledger.json', cfg, now=1000)
+    b.stage_gpu_hours_limit = 4
+    assert not b.check('hpo', now=2000)
+    assert b.check('confirmation', now=6000)
+    assert b.snapshot['active_gpu_hours_limit'] == 4

@@ -22,7 +22,7 @@ class DeliveryTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.study = Path(self.temp.name) / 'study'
-        contract = {'final_seeds': [10, 20, 30]}
+        contract = {'final_seeds': [10, 20, 30], 'simulator_config_sha256': 'sim-fixture'}
         save(self.study / 'contract.json', contract)
         save(self.study / 'final_recommendation.json', {
             'status': 'hpo_and_confirmation_completed',
@@ -144,9 +144,72 @@ class SyntheticScoringFlowTest(DeliveryTest):
                 'model_freeze_sha256': sha(self.study / 'delivery/model_freeze.json'),
                 'evaluation_contract_sha256': sha(self.study / 'delivery/rruff_contract.json'),
                 'evidence_sha256': {'measurement_provenance': sha(prov), 'label_exceptions': sha(label)}})
+            with self.assertRaisesRegex(RuntimeError, 'Test must complete'):
+                delivery.score_rruff(self.study, manifest, input_file, approval, prov, label)
+            delivery.prepare_test(self.study)
+            freeze_path = self.study / 'delivery/model_freeze.json'
+            test_contract = self.study / 'delivery/test_contract.json'
+            test_approval = self.study / 'delivery/test/approval.json'
+            save(test_approval, {'stage': 'synthetic_test', 'approved': True, 'owner': 'fixture', 'date': 'fixture',
+                                 'evaluation_contract_sha256': sha(test_contract), 'model_freeze_sha256': sha(freeze_path)})
+            test_score = self.study / 'delivery/test/score.json'
+            save(test_score, {'status': 'completed', 'n': 23245, 'contract_sha256': sha(test_contract),
+                              'approval_sha256': sha(test_approval), 'model_freeze_sha256': sha(freeze_path),
+                              'checkpoint_sha256': sha(ck)})
+            row = json.loads(approval.read_text())
+            row['synthetic_test_score_sha256'] = sha(test_score)
+            save(approval, row)
             result = delivery.score_rruff(self.study, manifest, input_file, approval, prov, label)
             self.assertEqual(result['n'], 1)
             self.assertTrue((self.study / 'delivery/rruff/comparison.md').is_file())
             self.assertEqual(sha(self.study / 'delivery/rruff/approval.json'), sha(approval))
             with self.assertRaises(FileExistsError):
                 delivery.score_rruff(self.study, manifest, input_file, approval, prov, label)
+
+class IndependentTestGate(DeliveryTest):
+    def test_preparation_does_not_open_heldout_data_and_requires_approval(self):
+        from unittest.mock import patch
+        with patch.object(delivery, 'evaluation_source_identity', return_value={'source_git_commit': 'a'*40}), patch.object(delivery, 'load_test_records') as loader:
+            result = delivery.prepare_test(self.study)
+            self.assertEqual(result['n'], 23245)
+            self.assertEqual(len(result['profiles']), 6)
+            self.assertEqual(result['test_shard_sha256'], delivery.TEST_SHARD_SHA)
+            approval = self.study / 'approval.json'
+            save(approval, {'stage': 'synthetic_test', 'approved': False})
+            with self.assertRaisesRegex(RuntimeError, 'approval'):
+                delivery.score_test(self.study, approval)
+            loader.assert_not_called()
+            self.assertFalse((self.study / 'delivery/test').exists())
+            save(approval, {'stage': 'synthetic_test', 'approved': True, 'owner': 'fixture', 'date': 'fixture',
+                            'evaluation_contract_sha256': sha(self.study / 'delivery/test_contract.json'),
+                            'model_freeze_sha256': sha(self.study / 'delivery/model_freeze.json')})
+            loader.side_effect = RuntimeError('fixture only')
+            with self.assertRaisesRegex(RuntimeError, 'fixture only'):
+                delivery.score_test(self.study, approval)
+            loader.assert_called_once()
+            with self.assertRaises(FileExistsError):
+                delivery.score_test(self.study, approval)
+
+    def test_changed_test_contract_is_rejected(self):
+        from unittest.mock import patch
+        with patch.object(delivery, 'evaluation_source_identity', return_value={'source_git_commit': 'a'*40}):
+            delivery.prepare_test(self.study)
+            with patch.object(delivery, 'TEST_SHARD_SHA', 'changed'):
+                with self.assertRaisesRegex(RuntimeError, 'contract changed'):
+                    delivery.prepare_test(self.study)
+
+    def test_test_loader_rejects_parent_leak_before_scoring(self):
+        import gzip
+        from unittest.mock import patch
+        root = Path(self.temp.name) / 'cache'
+        index = root / 'test/manifests/peak_cache_manifest.v7.reflection.csv'
+        index.parent.mkdir(parents=True)
+        index.write_text('material_id,structure_fingerprint,bytes,sha256\nexample,fp,1,abc\n', encoding='utf-8')
+        trainval = root / 'training_records.v1.jsonl'
+        trainval.write_text(json.dumps({'material_id':'train-id','parent_structure_id':'shared'})+'\n')
+        shard = root / 'test.jsonl.gz'
+        with gzip.open(shard, 'wt', encoding='utf-8') as stream:
+            stream.write(json.dumps({'material_id':'example','parent_structure_id':'shared','split':'test'})+'\n')
+        with patch.object(delivery,'TEST_SHARD_SHA',sha(shard)), patch.object(delivery,'TEST_INDEX_SHA',sha(index)), patch.object(delivery,'TRAINVAL_SHA',sha(trainval)):
+            with self.assertRaisesRegex(RuntimeError,'leaking'):
+                delivery.load_test_records(shard,root,trainval)
