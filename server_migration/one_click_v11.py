@@ -1356,7 +1356,7 @@ def atomically_save_torch(path,object_to_save,torch):
     os.replace(temp,path)
 
 def save_trial_checkpoint(path,*,model,optimizer,step,best,best_step,
-                          numpy_rng_state,history,contract,device,torch):
+                          numpy_rng_state,history,contract,device,torch,pending_validation=None):
     """Persist the optimizer state plus the NumPy and Torch RNG states in use."""
     device=torch.device(device)
     if device.type=="cuda" and not torch.cuda.is_available():
@@ -1367,9 +1367,10 @@ def save_trial_checkpoint(path,*,model,optimizer,step,best,best_step,
         "step":step,"best":best,"best_step":best_step,
         "numpy_rng":numpy_rng_state,"torch_rng":torch.get_rng_state(),
         "cuda_rngs":cuda_rngs,"history":history,"contract":contract,
+        "pending_validation":pending_validation,
     },torch)
 
-def restore_trial_checkpoint(path,*,model,optimizer,rng,expected_contract,device,torch):
+def restore_trial_checkpoint(path,*,model,optimizer,rng,expected_contract,device,torch,include_pending=False):
     """Restore a trial checkpoint; CPU mode supports deterministic local regression tests."""
     device=torch.device(device)
     saved=torch.load(path,map_location=device,weights_only=False)
@@ -1391,7 +1392,12 @@ def restore_trial_checkpoint(path,*,model,optimizer,rng,expected_contract,device
     torch.set_rng_state(saved["torch_rng"].cpu())
     if device.type=="cuda":
         torch.cuda.set_rng_state_all([state.cpu() for state in saved["cuda_rngs"]])
-    return saved["step"],saved["best"],saved["best_step"],saved["history"]
+    result=(saved["step"],saved["best"],saved["best_step"],saved["history"])
+    return (*result,saved.get("pending_validation")) if include_pending else result
+
+def validation_pending(step, max_steps, eval_every, history):
+    return step>0 and (step%eval_every==0 or step==max_steps) and not any(row["step"]==step for row in history)
+
 
 def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,peaks,sim,libs,argv,
               validation_panels=None,validation_panel_index_sha256=None,
@@ -1440,12 +1446,12 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     train_fac=factory(sim,seed,PhysicsParameterSampler,build_online_view_factory)
     val_fac=factory(sim,20260721,PhysicsParameterSampler,build_online_view_factory)
     rng=np.random.default_rng(seed)
-    step=0;best=-1.;best_step=0;history=[]
+    step=0;best=-1.;best_step=0;history=[];pending=None
     resume=root/"last.pt"
     if resume.is_file():
-        step,best,best_step,history=restore_trial_checkpoint(
+        step,best,best_step,history,pending=restore_trial_checkpoint(
             resume,model=model,optimizer=optimizer,rng=rng,
-            expected_contract=cfg,device=device,torch=torch,
+            expected_contract=cfg,device=device,torch=torch,include_pending=True,
         )
         event("resumed",name=name,step=step)
     n=len(train_records)
@@ -1462,7 +1468,9 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 stagnant_checks=0
             else:
                 stagnant_checks+=1
-    stopped_early=False
+    if validation_pending(step,max_steps,argv.eval_every,history) != (pending is not None):
+        raise RuntimeError("Checkpoint pending Validation state is missing or inconsistent; do not skip a scheduled check")
+    stopped_early=(step<max_steps and step>=min_training_steps and stagnant_checks>=3)
     profiles=VALIDATION_OOD_PROFILES
     started=time.monotonic()
     # This pool is SHARED in design with full-Validation: the exact same V11
@@ -1478,66 +1486,74 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     permutation_cache={}
     next_submit=step
     last_saved_step=step
-    last_committed_rng_state=None
+    last_committed_rng_state=rng.bit_generator.state
     try:
-        while step<max_steps:
+        while not stopped_early and (step<max_steps or pending is not None):
             def _save_budget_resume():
                 save_trial_checkpoint(
                     resume,model=model,optimizer=optimizer,step=step,
                     best=best,best_step=best_step,
                     numpy_rng_state=last_committed_rng_state,
-                    history=history,contract=cfg,device=device,torch=torch)
+                    history=history,contract=cfg,device=device,torch=torch,pending_validation=pending)
                 event("TRIAL_BUDGET_PAUSE_CHECKPOINTED",name=name,step=step)
             pause_v11_at_safe_boundary(
                 session_deadline,step,last_saved_step,_save_budget_resume,
                 cloud_budget=getattr(argv,"_cloud_budget",None), stage=name)
-            # CPU prepares upcoming spectra while GPU trains on the first
-            # submitted step. Only the MAIN process advances the sampling RNG.
-            next_submit=enqueue_train_lookahead(
-                pool,rng,train_records,batch_size=argv.batch_size,
-                start_step=step,next_submit=next_submit,max_steps=max_steps,
-                committed_states=future_rng,
-                sampling_mode=argv.sampling_mode, sampling_seed=seed,
-                permutation_cache=permutation_cache,
-            )
-            batch_first,batch_second,batch_labels=pool.get(step)
-            # DO NOT checkpoint the look-ahead RNG. It includes future batches
-            # whose optimizer steps have not committed; resumed studies would
-            # otherwise skip parents and change scientific sampling trajectories.
-            committed_rng_state=future_rng.pop(step)
-            last_committed_rng_state=committed_rng_state
-            x1=torch.from_numpy(batch_first)
-            x2=torch.from_numpy(batch_second)
-            targets=torch.from_numpy(batch_labels)
-            if device.type=="cuda":
-                x1=x1.pin_memory().to(device,non_blocking=True)
-                x2=x2.pin_memory().to(device,non_blocking=True)
-                targets=targets.pin_memory().to(device,non_blocking=True)
-            else:
-                x1=x1.to(device);x2=x2.to(device);targets=targets.to(device)
-            for group in optimizer.param_groups:
-                # Same 100-parent-epoch cosine horizon in HPO and final:
-                # a 50-epoch pilot must not decay to floor twice as fast.
-                fixed_lr_horizon=100*steps_per_parent_epoch
-                group["lr"]=resolved["learning_rate"]*(
-                    .05+.95*.5*(1+math.cos(math.pi*step/fixed_lr_horizon))
+            if pending is None:
+                # CPU prepares upcoming spectra while GPU trains on the first
+                # submitted step. Only the MAIN process advances the sampling RNG.
+                next_submit=enqueue_train_lookahead(
+                    pool,rng,train_records,batch_size=argv.batch_size,
+                    start_step=step,next_submit=next_submit,max_steps=max_steps,
+                    committed_states=future_rng,
+                    sampling_mode=argv.sampling_mode, sampling_seed=seed,
+                    permutation_cache=permutation_cache,
                 )
-            use_amp=torch.cuda.is_bf16_supported()
-            loss,ce,js,norm=paired_optimizer_step(
-                model,optimizer,x1,x2,targets,
-                lambda_js=resolved["lambda_js"],
-                microbatch_size=argv.microbatch_size,
-                loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
-            )
-            step+=1
-            # Check after the optimizer update too, before a potentially long Validation.
+                batch_first,batch_second,batch_labels=pool.get(step)
+                # DO NOT checkpoint the look-ahead RNG. It includes future batches
+                # whose optimizer steps have not committed; resumed studies would
+                # otherwise skip parents and change scientific sampling trajectories.
+                committed_rng_state=future_rng.pop(step)
+                last_committed_rng_state=committed_rng_state
+                x1=torch.from_numpy(batch_first)
+                x2=torch.from_numpy(batch_second)
+                targets=torch.from_numpy(batch_labels)
+                if device.type=="cuda":
+                    x1=x1.pin_memory().to(device,non_blocking=True)
+                    x2=x2.pin_memory().to(device,non_blocking=True)
+                    targets=targets.pin_memory().to(device,non_blocking=True)
+                else:
+                    x1=x1.to(device);x2=x2.to(device);targets=targets.to(device)
+                for group in optimizer.param_groups:
+                    # Same 100-parent-epoch cosine horizon in HPO and final:
+                    # a 50-epoch pilot must not decay to floor twice as fast.
+                    fixed_lr_horizon=100*steps_per_parent_epoch
+                    group["lr"]=resolved["learning_rate"]*(
+                        .05+.95*.5*(1+math.cos(math.pi*step/fixed_lr_horizon))
+                    )
+                use_amp=torch.cuda.is_bf16_supported()
+                loss,ce,js,norm=paired_optimizer_step(
+                    model,optimizer,x1,x2,targets,
+                    lambda_js=resolved["lambda_js"],
+                    microbatch_size=argv.microbatch_size,
+                    loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
+                )
+                step+=1
+                if validation_pending(step,max_steps,argv.eval_every,history):
+                    pending={"step":step,"train_last_loss":float(loss),"last_ce":float(ce),
+                             "last_js":float(js),"lr":optimizer.param_groups[0]["lr"],
+                             "last_parent_batch_count":int(targets.shape[0])}
+            # A scheduled Validation can be interrupted and replayed without another optimizer update.
             pause_v11_at_safe_boundary(
                 session_deadline,step,last_saved_step,_save_budget_resume,
                 cloud_budget=getattr(argv,"_cloud_budget",None),stage=name)
-            if step%argv.eval_every==0 or step==max_steps:
+            if pending is not None:
+                if pending.get("step")!=step: raise RuntimeError("Pending Validation step mismatch")
                 row=validate(
                     model,val_records,peaks,val_fac,device,libs,argv.batch_size,
                     profiles,panels=validation_panels,use_bf16=argv.validation_bf16,
+                    budget_check=lambda: pause_v11_at_safe_boundary(session_deadline,step,last_saved_step,
+                        _save_budget_resume,cloud_budget=getattr(argv,"_cloud_budget",None),stage=name),
                 )
                 score=sum(row[p]["macro_f1"] for p in profiles)/6.0
                 if not math.isfinite(score):
@@ -1552,16 +1568,17 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                                and stagnant_checks>=3)
                 history.append({
                     "step":step,"mean_ood_macro_f1":score,"profiles":row,
-                    "train_last_loss":float(loss),
-                    "last_ce":float(ce),
-                    "last_js":float(js),
-                    "lr":optimizer.param_groups[0]["lr"],
+                    "train_last_loss":pending["train_last_loss"],
+                    "last_ce":pending["last_ce"],
+                    "last_js":pending["last_js"],
+                    "lr":pending["lr"],
                     "prefetch_workers":argv.prefetch_workers,
                     "prefetch_batches":argv.prefetch_batches,
                     "sampling_mode":argv.sampling_mode,
                     "microbatch_size":argv.microbatch_size,
-                    "last_parent_batch_count":int(targets.shape[0]),
+                    "last_parent_batch_count":pending["last_parent_batch_count"],
                 })
+                pending=None
                 # Never rank a 10/20/30/40-epoch transient as an HPO winner.
                 if step>=min_training_steps and score>best:
                     best=score;best_step=step
@@ -1571,7 +1588,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                     },torch)
                 save_trial_checkpoint(
                     resume,model=model,optimizer=optimizer,step=step,best=best,
-                    best_step=best_step,numpy_rng_state=committed_rng_state,
+                    best_step=best_step,numpy_rng_state=last_committed_rng_state,
                     history=history,contract=cfg,device=device,torch=torch,
                 )
                 last_saved_step=step

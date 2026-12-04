@@ -41,6 +41,8 @@
 
 **2026-12-04 local cloud preparation update:** provider undecided; no vendor-specific stop API. Source-only Cu1011 replay: 1,011/1,011 exact input spectra, zero mismatches; all 134 nonstandard SG labels (24 distinct aliases) match crystal-system families independently in Gemmi/spglib. All RAW wavelengths remain inferred, and the 34 cell discrepancies/four mixture flags are retained as scientific limitations. The newer .7 Validation cache has six full paired profiles with all 12 array hashes verified and newline-equivalent renderer identity; the older .2 archive is not reused. Provider-neutral Stage 0 and mock campaign failure tests implemented, actual target acceptance NOT_RUN. The single campaign can accept reviewed source limits without repetitive stage approvals. No change to frozen membership, training plan or execution DEFERRED.
 
+**2026-12-04 final local engineering probe:** actual RTX 4060 V11 Train checkpoint/prefetch replay passed exactly and six cached Validation profiles passed a 16-parent engineering smoke. Previous private kit SHA and extraction passed. Fixed interruption at scheduled Validation boundaries, with a regression fixture proving pending evaluation resumes without another optimizer update. These are local engineering checks only, not target Stage 0, HPO, final or held-out scores. Cloud provider and actual stop mechanism remain undecided; execution DEFERRED.
+
 ## Historical technical receipts and decisions (non-operative)
 
 > All dated entries below preserve evidence and earlier decisions. Any ACTIVE, NEXT, WAITING or launch wording is historical and does not override the 2026-12-04 phase decision above. Issue #61 is closed for local scope; Issue #55 is open but deferred. No experiment is authorized by this section.
