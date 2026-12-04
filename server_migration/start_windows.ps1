@@ -10,6 +10,8 @@ param(
     [string]$Output = "",
     [string]$Stage0Receipt = "",
     [string]$HpoApproval = "",
+    [ValidateSet("local","cloud")]
+    [string]$ExecutionTarget = "local",
     [ValidateSet("auto", "conservative", "ryzen7945hx", "performance12", "aggressive16")]
     [string]$CpuProfile = "auto",
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -161,7 +163,7 @@ try {
         # This is an explicit HPO launch, NOT an implicit result of plan/smoke.
         # Persist exact scientific options for resume. Linux final may change
         # audited CPU-only runtime resources, not the selected HPO parameters.
-        Invoke-Python -Arguments (@("server_migration/one_click_v11.py", "--mode", "run") + $RunnerArgs)
+        Invoke-Python -Arguments (@("server_migration/one_click_v11.py", "--mode", "run", "--execution-target", $ExecutionTarget) + $RunnerArgs)
         $result = Join-Path $root "server_runs\v11_a0_js_optuna\final_recommendation.json"
         if (!(Test-Path $result)) {
             throw "HPO/confirmation incomplete. Resume with the exact same command; do not export."

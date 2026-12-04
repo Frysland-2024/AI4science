@@ -35,7 +35,8 @@ def test_campaign_no_implicit_execution_authorization(tmp_path):
         campaign.verify_campaign(p)
 
 @pytest.mark.parametrize("failure", [None,"hpo","budget","tamper"])
-def test_campaign_mocked_end_to_end(tmp_path,monkeypatch,failure):
+@pytest.mark.parametrize("local", [False,True])
+def test_campaign_mocked_end_to_end(tmp_path,monkeypatch,failure,local):
     # All artifacts are disposable fixture data. No real model, held-out data or cloud service.
     import subprocess
     from types import SimpleNamespace
@@ -61,8 +62,12 @@ def test_campaign_mocked_end_to_end(tmp_path,monkeypatch,failure):
         p.write_text(json.dumps(value))
         files[key]={"path":key,"sha256":delivery.sha256(p)}
     auth=tmp_path/"campaign.json"
-    auth.write_text(json.dumps({"schema":"v11-phase2-campaign-v1","approved":True,"approved_by":"fixture",
-                                "date":"test","stages":campaign.STAGES,"files":files}))
+    row={"schema":"v11-phase2-campaign-v1","approved":True,"approved_by":"fixture",
+         "date":"test","stages":campaign.STAGES,"files":files}
+    if local:
+        del files["budget"]
+        row.update(execution_target="local",approved_gpu_hours=0.0001 if failure=="budget" else 10)
+    auth.write_text(json.dumps(row))
     monkeypatch.setattr(rruff_cu1011,"MANIFEST_SHA256",files["manifest"]["sha256"])
     monkeypatch.setattr(rruff_cu1011,"INPUTS_SHA256",files["inputs"]["sha256"])
     monkeypatch.setattr(delivery,"evaluation_source_identity",lambda *a:{"source_git_commit":"fixture"})
@@ -75,6 +80,11 @@ def test_campaign_mocked_end_to_end(tmp_path,monkeypatch,failure):
     def run(argv,**kwargs):
         mode=argv[argv.index("--mode")+1]
         if mode=="plan": return SimpleNamespace(stdout=json.dumps({"event":"PLAN_ONLY","contract":{}}))
+        if local:
+            assert argv[argv.index("--execution-target")+1]=="local"
+            assert "--cloud-budget-config" not in argv
+            approval=delivery.read(Path(argv[argv.index("--hpo-approval" if mode=="run" else "--final-approval")+1]))
+            assert approval["execution_target"]=="local" and approval["approved_gpu_hours"]==10
         stages.append(mode)
         if mode=="run" and failure!="hpo":
             write("contract.json");write("final_recommendation.json")
@@ -93,9 +103,9 @@ def test_campaign_mocked_end_to_end(tmp_path,monkeypatch,failure):
     if failure is None:
         campaign.run_campaign(auth,tmp_path/"out.zip")
         assert stages==["run","final","freeze","test","rruff","export"]
-        ledger=delivery.read(study/"cloud_budget_ledger.json")
-        assert ledger["billing_status"]=="ASSUMED_RUNNING"
-        assert ledger["stop_request"]["status"]=="SIMULATED_ONLY"
+        ledger=delivery.read(study/("local_time_ledger.json" if local else "cloud_budget_ledger.json"))
+        assert ledger["billing_status"]==("NOT_APPLICABLE_LOCAL" if local else "ASSUMED_RUNNING")
+        assert ledger["stop_request"]["status"]==("LOCAL_TRAINING_PAUSE_ONLY" if local else "SIMULATED_ONLY")
     else:
         with pytest.raises(RuntimeError): campaign.run_campaign(auth,tmp_path/"out.zip")
         assert "test" not in stages and "rruff" not in stages and "export" not in stages

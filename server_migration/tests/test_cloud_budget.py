@@ -177,3 +177,42 @@ def test_trial_resume_completes_pending_final_validation_without_extra_update(tm
     assert len(updates)==50 and len(evaluations)==2
     saved=torch.load(checkpoint,weights_only=False)
     assert saved["pending_validation"] is None and saved["history"][0]["step"]==50
+
+def test_local_time_no_money_and_resume(tmp_path):
+    from cloud_budget import LocalTimeBudget
+    p=tmp_path/"local.json"
+    b=LocalTimeBudget(p,2,now=1000)
+    assert not b.check("hpo",now=4600)
+    resumed=LocalTimeBudget(p,2,now=4600)
+    assert resumed.check("hpo",now=8200)
+    assert resumed.snapshot["elapsed_wall_hours"]==2
+    assert "amount" not in resumed.snapshot
+    assert resumed.snapshot["billing_status"]=="NOT_APPLICABLE_LOCAL"
+    resumed.request_stop("hpo")
+    assert resumed.snapshot["stop_request"]["status"]=="LOCAL_TRAINING_PAUSE_ONLY"
+    with pytest.raises(ValueError): LocalTimeBudget(p,1,now=8200)
+    with pytest.raises(ValueError): resumed.check("hpo",now=1000)
+    renewed=LocalTimeBudget(p,3,now=8200)
+    assert not renewed.check("hpo",now=8200)
+
+
+def test_local_explicit_approval(tmp_path):
+    from cloud_budget import load_local_time_approval
+    p=tmp_path/"approval.json"
+    for value in ({}, {"approved_gpu_hours":5},
+                  {"execution_target":"local","approved_gpu_hours":0},
+                  {"execution_target":"local","approved_gpu_hours":True},
+                  {"execution_target":"local","approved_gpu_hours":3,"cloud_budget_config_sha256":"x"}):
+        p.write_text(json.dumps(value))
+        with pytest.raises(RuntimeError): load_local_time_approval(p)
+    p.write_text(json.dumps({"execution_target":"local","approved_gpu_hours":3}))
+    assert load_local_time_approval(p)==3
+
+
+def test_local_formal_cli_requires_approval_not_cloud_config():
+    script=Path(__file__).resolve().parents[1]/"one_click_v11.py"
+    for stage in ("run","final"):
+        result=subprocess.run([sys.executable,str(script),"--mode",stage,"--execution-target","local"],capture_output=True,text=True)
+        assert result.returncode!=0 and "Local execution requires independent owner approval" in result.stderr
+        result=subprocess.run([sys.executable,str(script),"--mode",stage,"--execution-target","local","--cloud-budget-config","x"],capture_output=True,text=True)
+        assert result.returncode!=0 and "does not accept cloud rental budget" in result.stderr
