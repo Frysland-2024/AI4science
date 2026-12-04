@@ -18,6 +18,8 @@
 
 **Branch boundary (2026-12-04):** main represents the PXRD recognition project only. YIXIN collaboration and working materials belong to its separate, completed branch; the closure record here is a provenance reference, not a second active main-branch research project. Do not merge or restart the collaboration by default.
 
+**Phase 1 communication (2026-12-04):** the controlled V9 narrative is about extracting relational supervision from known parent provenance, not invention of JS. Use the existing method-effect evidence and Schopmans/Xing as Related Work/Discussion references, not Phase 2 score competitors or new experiments. See [Phase 1 scientific narrative](PXRD_SUPERVISION_FRAMING.md). Both phases remain necessary for the complete research contribution.
+
 ## Phase 2 delivery-first plan (2026-12-04; owner-confirmed direction, execution DEFERRED)
 
 **Sole new scientific objective:** establish the absolute competitive performance of the final scaled Dynamic JS PXRD classifier against published methods on comparable experimental XRD data. Minimize researcher cognitive effort and unnecessary compute; deliver a concise materials-science-facing comparison to the undergraduate supervisor. Phase 1 already established the incremental method effect versus matched Dynamic ERM. **No new ERM, loss ablation, independent V9-vs-V11 comparison experiment, or data-budget sweep in Phase 2.** Phase 1 evidence is retained, not rerun. Phase 2 does not independently isolate the JS effect or the effect of dataset size.

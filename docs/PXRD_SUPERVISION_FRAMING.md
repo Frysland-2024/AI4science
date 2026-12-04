@@ -6,6 +6,29 @@
 
 **2026-12-04 scope clarification:** This framing describes the completed Phase 1 method and interim evidence (through V9), not a complete standalone paper. The project requires Phase 2 (V10-V11) scale-up, optimization and competitive real-domain evaluation before manuscript writing; Phase 2 execution is deferred. See [current state](CURRENT_STATE.md).
 
+## Phase 1 scientific narrative (2026-12-04; interim method evidence)
+
+**Materials question:** Can we extract more useful supervision from existing crystal-structure databases without acquiring additional experimental labels? A fixed crystal structure can yield different diffraction observations when peak position, width, texture, background and noise vary. The crystal-system identity is unchanged within the modeled measurement variations; this does not imply invariance to physical phase transformations, mixtures, or all instruments.
+
+**Prior work and our increment:** Physics-informed augmentation and on-the-fly synthetic diffraction generation are established. Schopmans et al. (2023) provide a close domain precedent and the backbone lineage; AugMix (Hendrycks et al., 2020) is the acknowledged direct inspiration for JS consistency. The simulator retains which two perturbed views came from the same parent, a more specific relation than a shared crystal-system label. Use that provenance as explicit relational supervision: simulator = data generator + relationship supervisor. The contribution is the formulation and controlled PXRD evaluation of this information use, not a new divergence, augmentation paradigm or neural architecture. No unverified priority/first claim.
+
+**Controlled test:** V9 compares two-view Dynamic ERM (CE on both views) against Dynamic JS (same CE plus JS between their predictions), with matched ResNet-18-GN, parent split, two-view exposure, perturbations and training budget across five seeds. The experiment isolates the added consistency objective in this setting, rather than confounding it with additional data or a larger model.
+
+| Evidence | Phase 1 result | Interpretation boundary |
+| --- | --- | --- |
+| Simulated held-out single-factor OOD | Macro-F1 65.074% to 70.534% (+5.46 pp; 5/5 paired seeds) | Strongest controlled method evidence; simulated, not experimental accuracy |
+| RRUFF-301 few-shot, K=1/2/5 | Accuracy 29.90/31.20/35.81% to 33.75/36.09/41.49%; Macro-F1 gains +4.33/+4.60/+5.45 pp | Same labeled adaptation budgets; not zero-shot or competitive absolute performance |
+| CNRS-318 zero-shot | Seed-mean Macro-F1 18.84% to 20.71% (+1.87 pp); 5/5 positive paired seeds | Directional support only; absolute accuracy about 21%, below majority baseline, corrected paired-parent CI crosses zero |
+| Parent-budget supplement | Higher OOD Macro-F1 at all four tested independent-parent budgets | Reused previously evaluated simulated Test; no measured structure-count saving |
+
+**Literature role:** Schopmans, Reiser and Friederich, Digital Discovery 2 (2023), 1414-1424, [DOI](https://doi.org/10.1039/D3DD00071K), Table 1 reports ICSD simulated space-group test accuracy 73.4% (ResNet-10), 79.3% (ResNet-50), 79.9% (ResNet-101); +5.9 pp for the first architecture contrast. This is not the paper's sole contribution or a matched comparison to V9. Xing et al., npj Computational Materials 11, 281 (2025), [DOI](https://doi.org/10.1038/s41524-025-01743-x), abstract reports roughly 5% classification improvement from template element replacement; Fig. 3c contrasts with/without TER. Different task/data and exact percentage convention unresolved; do not label it +5 pp. Publisher search excerpts were checked again on 2026-12-04, but full texts/figure values were not accessible. These are Related Work/Discussion references for the significance of method improvements, not Phase 2 performance competitors or new experiments. Neither proves publishability from a numerical gain alone.
+
+**Narrative bridge:** Phase 1 asks whether the extra relation improves the matched classifier; its answer is favorable within the tested conditions, with a substantial real-domain gap. Phase 2 asks how competitive the optimized scaled JS classifier is against published real PXRD methods on comparable experimental data. Phase 2 is incomplete/deferred, and no additional ERM, V9-vs-V11, data-budget or mechanism experiments are required. The final paper requires both phases and evidence review; this is not manuscript readiness.
+
+**Presentation:** Show a physical same-parent two-view diagram and one compact existing method-effect table/figure (simulated OOD plus few-shot curve; CNRS caveat). Reserve a separate zero-shot real-domain literature performance table for Phase 2. For formal tables keep actual scores, absolute pp and metrics explicit; for short descriptions relative improvements may be used with named baseline, domain and denominator under the reporting standard. Keep material uncertainty visible. No new figure rendering, metrics, experiments or scoring authorized by this narrative.
+
+See [frozen results](../xrd_robustness/reports/RESULTS.md), [reporting standard](PXRD_RESULT_REPORTING_STANDARD.md), [literature lineage](PXRD_NOVELTY_LITERATURE_LINEAGE.md), and [current state](CURRENT_STATE.md).
+
 ## 1. 一句话定位
 
 > **本项目是 PXRD 七晶系监督学习方法研究：利用在线模拟器保留的母结构 provenance，把同一晶体结构在不同测量条件下生成的谱视为 measurement-equivalent views，并将这种同源关系转化为额外监督。**
