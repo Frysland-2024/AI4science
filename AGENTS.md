@@ -2,9 +2,12 @@
 
 ## Current research status
 
-<!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-11-21):** PXRD seven-crystal-system classification. Results: **FROZEN**; manuscript priority: **LOW**; V11 execution: **DEFERRED**.
+**Repository scope (owner-confirmed 2026-12-04):** `main` is the sole active branch for the PXRD recognition/classification project and its two research phases. The YIXIN ceramic-XRD collaboration and its working materials belong to the separate completed collaboration branch; do not merge that branch into main or treat its work as PXRD phase progress. Keep existing closure references for provenance only. Routine PXRD documentation maintenance goes directly to main; no persistent auxiliary worktree or branch is needed.
 
+<!-- DOCS_SYNC:BEGIN research_status -->
+**Research status (2026-12-04):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+
+- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
 - Prospective benchmark: **RRUFF-Cu1011**.
 - Cuifa Stage 0: NOT_RUN; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
@@ -22,7 +25,7 @@ For structured status changes, edit `research_state.json` only after owner appro
 - **Sc-1**: nominal Na0.5Sc0.5TiO3, calcined at 1000°C and sintered at **1175°C**. **Sc-2**: same nominal composition, calcined at 1000°C and sintered at **1200°C**. Treat these as **two distinct sintered samples / conditions**, as the owner has expressly directed.
 - Both Rigaku exports contain the instrument field `*FILE_SAMPLE "SC54-260915C1"`. This is **not** a basis for questioning whether they are distinct samples: the La/Eu/Ho/Lu exports also reuse a single instrument sample field across different compositions. Keep original metadata intact; do not infer physical sample identity from an operator-entered label.
 - **Standing owner correction:** Do **not** revisit, speculate about, or ask the owner/Milly/YIXIN to re-prove whether Sc-1 and Sc-2 are different sintered samples. Previous agent claims that identical instrument IDs created a sample-identity blocker were an overinterpretation and are **superseded**.
-- **2026-12-01 owner decision: Milly/YIXIN ceramic-XRD assistance is CLOSED / HANDED OFF.** Do not initiate further literature searches, CIF screening, fitting, experiments or proactive follow-up. Reopen only on a new explicit owner decision. Preserve the sample-identity rule above and uncertainty about phase assignments. See [evidence and handoff](docs/MILLY_SC_XRD_NEGATIVE_RESULTS_2026-11-19.md#2026-12-01-closure-and-handoff). The separate frozen PXRD classification thesis is unchanged.
+- **2026-12-01 owner decision: Milly/YIXIN ceramic-XRD assistance is CLOSED / HANDED OFF.** Do not initiate further literature searches, CIF screening, fitting, experiments or proactive follow-up. Reopen only on a new explicit owner decision. Preserve the sample-identity rule above and uncertainty about phase assignments. See [evidence and handoff](docs/MILLY_SC_XRD_NEGATIVE_RESULTS_2026-11-19.md#2026-12-01-closure-and-handoff). The separate two-phase PXRD project is unchanged: Phase 1 evidence is preserved; Phase 2 is deferred.
 
 ## Mandatory documentation synchronization
 
@@ -148,13 +151,13 @@ Parameter inversion, lattice recovery, Forward Loss, DONUT-related workflows, au
 
 The current hierarchy is:
 
-- **Project and thesis:** supervised learning / PXRD seven-crystal-system classification; thesis work is closure and reporting of the frozen study.
+- **Project and thesis:** supervised learning / PXRD seven-crystal-system classification; Phase 1 through V9 is completed interim evidence; Phase 2 V10-V11 is incomplete and deferred. Only completion of Phase 2 and evidence review enables a full manuscript; Phase 1 alone is insufficient.
 - **Research question:** whether simulator-retained same-parent identity can provide additional relationship supervision beyond class labels.
 - **Method core:** structured / relational supervision from simulator provenance.
 - **Concrete realization:** JS consistency regularization.
-- **Completed evidence:** simulated OOD, RRUFF few-shot adaptation, CNRS zero-shot, and the supplementary parent-budget study, each described with its task-specific limits.
+- **Completed Phase 1 evidence:** simulated OOD, RRUFF few-shot adaptation, CNRS zero-shot, and the supplementary parent-budget study, each described with its task-specific limits.
 - **Archived / inactive:** quantitative parameter inversion, Forward Loss, DONUT-related work, and automatic refinement.
-- **Deferred:** RRUFF zero-shot scale-up, new calibration evaluation, parent-data expansion, simulator upgrade, training retuning, and architecture comparison. These are not active tracks.
+- **Phase 2 (deferred execution):** scale-up, simulator upgrade, training retuning, architecture comparison and competitive RRUFF-Cu1011 evaluation. Preserve completed preparation; resume only by explicit authorization.
 
 Do not casually relabel the whole project as robustness research, representation learning, domain adaptation, computer vision, or physics-informed ML. See `docs/PXRD_SUPERVISION_FRAMING.md`.
 

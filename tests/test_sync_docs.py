@@ -28,11 +28,12 @@ class SyncTests(unittest.TestCase):
         pending = sync.changes(self.root)
         self.assertEqual(len(pending), len(sync.DOCS))
         for path, old, new in pending:
-            self.assertTrue(new.startswith("before\n"))
-            self.assertTrue(new.endswith("\nafter\n"))
+            self.assertTrue(new.replace("\r\n", "\n").startswith("before\n"))
+            self.assertTrue(new.replace("\r\n", "\n").endswith("\nafter\n"))
             path.write_bytes(new.encode())
         self.assertEqual(sync.changes(self.root), [])
-        self.state["manuscript_priority"] = "HIGH"
+        self.state["execution"] = "ACTIVE"
+        self.state["issue55"] = "OPEN_ACTIVE"
         self.save()
         self.assertEqual(len(sync.changes(self.root)), len(sync.DOCS))
 
@@ -48,7 +49,14 @@ class SyncTests(unittest.TestCase):
             sync.changes(self.root)
 
     def test_invalid_state(self):
-        self.state["execution"] = "ACTIVE"
+        self.state["manuscript_status"] = "READY_FOR_WRITING"
+        self.save()
+        with self.assertRaises(ValueError):
+            sync.changes(self.root)
+
+    def test_phase2_completion_requires_evidence(self):
+        self.state["phase2_status"] = "COMPLETE"
+        self.state["manuscript_status"] = "READY_FOR_WRITING"
         self.save()
         with self.assertRaises(ValueError):
             sync.changes(self.root)

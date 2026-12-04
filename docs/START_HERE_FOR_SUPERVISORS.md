@@ -2,15 +2,16 @@
 
 ## One-minute overview
 
-This is a machine-learning project on **PXRD seven-crystal-system classification**. The completed study asks whether simulator-known relationships between two measurements of the same parent crystal provide useful supervision beyond the class label:
+This is a machine-learning project on **PXRD seven-crystal-system classification**. The completed first phase (through V9) asks whether simulator-known relationships between two measurements of the same parent crystal provide useful supervision beyond the class label:
 
 > **Shared Parent Identity → Measurement Equivalence → Relationship Supervision**
 
 The tested implementation compares Dynamic JS Consistency with matched Dynamic ERM using ResNet-18-GN. It improves simulated OOD Macro-F1 by **5.46 percentage points** over five matched seeds. Existing RRUFF-301 K=1/2/5 and CNRS-318 results are supporting completed evidence and must be reported with their task and uncertainty limits.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-11-21):** PXRD seven-crystal-system classification. Results: **FROZEN**; manuscript priority: **LOW**; V11 execution: **DEFERRED**.
+**Research status (2026-12-04):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
+- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
 - Prospective benchmark: **RRUFF-Cu1011**.
 - Cuifa Stage 0: NOT_RUN; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
@@ -29,7 +30,7 @@ The historical simulated parent-budget study is supplementary evidence and does 
 | 3–4 min | [Calibration analysis](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) and [parent-budget analysis](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) | Existing reliability and data-efficiency evidence; neither establishes RRUFF calibration or structures saved |
 | 4–5 min | [Current state](CURRENT_STATE.md) and [project history](PROJECT_HISTORY.md) | Current decision, research transitions, and historical proposals |
 
-## Completed evidence and limitations
+## Phase 1 evidence and limitations
 
 - **Simulated OOD:** Dynamic JS Macro-F1 0.65074 → 0.70534; paired gain +0.05460, positive in 5/5 matched seeds.
 - **RRUFF-301 few-shot:** Macro-F1 gains +0.0433 / +0.0460 / +0.0545 at K=1/2/5. This is a curated few-shot adaptation task, not the new zero-shot leaderboard.
@@ -39,7 +40,7 @@ The historical simulated parent-budget study is supplementary evidence and does 
 
 ## Parameter-inversion disposition
 
-The active project remains seven-crystal-system classification, with deferred V11 scale-up preparation separate from the frozen completed study. Parameter inversion is a historical side line and is **Archived / Inactive** for current work. The PR #36 result below is historical context only and is excluded from the classification thesis evidence.
+The active project remains seven-crystal-system classification, with Phase 2 (V10-V11) scale-up and performance evaluation deferred after completed Phase 1. Parameter inversion is a historical side line and is **Archived / Inactive** for current work. The PR #36 result below is historical context only and is excluded from the classification thesis evidence.
 
 **PR #36 is completed conditional synthetic evidence.** Its four-stage report used one known COD 9014273 BaTiO3 P4mm CIF, a frozen 358/77/77 split, three seeds, and 77 test parents per seed. In Exp 4, direct normalized-q MAE was **0.033607/0.033578/0.034282** for A/B/C and **0.228037** for DONUT-PXRD; after the same bounded joint q+instrument L-BFGS-B refinement, the results were **0.000343/0.000350/0.000341** for A/B/C and **0.080026** for DONUT-PXRD. The refined score is not direct neural accuracy, and the A/B/C refined scores are nearly tied. Keep this only as feasibility evidence for the one known-CIF synthetic setup; it says nothing about real-XRD accuracy, unseen-material transfer, multiphase inversion, or broad neural superiority. The 1D DONUT-PXRD adaptation does not test or invalidate the original 2D DONUT method. The [final report](https://github.com/Frysland-2024/AI4science/blob/codex/donut-pxrd-experiment-20261019/donut_pxrd/reports/FINAL_TECHNICAL_REPORT.md) is on closed, unmerged PR #36.
 

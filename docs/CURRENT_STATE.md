@@ -3,21 +3,24 @@
 > **权威性说明：** 本文件记录当前科学解释与证据边界；结构化执行状态以 `research_state.json` 为准，由同步器生成下方状态区块。历史版本、旧聊天和 `PROJECT_HISTORY.md` 用于解释“为什么改变”，不得覆盖这里的当前结论；AI/Agent 工作规则见 [`../AGENTS.md`](../AGENTS.md) 与 [`RESEARCH_WORKFLOW.md`](RESEARCH_WORKFLOW.md)。
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-11-21):** PXRD seven-crystal-system classification. Results: **FROZEN**; manuscript priority: **LOW**; V11 execution: **DEFERRED**.
+**Research status (2026-12-04):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
+- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
 - Prospective benchmark: **RRUFF-Cu1011**.
 - Cuifa Stage 0: NOT_RUN; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-**2026-11-21 OWNER DECISION — RESULTS FROZEN; MANUSCRIPT NARRATIVE LOW PRIORITY:** The owner confirms that the AI4science results are frozen. Treat the already-established result set as closed to routine reruns, retuning, or result-driven experiment expansion. Organizing the paper's main narrative remains a **LOW-PRIORITY writing task**, to be done when convenient; it is not a current project gate or a reason to start experiments. This freeze supersedes the earlier V11 HPO resumption checkpoint: no pending HPO, training, or scoring plan is a current task unless the owner separately reactivates it. It does not retroactively turn any previously NOT_RUN training or evaluation into completed work, and it does not change any reported metric or evidence boundary. Existing result files and reports remain authoritative.
+**2026-12-04 OWNER DECISION: TWO RESEARCH PHASES; PHASE 2 DEFERRED; PAPER NOT READY.** The PXRD project is not in project closure or a write-up-only stage. Phase 1 (through V9, including subsequent analyses of its results) is complete: it establishes the effectiveness of same-parent relationship supervision against matched Dynamic ERM. Its evidence is preserved unchanged, but is interim research and insufficient to write a standalone paper. Phase 2 (V10-V11) is the ongoing, currently deferred research phase: scale up the structure library and simulator, optimize the model/training, complete formal HPO, confirmation, final training and independent simulated/competitive RRUFF-Cu1011 evaluation. Only after Phase 2 is completed and its actual evidence reviewed can the combined work constitute the complete research contribution and proceed to manuscript writing. This supersedes earlier write-up-only or low-priority manuscript interpretations, not the Phase 1 metrics or experimental safeguards. The 2026-11-21 decision preserved Phase 1 evidence and deferred V11 execution; it did not end the whole project. No experiment is authorized by this correction.
 
-**2026-12-01 OWNER DECISION: External ceramic-XRD assistance CLOSED / HANDED OFF.** The Milly/YIXIN collaboration has been delivered and is no longer an active task. See [final provisional interpretation and handoff](MILLY_SC_XRD_NEGATIVE_RESULTS_2026-11-19.md#2026-12-01-closure-and-handoff). No further proactive work or follow-up is authorized. This does not change the frozen PXRD thesis, its structured execution status or results.
+**2026-12-01 OWNER DECISION: External ceramic-XRD assistance CLOSED / HANDED OFF.** The Milly/YIXIN collaboration has been delivered and is no longer an active task. See [final provisional interpretation and handoff](MILLY_SC_XRD_NEGATIVE_RESULTS_2026-11-19.md#2026-12-01-closure-and-handoff). No further proactive work or follow-up is authorized. This does not change the two-phase PXRD project, its deferred Phase 2 execution or Phase 1 results.
+
+**Branch boundary (2026-12-04):** main represents the PXRD recognition project only. YIXIN collaboration and working materials belong to its separate, completed branch; the closure record here is a provenance reference, not a second active main-branch research project. Do not merge or restart the collaboration by default.
 
 ## Historical technical receipts and decisions (non-operative)
 
-> All dated entries below preserve evidence and earlier decisions. Any ACTIVE, NEXT, WAITING or launch wording is historical and does not override the 2026-11-21 freeze above. Issue #61 is closed for local scope; Issue #55 is open but deferred. No experiment is authorized by this section.
+> All dated entries below preserve evidence and earlier decisions. Any ACTIVE, NEXT, WAITING or launch wording is historical and does not override the 2026-12-04 phase decision above. Issue #61 is closed for local scope; Issue #55 is open but deferred. No experiment is authorized by this section.
 
 **2026-11-13 冻结梯度报告哈希跨平台修复：** CI 失败来自 Git 将原始 Windows CRLF JSON 报告检出为 LF；报告数值和科学身份未变，但直接按原始字节校验会误报。runner 现在仅对这两份冻结报告按 CRLF 规范化后校验，保留既有来源 SHA；package、manifest 与 Stage 0 日志仍按原始字节哈希。已补充 LF/CRLF 回归覆盖。没有改动报告、梯度结果、HPO 协议或授权状态；cuifa Stage 0/HPO 仍为 NOT_RUN。
 
@@ -244,7 +247,7 @@ V11’s area-normalized TCH peaks cannot use the legacy V9 Gaussian reference sc
 
 **当前阶段：** 对已完成并冻结的分类证据进行整理、报告和答辩准备；本次决策不包含新实验，也不包含扩容任务。
 
-| Evidence | Current thesis role | Qualification |
+| Evidence | Historical Phase 1 evidence role | Qualification |
 | --- | --- | --- |
 | Simulated OOD, five matched seeds | Core result; Dynamic JS Macro-F1 gain **+5.46 percentage points** over Dynamic ERM. | Frozen study and split; report as a bounded result, not universal superiority. |
 | RRUFF-301 K=1/2/5 and CNRS-318 | Supporting completed evidence, separate from the core comparison. | RRUFF is few-shot, not zero-shot; CNRS absolute accuracy is low and the corrected paired-parent interval crosses zero. |
@@ -371,7 +374,7 @@ Related: [frozen classification results](../xrd_robustness/reports/RESULTS.md), 
 |---|---|---|
 | 五类扰动的物理/文献依据 | **CLOSED** | 已有系统 evidence；后续只在 Methods / PPT / 答辩中调用，不重新调查 |
 | RRUFF-301 composition / near-duplicate 检查 | **CLOSED** | 无相同 RRUFF ID、无相同谱、无 Pearson ≥ 0.95 的跨 split 近重复谱；不修改 frozen split |
-| 新颖性 framing | **LOW PRIORITY / WRITING ONLY** | 结果冻结后可择机整理论文主叙事，沿用 `simulator = data generator + relationship supervisor`；不作为当前执行门槛，不触发补实验或重跑 |
+| 新颖性 framing | **HISTORICAL / SUPERSEDED BY 2026-12-04** | 结果冻结后可择机整理论文主叙事，沿用 `simulator = data generator + relationship supervisor`；不作为当前执行门槛，不触发补实验或重跑 |
 
 除非未来 scientific claim 明显改变，否则前两个问题不再重新开启。
 

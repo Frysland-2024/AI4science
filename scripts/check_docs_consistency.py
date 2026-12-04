@@ -30,6 +30,10 @@ STALE_CLAIMS = (
     (r"(?:当前|现阶段).{0,30}(?:仅写论文|只写论文|不再(?:做|进行)实验)",
      "Old current-only write-up claim"),
 )
+PHASE1_PAPER_CLAIMS = (
+    re.compile(r"\b(?:Phase 1|V9)\b.{0,45}\b(?:is sufficient for|is ready for|can support|can be written as)\b.{0,35}\b(?:standalone|independent|paper|manuscript)\b", re.I),
+    re.compile(r"\b(?:whole|entire|overall) (?:PXRD )?(?:research )?project (?:is complete|is finished|is in closure)\b", re.I),
+)
 POSITIVE_UNRUN = (
     re.compile(r"\bV11\s+(?:full-scale\s+|large-scale\s+)?(?:HPO|training)\s+(?:has\s+)?(?:completed|finished|succeeded|is\s+complete)\b", re.I),
     re.compile(r"\b(?:154,975|108,478)[ -]?(?:parent\s+)?(?:HPO|training)\s+(?:has\s+)?(?:completed|finished|succeeded|is\s+complete)\b", re.I),
@@ -128,6 +132,8 @@ def inspect(root: Path) -> list[str]:
             for pattern, reason in STALE_CLAIMS:
                 if re.search(pattern, line, re.I):
                     errors.append(f"{doc}:{number}: {reason}")
+            if unrun and any(pattern.search(line) for pattern in PHASE1_PAPER_CLAIMS):
+                errors.append(f"{doc}:{number}: Phase 1 or project completion overclaimed while Phase 2 is incomplete")
             if unrun and any(pattern.search(line) for pattern in POSITIVE_UNRUN):
                 errors.append(f"{doc}:{number}: V11 HPO/training claimed complete despite canonical unrun state")
             for claim in PRIMARY_ID_CLAIM.finditer(line):

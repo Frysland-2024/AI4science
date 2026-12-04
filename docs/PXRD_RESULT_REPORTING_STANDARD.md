@@ -5,6 +5,8 @@
 **汇报边界修订：** 2026-09-13  
 **对外成果表达修订：** 2026-12-02
 
+**2026-12-04 scope clarification:** All presently reported V9 results and supplements are Phase 1 interim evidence, not sufficient for a standalone paper. Potential scientific value of the observed gains does not imply manuscript readiness. Only completion and review of Phase 2 (V10-V11) results establishes the complete research contribution for paper writing. See [current state](CURRENT_STATE.md).
+
 ## 1. 总原则
 
 项目的主科学判断回答：
@@ -63,7 +65,7 @@ Tier C / D 只有在审稿人、读者或内部核查**明确询问统计审计�
 
 **本项目的评价修正：** 冻结的五组 matched-seed Dynamic ERM vs Dynamic JS 模拟单因素 OOD 主结果为 Macro-F1 0.65074 → 0.70534（+5.46 pp），不应仅因增幅约 5 pp 而低估其潜在发表价值。结合 RRUFF-301 few-shot、CNRS-318 及各自证据边界评价完整方法贡献；不得将 Macro-F1 与同行 Accuracy 视为同一指标，也不得据此保证发表或声称优于同行。保留 §1.1 的相对提升表达规范，同时保留绝对值、百分点及必要的不确定性。
 
-本记录仅修正科研评价尺度，不改变冻结结果、项目状态、论文 LOW 优先级、V11 DEFERRED 状态或实验执行授权。
+本记录仅修正科研评价尺度，不改变冻结结果、项目状态、论文尚未就绪、V11 DEFERRED 状态或实验执行授权。
 
 ---
 

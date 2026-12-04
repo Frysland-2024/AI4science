@@ -4,6 +4,10 @@ This file is the **public, concise history** of how the PXRD project evolved. It
 
 For current scientific claims, use [CURRENT_STATE.md](CURRENT_STATE.md) and the tracked result reports. History explains *how the project changed*; it does not override the current state.
 
+## 2026-12-04: Two-phase PXRD research scope and manuscript gate (owner correction)
+
+Phase 1 (through V9 and its subsequent evidence analyses) is complete and establishes method effectiveness, but is interim evidence only and insufficient for a standalone paper. Phase 2 (V10-V11) is incomplete and currently deferred after simulator/data/pipeline preparation and Train-only diagnostics; target Stage 0, HPO, confirmation, final training, synthetic Test and RRUFF-Cu1011 scoring have not run. Phase 2 addresses scale-up and absolute/competitive real-domain performance. Only the combined research after Phase 2 completion and evidence review is the complete contribution eligible for manuscript writing. The owner also clarified that main is the sole active PXRD research branch; the independent YIXIN collaboration branch and its working materials are completed and separate. Earlier interpretations of the November freeze as project closure or manuscript-only work are superseded; no metrics, protocols or execution authorization change. See [CURRENT_STATE](CURRENT_STATE.md).
+
 ## 2026-12-01: 陶瓷 XRD 协作结项与科研方法复盘
 
 **研究者反思（非新增实验结果）：** 用户认为这次转向材料学家的思考方式是一次有价值的成功经验。根据现有记录回溯，前期大量结构搜索、索引和谱图匹配无法可靠确定物相；后期从名义组成、烧结过程、元素守恒和可能的反应产物出发，追踪 Na–Sc–Ti–O 历史合成文献，找到 Reid & Sienko (1967) 关于相同名义组成的直接合成先例，再用计算检验候选物相。关键是领域知识约束假设空间，而非无止境增加搜索规模。负结果用于缩小假设空间，不能被当作所有结构均不可能的证明。计算工具服务于材料学问题，不能以自由拟合替代结构证据；停止条件应服从真实证据和协作目标。此为依据已有研究记录重建的方法转折，不宣称准确还原研究者当时的每一步心理过程，也不把共同发现归为独占成果。

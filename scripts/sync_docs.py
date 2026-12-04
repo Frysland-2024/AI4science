@@ -15,14 +15,16 @@ SOURCE = "research_state.json"
 
 def load(root):
     s = json.loads((root / SOURCE).read_text(encoding="utf-8"))
-    expected = {"schema", "date", "direction", "results", "manuscript_priority",
+    expected = {"schema", "date", "direction", "phase1_status", "phase1_results", "phase2_status", "manuscript_status",
                 "execution", "local_preflight", "issue61", "issue55", "benchmark", "stages"}
-    if not isinstance(s, dict) or set(s) != expected or type(s["schema"]) is not int or s["schema"] != 1:
+    if not isinstance(s, dict) or set(s) != expected or type(s["schema"]) is not int or s["schema"] != 2:
         raise ValueError("invalid state schema")
     date.fromisoformat(s["date"])
     for key, allowed in {
-        "results": {"FROZEN", "OPEN"},
-        "manuscript_priority": {"LOW", "NORMAL", "HIGH"},
+        "phase1_status": {"COMPLETE"},
+        "phase1_results": {"FROZEN"},
+        "phase2_status": {"INCOMPLETE", "COMPLETE"},
+        "manuscript_status": {"BLOCKED_PENDING_PHASE2", "READY_FOR_WRITING"},
         "execution": {"DEFERRED", "ACTIVE"},
         "local_preflight": {"PASS", "NOT_RUN", "FAIL"},
         "issue61": {"CLOSED_LOCAL_SCOPE", "OPEN"},
@@ -34,8 +36,10 @@ def load(root):
         raise ValueError("research direction or benchmark requires explicit schema review")
     if not isinstance(s["stages"], dict) or set(s["stages"]) != set(LABELS) or any(v not in {"NOT_RUN", "PASS", "FAIL", "RUNNING"} for v in s["stages"].values()):
         raise ValueError("invalid stage status")
-    if s["results"] == "FROZEN" and s["execution"] != "DEFERRED":
-        raise ValueError("frozen results require deferred execution")
+    if s["phase2_status"] == "COMPLETE" and (any(v != "PASS" for v in s["stages"].values()) or s["execution"] != "DEFERRED"):
+        raise ValueError("Phase 2 completion requires all execution gates PASS and no active execution")
+    if (s["phase2_status"] == "COMPLETE") != (s["manuscript_status"] == "READY_FOR_WRITING"):
+        raise ValueError("Manuscript readiness requires completed Phase 2")
     if s["execution"] == "DEFERRED" and "RUNNING" in s["stages"].values():
         raise ValueError("deferred execution cannot contain running stages")
     if s["issue61"] == "CLOSED_LOCAL_SCOPE" and s["local_preflight"] != "PASS":
@@ -48,7 +52,8 @@ def load(root):
 
 def render(s):
     stages = "; ".join(f"{label}: {s['stages'][key]}" for key, label in LABELS.items())
-    return (f"**Research status ({s['date']}):** {s['direction']}. Results: **{s['results']}**; manuscript priority: **{s['manuscript_priority']}**; V11 execution: **{s['execution']}**.\n\n"
+    return (f"**Research status ({s['date']}):** {s['direction']}. Phase 1 (through V9): **{s['phase1_status']}**; Phase 1 evidence: **{s['phase1_results']}**. Phase 2 (V10-V11): **{s['phase2_status']}**; execution: **{s['execution']}**. Manuscript status: **{s['manuscript_status']}**.\n\n"
+            "- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.\n"
             f"- Issue #61: {s['issue61']}; local preflight: {s['local_preflight']}. Issue #55: {s['issue55']}.\n"
             f"- Prospective benchmark: **{s['benchmark']}**.\n"
             f"- {stages}.\n"

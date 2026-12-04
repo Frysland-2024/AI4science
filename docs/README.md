@@ -7,8 +7,9 @@
 - [Historical V11 HPO plan](PXRD_154975_CLOUD_HPO_EXECUTION_PLAN_20261103.md) — technical reference.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-11-21):** PXRD seven-crystal-system classification. Results: **FROZEN**; manuscript priority: **LOW**; V11 execution: **DEFERRED**.
+**Research status (2026-12-04):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
+- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
 - Prospective benchmark: **RRUFF-Cu1011**.
 - Cuifa Stage 0: NOT_RUN; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
@@ -18,7 +19,7 @@
 - [Data and reproducibility](DATA_AND_REPRODUCIBILITY.md).
 - [RRUFF literature benchmarking](RRUFF_REAL_DOMAIN_LITERATURE_BENCHMARK_2026-10-22.md); the frozen RRUFF-Cu1011 protocol is integrated via [merged PR #68](https://github.com/Frysland-2024/AI4science/pull/68); see the [cohort freeze rationale](RRUFF_CU1011_PRIMARY_BENCHMARK_FREEZE_ALPHA_2026_RATIONALE.md).
 
-## Verified results
+## Verified Phase 1 interim results
 - [Main results](../xrd_robustness/reports/RESULTS.md).
 - [Calibration analysis](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md).
 - [Parent-budget experiment](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md).
