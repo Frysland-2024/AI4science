@@ -445,3 +445,86 @@ default for direct runner CLI and existing Linux cloud launcher. No fake prices,
 no synthetic Stage 0 receipts, no implicit owner approval. Held-out scores may
 only be produced after frozen model selection and evidence gates. No formal
 execution is authorized by this documentation.
+
+
+### Experimental V11 GPU-native backend (2026-12-05; engineering only)
+
+This branch isolates a candidate backend; the released kit and production
+runner remain unchanged. It is not a Stage 0 receipt or execution approval.
+The candidate packs **only canonical Train ideal peak invariants**, verifies
+each source NPZ against the frozen Train manifest, and uses read-only mmap
+arrays. CUDA NVRTC kernels render the original FP64 pseudo-Voigt profile with
+bounded scratch and original peak order; CPU NumPy parameter sampling,
+background and detector noise keep their existing RNG sequence. The packed
+backend retains the original float32 spectrum boundary before noise. Do not
+replace this with CUDA RNG or FP32 raw profiles without new scientific
+compatibility evidence.
+
+The optional CUDA Graph captures the original two separate BF16 forwards and
+backward, not a concatenated forward. It leaves finite checks, clipping and
+AdamW eager. One ordered future overlaps physical preparation with training.
+The final short batch must retain the eager original optimizer step; drain
+prefetch before graph recreation, validation or checkpoint transitions.
+Validation uses the frozen cached spectra and original FP32 metric semantics.
+Checkpoint writes remain synchronous: measured cost is negligible compared
+with training. No official checkpoint contract or source hash is bypassed.
+
+Measured laptop engineering probes (RTX 4060 Laptop, 8 GB, batch16):
+- Original 12-worker baseline: 161.54 parents/s; 128 measured steps.
+- Generic tensorized renderer: 82.96 parents/s, rejected for overhead.
+- Specialized FP64 kernel: 294.57 parents/s. FP32 kernel: 313.16 parents/s,
+  rejected because noise realization changes despite tiny raw error.
+- Packed FP64 and optimized CPU finish: 323.51 parents/s; graph version:
+  429.51 parents/s. Ordered overlapping candidate: 564.04 parents/s
+  (128 measured steps, 2,176-parent prepacked subset; 0.514 GiB peak allocated).
+  Original throughput used engineering lambda60; pipeline used reference
+  lambda25.7305. Ratio 3.49x is indicative, not a matched full-campaign result.
+- Packed candidate preserved parameters/seeds and all 512 tested complete
+  spectra bitwise. Eight real Train steps using original checkpoint helpers
+  (4+4 interrupted) reproduced model, optimizer, and history exactly.
+  Overlap vs serial reproduced all 136 steps exactly. Joint forward was
+  rejected because BF16 gradient differences were significant. An initial
+  graph capture with AMP weight caching disabled failed; restoring original
+  cache semantics passed.
+- Full six-profile cached Validation (139,470 profile-parent exposures):
+  63.77 s original vs 62.35 s candidate; probabilities and selection metrics
+  bitwise identical; no scores retained. Original synchronous checkpoint
+  save/restore ~0.111/0.069 s for 156 MB.
+- Regression: 164 passed, 2 skipped, 6 subtests passed; document checks passed
+  before the additional epoch-boundary test. Test skips are not PASS evidence.
+
+For reproducibility, execute from this worktree using its CUDA-enabled Python,
+with the original immutable manifest path and private outputs outside Git:
+
+~~~powershell
+python server_migration/benchmark_gpu_native_v11.py --help
+python server_migration/build_v11_train_pack.py --data <training_records.v1.jsonl> --destination <private_train_pack> --max-seconds 1800
+python server_migration/benchmark_gpu_pipeline.py --data <training_records.v1.jsonl> --pack <private_train_pack> --output <private_json> --steps 128
+python server_migration/benchmark_gpu_sustained.py --data <training_records.v1.jsonl> --pack <private_train_pack> --output <private_json> --steps 512 --parity-batches 32
+python server_migration/benchmark_gpu_validation.py --help
+python -m pytest -q server_migration/tests/test_gpu_native_v11.py
+~~~
+
+Full-pack sustained checks, independent hardware profiling and compatibility
+review of the frozen learned-state gradient evidence are separate engineering
+requirements. This candidate is not wired into the authorized HPO/final CLI.
+Do not use it for formal execution until the runner/source identity,
+checkpoint/seed continuity, epoch remainder and target-host gates have been
+reviewed and the owner authorizes the new execution contract. A successful
+subset benchmark alone does not certify either machine for a campaign.
+
+
+Additional checks: the 14-parent epoch remainder followed by graph recreation
+passed bitwise against the eager optimizer (9/9 focused tests). The pinned
+A0 learned-state checkpoint SHA256 was verified. Four independent Train
+batches (128 complete spectra) were compared with the original FP32
+trunk CE/JS gradient calculation, including original-vs-original repeats.
+All spectra matched bitwise; relative gradient L2 differences were
+approximately 3e-5 to 1.3e-4, comparable to the original CUDA repeat
+variation. Absolute ratio and cosine differences were below 3e-6.
+This is a small compatibility probe, not a substitute for the frozen
+108,478-parent sweep or a new lambda gate.
+
+~~~powershell
+python server_migration/benchmark_gpu_learned_gradient.py --data <training_records.v1.jsonl> --pack <private_train_pack> --checkpoint <pinned_gradient_gate_warmup.pt> --output <private_json>
+~~~

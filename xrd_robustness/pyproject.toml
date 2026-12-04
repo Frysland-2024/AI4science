@@ -29,3 +29,6 @@ markers = [
 
 [tool.unittest]
 start-directory = "tests"
+
+[tool.setuptools.package-data]
+xrd_robustness = ["*.cu"]
