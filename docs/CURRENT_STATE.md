@@ -39,6 +39,8 @@
 
 **Readiness boundary:** the cloud-readiness implementation candidate supports a target-neutral approval schema, persistent estimated billing limits, safe training/panel pauses, and separately gated Test/RRUFF scoring and export. The runner remains serial JS-only. Real target Stage 0, provider billing stop, end-to-end actual scoring, and independent review remain outstanding; execution stays DEFERRED. See server_migration/README.md for the candidate interface. Issue #55 remains the tracker.
 
+**2026-12-04 local cloud preparation update:** provider undecided; no vendor-specific stop API. Source-only Cu1011 replay: 1,011/1,011 exact input spectra, zero mismatches; all 134 nonstandard SG labels (24 distinct aliases) match crystal-system families independently in Gemmi/spglib. All RAW wavelengths remain inferred, and the 34 cell discrepancies/four mixture flags are retained as scientific limitations. The newer .7 Validation cache has six full paired profiles with all 12 array hashes verified and newline-equivalent renderer identity; the older .2 archive is not reused. Provider-neutral Stage 0 and mock campaign failure tests implemented, actual target acceptance NOT_RUN. The single campaign can accept reviewed source limits without repetitive stage approvals. No change to frozen membership, training plan or execution DEFERRED.
+
 ## Historical technical receipts and decisions (non-operative)
 
 > All dated entries below preserve evidence and earlier decisions. Any ACTIVE, NEXT, WAITING or launch wording is historical and does not override the 2026-12-04 phase decision above. Issue #61 is closed for local scope; Issue #55 is open but deferred. No experiment is authorized by this section.

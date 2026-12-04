@@ -27,7 +27,9 @@ def verify_campaign(path):
             or not row.get('date') or row.get('stages') != STAGES):
         raise RuntimeError('A single explicit owner-approved campaign is required')
     files = {}
-    for key in ('budget', 'stage0', 'source_snapshot', 'manifest', 'inputs', 'provenance', 'labels'):
+    required = ['budget', 'stage0', 'source_snapshot', 'manifest', 'inputs', 'provenance', 'labels']
+    if 'source_review' in row.get('files', {}): required.append('source_review')
+    for key in required:
         entry = row.get('files', {}).get(key, {})
         file = (path.parent / entry.get('path', '')).resolve()
         if not file.is_file() or delivery.sha256(file) != entry.get('sha256'):
@@ -47,6 +49,30 @@ def write_derived(path, row, campaign_path, campaign):
     else:
         runner.write_json(path, value)
     return path
+
+
+def validate_rruff_review(files):
+    """A single campaign may accept reviewed limits; no invented owner sign-off."""
+    for key, gate in [('provenance','measurement_provenance'),('labels','label_exceptions')]:
+        row=delivery.read(files[key])
+        if row.get('gate')!=gate or not row.get('date') or not row.get('disposition'):
+            raise RuntimeError('Missing real RRUFF evidence disposition: '+gate)
+        if row.get('status')=='APPROVED' and row.get('owner'):
+            continue  # legacy explicit approval
+        if row.get('status')!='REVIEWED_WITH_LIMITATIONS' or 'source_review' not in files:
+            raise RuntimeError('Missing reviewed source evidence: '+gate)
+        report=delivery.read(files['source_review'])
+        aliases=report.get('independent_alias_dictionary_check',{})
+        if (row.get('source_review_sha256')!=delivery.sha256(files['source_review'])
+            or row.get('manifest_sha256')!=delivery.sha256(files['manifest'])
+            or row.get('inputs_sha256')!=delivery.sha256(files['inputs'])
+            or report.get('status')!='SOURCE_REPLAY_PASS' or report.get('n')!=1011
+            or report.get('spectral_mismatches')!=[] or report.get('model_inference') is not False
+            or aliases.get('n_rows')!=134 or aliases.get('n_distinct_symbols')!=24
+            or report.get('radiation_counts')!={'unspecified_source_assumed_Cu_from_DIF':1011}
+            or report.get('cell_flags')!=34):
+            raise RuntimeError('RRUFF source replay evidence not complete or changed')
+    return True
 
 
 def run_campaign(campaign_path, output):
@@ -72,10 +98,7 @@ def run_campaign(campaign_path, output):
     guard('campaign_preflight')
     # Validate RRUFF provenance dispositions, not model scores. The campaign
     # cannot automatically invent missing scientific evidence or dispositions.
-    for key, gate in [('provenance', 'measurement_provenance'), ('labels', 'label_exceptions')]:
-        row = delivery.read(f[key])
-        if row.get('gate') != gate or row.get('status') != 'APPROVED' or not all(row.get(k) for k in ('owner','date','disposition')):
-            raise RuntimeError('Missing real RRUFF evidence disposition: ' + gate)
+    validate_rruff_review(f)
     from xrd_robustness.evaluation.rruff_cu1011 import MANIFEST_SHA256, INPUTS_SHA256
     if delivery.sha256(f['manifest']) != MANIFEST_SHA256 or delivery.sha256(f['inputs']) != INPUTS_SHA256:
         raise RuntimeError('Campaign RRUFF inputs differ from frozen cohort')
@@ -143,17 +166,25 @@ def run_campaign(campaign_path, output):
         delivery.score_test(STUDY,test_approval,f['source_snapshot'],budget_check=lambda: guard('synthetic_test', refresh=False))
     guard('rruff_prepare')
     delivery.prepare_rruff(STUDY,f['manifest'],f['inputs'],f['source_snapshot'])
+    # Owner's one approval pins the reviewed evidence and authorizes the retained
+    # cohort with these explicitly documented limitations. Never mark an audit itself
+    # as owner-approved before the campaign is actually authorized.
+    accepted={}
+    for key in ('provenance','labels'):
+        review=delivery.read(f[key])
+        accepted[key]=f[key] if review.get('status')=='APPROVED' else derive(
+            key+'_accepted', {**review,'status':'APPROVED','reviewed_evidence_sha256':delivery.sha256(f[key])})
     rruff = derive('rruff', {'stage':'rruff','approved':True,'model_freeze_sha256':freeze_sha,
         'evaluation_contract_sha256':delivery.sha256(STUDY/'delivery/rruff_contract.json'),
         'synthetic_test_score_sha256':delivery.sha256(test_score),
-        'evidence_sha256':{'measurement_provenance':delivery.sha256(f['provenance']),'label_exceptions':delivery.sha256(f['labels'])}})
+        'evidence_sha256':{'measurement_provenance':delivery.sha256(accepted['provenance']),'label_exceptions':delivery.sha256(accepted['labels'])}})
     if not (STUDY/'delivery/rruff/score.json').exists():
         guard('rruff')
         with runner.exclusive_file_lock(STUDY/'.study.lock'):
-            delivery.score_rruff(STUDY,f['manifest'],f['inputs'],rruff,f['provenance'],f['labels'],
+            delivery.score_rruff(STUDY,f['manifest'],f['inputs'],rruff,accepted['provenance'],accepted['labels'],
                                  source_snapshot=f['source_snapshot'],budget_check=lambda: guard('rruff', refresh=False))
     guard('export')
-    result = delivery.export(STUDY, output, attachments=[f[k] for k in ('budget','stage0','provenance','labels')])
+    result = delivery.export(STUDY, output, attachments=[f[k] for k in ('budget','stage0','provenance','labels','source_review') if k in f])
     budget = CloudBudget(STUDY/'cloud_budget_ledger.json',config)
     budget.request_stop('campaign_completed')
     print(json.dumps({'delivery':result,'billing_status':budget.snapshot['billing_status']},indent=2))

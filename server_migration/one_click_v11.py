@@ -1152,7 +1152,28 @@ def legacy_validation_panel_identity_compatible(saved, current):
     if (old,new) not in allowed:
         return False
     without_payload=lambda x:{k:v for k,v in x.items() if k!="payload_contract_version"}
-    return without_payload(saved)==without_payload(current)
+    if without_payload(saved)==without_payload(current):
+        return True
+    # Only allow newline-equivalent source hashes for the already enumerated
+    # payload migrations. All other identity fields must remain byte-identical.
+    before, after = without_payload(saved), without_payload(current)
+    old_hashes, new_hashes = before.pop("render_source_sha256", {}), after.pop("render_source_sha256", {})
+    if before != after or set(old_hashes) != set(new_hashes):
+        return False
+    for name, expected in old_hashes.items():
+        if expected == new_hashes[name]:
+            continue
+        if name not in implementation_fingerprints():
+            return False
+        path = ROOT / name
+        if not path.is_file() or digest(path) != new_hashes[name]:
+            return False
+        raw = path.read_bytes()
+        lf = raw.replace(b"\r\n", b"\n")
+        if expected not in {hashlib.sha256(lf).hexdigest(),
+                            hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}:
+            return False
+    return True
 
 
 def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,

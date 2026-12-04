@@ -8,6 +8,7 @@ PAYLOAD_REQUIRED_FILES = (
     "AI4science/server_migration/cloud_budget.py",
     "AI4science/server_migration/phase2_delivery.py",
     "AI4science/server_migration/phase2_campaign.py",
+    "AI4science/server_migration/phase2_stage0.py",
     "AI4science/server_migration/research_status.py",
     "AI4science/server_migration/gradient_gate_v11_train_108478.json",
     "AI4science/server_migration/gradient_gate_v11_v9style_train_108478.json",
