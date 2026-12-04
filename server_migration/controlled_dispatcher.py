@@ -67,19 +67,22 @@ def check_source(sha, *, clean=True):
 
 
 def stage0_receipt(path, sha, hours):
-    """Pre-check the SAME cuifa receipt format as one_click_v11.py; runner is final authority."""
+    """Pre-check the SAME target receipt format as one_click_v11.py; runner is final authority."""
     p = Path(path).resolve(strict=True)
     private = (ROOT / "_local").resolve()
     if not p.is_relative_to(private) or not p.is_file():
         raise ValueError("Stage0 receipt must be a private local file")
     receipt = read_json(p)
-    if (receipt.get("schema") != "ai4science-cuifa-stage0-v1"
+    if (receipt.get("schema") not in {"ai4science-target-stage0-v1", "ai4science-cuifa-stage0-v1"}
             or receipt.get("status") != "PASS"):
-        raise ValueError("Unrecognized or unpassed cuifa Stage0 evidence schema")
+        raise ValueError("Unrecognized or unpassed Stage0 evidence schema")
     if receipt.get("hostname", "").lower() != socket.gethostname().lower():
         raise ValueError("Stage0 receipt belongs to a different computer")
-    if "4070 ti super" not in str(receipt.get("gpu_name", "")).lower():
-        raise ValueError("Receipt is not for the intended cuifa GPU")
+    gpu = receipt.get("gpu_name")
+    if (not isinstance(gpu, str) or not gpu.strip()
+            or (receipt["schema"] == "ai4science-cuifa-stage0-v1"
+                and "4070 ti super" not in gpu.lower())):
+        raise ValueError("Receipt has an invalid target GPU")
     if (receipt.get("batch_size_parents") != 16
             or receipt.get("validation_parent_count") != 23245
             or receipt.get("validation_profile_count") != 6
@@ -89,11 +92,11 @@ def stage0_receipt(path, sha, hours):
     checks = receipt.get("checks")
     required = {"peak_cache", "cuda_train", "full_validation", "resume_parity", "throughput"}
     if not isinstance(checks, dict) or set(checks) != required:
-        raise ValueError("Cuifa Stage0 has not passed all required validation/restart gates")
+        raise ValueError("Stage0 has not passed all required validation/restart gates")
     seen = set()
     for name, record in checks.items():
         if not isinstance(record, dict) or record.get("status") != "PASS":
-            raise ValueError("Cuifa Stage0 has not passed all required validation/restart gates")
+            raise ValueError("Stage0 has not passed all required validation/restart gates")
         rel = record.get("path")
         expected = record.get("sha256")
         if (not isinstance(rel, str) or not isinstance(expected, str)
@@ -126,7 +129,9 @@ def owner_hpo_approval(path, receipt_path, hours):
     obj = read_json(p)
     stage = read_json(Path(receipt_path).resolve(strict=True))
     if (obj.get("schema") != "ai4science-v11-hpo-approval-v1"
-            or obj.get("decision") != "APPROVE_CUIFA_V11_HPO"
+            or obj.get("decision") != ("APPROVE_CUIFA_V11_HPO"
+                                       if stage.get("schema") == "ai4science-cuifa-stage0-v1"
+                                       else "APPROVE_V11_HPO")
             or obj.get("stage0_receipt_sha256") != hashlib.sha256(Path(receipt_path).read_bytes()).hexdigest()
             or obj.get("runner_sha256") != stage.get("runner_sha256")
             or not isinstance(obj.get("approved_by"), str)
@@ -138,7 +143,7 @@ def owner_hpo_approval(path, receipt_path, hours):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def approve(kind, sha, *, hours=None, receipt=None, hpo_approval=None):
+def approve(kind, sha, *, hours=None, receipt=None, hpo_approval=None, cloud_budget_config=None):
     """A locally invoked explicit approval. Never inferred from Issues or repo text."""
     if kind not in ("codex_review", "v11_hpo"):
         raise ValueError("Task type is not allowlisted")
@@ -149,14 +154,20 @@ def approve(kind, sha, *, hours=None, receipt=None, hpo_approval=None):
         "approved_at_utc": utc(), "approved_by": "explicit_local_owner_action",
     }
     if kind == "v11_hpo":
-        if receipt is None or hours is None or hpo_approval is None:
-            raise ValueError("Owner must supply Stage0 receipt, separate HPO approval and GPU budget")
+        if receipt is None or hours is None or hpo_approval is None or cloud_budget_config is None:
+            raise ValueError("Owner must supply Stage0 receipt, separate HPO approval and cloud budget config")
         obj["stage0_receipt"] = str(Path(receipt).resolve(strict=True))
         obj["stage0_sha256"] = stage0_receipt(receipt, sha, hours)
         obj["hpo_approval"] = str(Path(hpo_approval).resolve(strict=True))
         obj["hpo_approval_sha256"] = owner_hpo_approval(hpo_approval, receipt, hours)
         obj["max_gpu_hours"] = hours
-    elif receipt is not None or hours is not None or hpo_approval is not None:
+        budget = Path(cloud_budget_config).resolve(strict=True)
+        if not budget.is_relative_to((ROOT / "_local").resolve()) or not budget.is_file():
+            raise ValueError("Cloud budget config must be a private local file")
+        read_json(budget)
+        obj["cloud_budget_config"] = str(budget)
+        obj["cloud_budget_config_sha256"] = hashlib.sha256(budget.read_bytes()).hexdigest()
+    elif receipt is not None or hours is not None or hpo_approval is not None or cloud_budget_config is not None:
         raise ValueError("Codex review accepts no GPU options")
     write_json(QUEUE / (obj["id"] + ".json"), obj)
     return obj
@@ -203,6 +214,10 @@ def _validate_job(job):
         approval_hash = owner_hpo_approval(job["hpo_approval"], job["stage0_receipt"], job["max_gpu_hours"])
         if approval_hash != job.get("hpo_approval_sha256"):
             raise ValueError("Separate owner HPO approval changed since task creation")
+        budget = Path(job["cloud_budget_config"]).resolve(strict=True)
+        if (not budget.is_relative_to((ROOT / "_local").resolve()) or not budget.is_file()
+                or hashlib.sha256(budget.read_bytes()).hexdigest() != job.get("cloud_budget_config_sha256")):
+            raise ValueError("Cloud budget config changed since task creation")
     return True
 
 
@@ -218,17 +233,22 @@ def _execute(job):
     if job["kind"] == "v11_hpo":
         if os.name != "nt":
             raise RuntimeError("Cuifa V11 HPO dispatcher currently supports native Windows only")
-        # Existing launcher/runner enforces frozen science and stop/checkpoint policy.
+        # Give the checkpoint-aware runner a reserve before the outer hard kill.
+        # The hard deadline is a last-resort process guard, not a billing stop.
+        hard_seconds = float(job["max_gpu_hours"]) * 3600
+        reserve_seconds = min(300.0, hard_seconds * 0.05)
+        soft_hours = (hard_seconds - reserve_seconds) / 3600
         cmd = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
                "-File", str(ROOT / "server_migration" / "start_windows.ps1"),
                "-Mode", "hpo",
                "-Stage0Receipt", job["stage0_receipt"],
                "-HpoApproval", job["hpo_approval"],
-               "--max-gpu-hours", str(job["max_gpu_hours"])]
+               "--max-gpu-hours", str(soft_hours),
+               "--cloud-budget-config", job["cloud_budget_config"]]
         # Never exceed the separate owner GPU-hour cap. Runner also has
         # a checkpoint-aware soft stop; interrupted jobs do not auto-retry.
         return _run_command(cmd, RUNS / job["id"] / "v11_hpo.log",
-                            timeout=float(job["max_gpu_hours"]) * 3600)
+                            timeout=hard_seconds)
     raise ValueError("Unsupported task")
 
 
@@ -350,6 +370,7 @@ def main():
     parser.add_argument("--sha", help="40-character pinned local HEAD")
     parser.add_argument("--stage0-receipt", type=Path)
     parser.add_argument("--hpo-approval", type=Path)
+    parser.add_argument("--cloud-budget-config", type=Path)
     parser.add_argument("--max-gpu-hours", type=float)
     args = parser.parse_args()
     if args.repo_root is not None:
@@ -361,7 +382,8 @@ def main():
     else:
         kind = "codex_review" if args.command == "approve-codex-review" else "v11_hpo"
         result = approve(kind, args.sha, hours=args.max_gpu_hours,
-                         receipt=args.stage0_receipt, hpo_approval=args.hpo_approval)
+                         receipt=args.stage0_receipt, hpo_approval=args.hpo_approval,
+                         cloud_budget_config=args.cloud_budget_config)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

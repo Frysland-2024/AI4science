@@ -67,5 +67,17 @@ class SyncTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sync.changes(self.root)
 
+    def test_target_neutral_stage_schema_keeps_downstream_gate(self):
+        self.assertEqual(self.state["schema"], 3)
+        self.assertEqual(self.state["stages"]["target_stage0"], "NOT_RUN")
+        self.assertNotIn("cuifa_stage0", self.state["stages"])
+        self.state["stages"]["hpo"] = "PASS"
+        self.save()
+        with self.assertRaises(ValueError):
+            sync.load(self.root)
+        self.state["stages"]["target_stage0"] = "PASS"
+        self.save()
+        self.assertEqual(sync.load(self.root)["stages"]["hpo"], "PASS")
+
     def test_live_repo(self):
         self.assertEqual(sync.changes(ROOT), [])

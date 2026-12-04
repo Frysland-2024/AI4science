@@ -24,6 +24,7 @@ from dataclasses import asdict
 from v11_prefetch import V11PairPrefetchPool, iter_prefetched_batches, enqueue_train_lookahead
 from train_microbatch import paired_optimizer_step
 from payload_contract import PAYLOAD_CONTRACT_VERSION
+from cloud_budget import CloudBudget, load_approved_budget_config
 
 ROOT=Path(os.environ.get("AI4SCIENCE_ROOT", str(Path(__file__).resolve().parents[1]))).resolve()
 XRD=ROOT/"xrd_robustness"
@@ -216,6 +217,7 @@ def exclusive_file_lock(path):
 def implementation_fingerprints():
     paths={
         "server_migration/one_click_v11.py":Path(__file__).resolve(),
+        "server_migration/cloud_budget.py":Path(__file__).with_name("cloud_budget.py").resolve(),
         "server_migration/v11_prefetch.py":Path(__file__).with_name("v11_prefetch.py").resolve(),
         "server_migration/train_microbatch.py":Path(__file__).with_name("train_microbatch.py").resolve(),
         "server_migration/payload_contract.py":Path(__file__).with_name("payload_contract.py").resolve(),
@@ -1090,7 +1092,7 @@ VALIDATION_OOD_PROFILES=("ood_shift_negative","ood_shift_positive","ood_broadeni
 
 def prepare_validation_panels(records, peaks, sim, libs, study_dir, *,
                               expected_parents=23245, workers=4, prefetch_batches=3,
-                              native_threads=1, worker_peak_cache=512):
+                              native_threads=1, worker_peak_cache=512, budget_check=None):
     base=Path(study_dir)/"validation_panels_v11"
     base.mkdir(parents=True,exist_ok=True)
     with exclusive_file_lock(base/".prepare.lock"):
@@ -1098,7 +1100,7 @@ def prepare_validation_panels(records, peaks, sim, libs, study_dir, *,
             records,peaks,sim,libs,study_dir,
             expected_parents=expected_parents,workers=workers,
             prefetch_batches=prefetch_batches,native_threads=native_threads,
-            worker_peak_cache=worker_peak_cache,
+            worker_peak_cache=worker_peak_cache,budget_check=budget_check,
         )
 
 def remove_unindexed_validation_panel_files(base, profile):
@@ -1150,12 +1152,33 @@ def legacy_validation_panel_identity_compatible(saved, current):
     if (old,new) not in allowed:
         return False
     without_payload=lambda x:{k:v for k,v in x.items() if k!="payload_contract_version"}
-    return without_payload(saved)==without_payload(current)
+    if without_payload(saved)==without_payload(current):
+        return True
+    # Only allow newline-equivalent source hashes for the already enumerated
+    # payload migrations. All other identity fields must remain byte-identical.
+    before, after = without_payload(saved), without_payload(current)
+    old_hashes, new_hashes = before.pop("render_source_sha256", {}), after.pop("render_source_sha256", {})
+    if before != after or set(old_hashes) != set(new_hashes):
+        return False
+    for name, expected in old_hashes.items():
+        if expected == new_hashes[name]:
+            continue
+        if name not in implementation_fingerprints():
+            return False
+        path = ROOT / name
+        if not path.is_file() or digest(path) != new_hashes[name]:
+            return False
+        raw = path.read_bytes()
+        lf = raw.replace(b"\r\n", b"\n")
+        if expected not in {hashlib.sha256(lf).hexdigest(),
+                            hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}:
+            return False
+    return True
 
 
 def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
                               expected_parents=23245, workers=4, prefetch_batches=3,
-                              native_threads=1, worker_peak_cache=512):
+                              native_threads=1, worker_peak_cache=512, budget_check=None):
     """Freeze all full-Validation V11 realizations once, memory-mapped across HPO trials.
 
     This removes repeat CPU rendering of 23245 parents x 2 views x 6 profiles
@@ -1225,6 +1248,7 @@ def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
     panels={}
     try:
         for profile in VALIDATION_OOD_PROFILES:
+            if budget_check is not None: budget_check()
             if profile not in sim["profiles"]:
                 raise RuntimeError(f"Missing V11 validation profile: {profile}")
             names=(profile+".first.npy",profile+".second.npy")
@@ -1253,6 +1277,7 @@ def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
                                                   shape=(len(records),3501))
                 for at,(a,b,y) in iter_prefetched_batches(
                         pool,records,profile=profile,batch_size=64):
+                    if budget_check is not None: budget_check()
                     rows=records[at:at+len(y)]
                     if (a.shape!=(len(rows),3501) or b.shape!=(len(rows),3501)
                         or not np.isfinite(a).all() or not np.isfinite(b).all()):
@@ -1284,7 +1309,7 @@ def _prepare_validation_panels_locked(records, peaks, sim, libs, study_dir, *,
     # Canonical JSON identity is portable across Windows CRLF and Linux LF.
     return panels,canonical_digest(json.loads(index_path.read_text(encoding="utf-8")))
 
-def validate(model,records,peaks,val_factory,device,libs,batch_size,profiles,panels=None,*,use_bf16=False):
+def validate(model,records,peaks,val_factory,device,libs,batch_size,profiles,panels=None,*,use_bf16=False,budget_check=None):
     np,torch,F,_,_,render_pair_batch,*tail=libs
     metrics=tail[-1]
     result={}
@@ -1294,6 +1319,7 @@ def validate(model,records,peaks,val_factory,device,libs,batch_size,profiles,pan
     for profile in profiles:
         labels=[];probas=[]
         for at in range(0,len(records),batch_size):
+            if budget_check is not None: budget_check()
             rows=records[at:at+batch_size]
             if panels is not None:
                 left,right=panels[profile]
@@ -1330,7 +1356,7 @@ def atomically_save_torch(path,object_to_save,torch):
     os.replace(temp,path)
 
 def save_trial_checkpoint(path,*,model,optimizer,step,best,best_step,
-                          numpy_rng_state,history,contract,device,torch):
+                          numpy_rng_state,history,contract,device,torch,pending_validation=None):
     """Persist the optimizer state plus the NumPy and Torch RNG states in use."""
     device=torch.device(device)
     if device.type=="cuda" and not torch.cuda.is_available():
@@ -1341,9 +1367,10 @@ def save_trial_checkpoint(path,*,model,optimizer,step,best,best_step,
         "step":step,"best":best,"best_step":best_step,
         "numpy_rng":numpy_rng_state,"torch_rng":torch.get_rng_state(),
         "cuda_rngs":cuda_rngs,"history":history,"contract":contract,
+        "pending_validation":pending_validation,
     },torch)
 
-def restore_trial_checkpoint(path,*,model,optimizer,rng,expected_contract,device,torch):
+def restore_trial_checkpoint(path,*,model,optimizer,rng,expected_contract,device,torch,include_pending=False):
     """Restore a trial checkpoint; CPU mode supports deterministic local regression tests."""
     device=torch.device(device)
     saved=torch.load(path,map_location=device,weights_only=False)
@@ -1365,7 +1392,12 @@ def restore_trial_checkpoint(path,*,model,optimizer,rng,expected_contract,device
     torch.set_rng_state(saved["torch_rng"].cpu())
     if device.type=="cuda":
         torch.cuda.set_rng_state_all([state.cpu() for state in saved["cuda_rngs"]])
-    return saved["step"],saved["best"],saved["best_step"],saved["history"]
+    result=(saved["step"],saved["best"],saved["best_step"],saved["history"])
+    return (*result,saved.get("pending_validation")) if include_pending else result
+
+def validation_pending(step, max_steps, eval_every, history):
+    return step>0 and (step%eval_every==0 or step==max_steps) and not any(row["step"]==step for row in history)
+
 
 def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,peaks,sim,libs,argv,
               validation_panels=None,validation_panel_index_sha256=None,
@@ -1414,12 +1446,12 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     train_fac=factory(sim,seed,PhysicsParameterSampler,build_online_view_factory)
     val_fac=factory(sim,20260721,PhysicsParameterSampler,build_online_view_factory)
     rng=np.random.default_rng(seed)
-    step=0;best=-1.;best_step=0;history=[]
+    step=0;best=-1.;best_step=0;history=[];pending=None
     resume=root/"last.pt"
     if resume.is_file():
-        step,best,best_step,history=restore_trial_checkpoint(
+        step,best,best_step,history,pending=restore_trial_checkpoint(
             resume,model=model,optimizer=optimizer,rng=rng,
-            expected_contract=cfg,device=device,torch=torch,
+            expected_contract=cfg,device=device,torch=torch,include_pending=True,
         )
         event("resumed",name=name,step=step)
     n=len(train_records)
@@ -1436,7 +1468,9 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 stagnant_checks=0
             else:
                 stagnant_checks+=1
-    stopped_early=False
+    if validation_pending(step,max_steps,argv.eval_every,history) != (pending is not None):
+        raise RuntimeError("Checkpoint pending Validation state is missing or inconsistent; do not skip a scheduled check")
+    stopped_early=(step<max_steps and step>=min_training_steps and stagnant_checks>=3)
     profiles=VALIDATION_OOD_PROFILES
     started=time.monotonic()
     # This pool is SHARED in design with full-Validation: the exact same V11
@@ -1452,61 +1486,74 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     permutation_cache={}
     next_submit=step
     last_saved_step=step
-    last_committed_rng_state=None
+    last_committed_rng_state=rng.bit_generator.state
     try:
-        while step<max_steps:
+        while not stopped_early and (step<max_steps or pending is not None):
             def _save_budget_resume():
                 save_trial_checkpoint(
                     resume,model=model,optimizer=optimizer,step=step,
                     best=best,best_step=best_step,
                     numpy_rng_state=last_committed_rng_state,
-                    history=history,contract=cfg,device=device,torch=torch)
+                    history=history,contract=cfg,device=device,torch=torch,pending_validation=pending)
                 event("TRIAL_BUDGET_PAUSE_CHECKPOINTED",name=name,step=step)
             pause_v11_at_safe_boundary(
-                session_deadline,step,last_saved_step,_save_budget_resume)
-            # CPU prepares upcoming spectra while GPU trains on the first
-            # submitted step. Only the MAIN process advances the sampling RNG.
-            next_submit=enqueue_train_lookahead(
-                pool,rng,train_records,batch_size=argv.batch_size,
-                start_step=step,next_submit=next_submit,max_steps=max_steps,
-                committed_states=future_rng,
-                sampling_mode=argv.sampling_mode, sampling_seed=seed,
-                permutation_cache=permutation_cache,
-            )
-            batch_first,batch_second,batch_labels=pool.get(step)
-            # DO NOT checkpoint the look-ahead RNG. It includes future batches
-            # whose optimizer steps have not committed; resumed studies would
-            # otherwise skip parents and change scientific sampling trajectories.
-            committed_rng_state=future_rng.pop(step)
-            last_committed_rng_state=committed_rng_state
-            x1=torch.from_numpy(batch_first)
-            x2=torch.from_numpy(batch_second)
-            targets=torch.from_numpy(batch_labels)
-            if device.type=="cuda":
-                x1=x1.pin_memory().to(device,non_blocking=True)
-                x2=x2.pin_memory().to(device,non_blocking=True)
-                targets=targets.pin_memory().to(device,non_blocking=True)
-            else:
-                x1=x1.to(device);x2=x2.to(device);targets=targets.to(device)
-            for group in optimizer.param_groups:
-                # Same 100-parent-epoch cosine horizon in HPO and final:
-                # a 50-epoch pilot must not decay to floor twice as fast.
-                fixed_lr_horizon=100*steps_per_parent_epoch
-                group["lr"]=resolved["learning_rate"]*(
-                    .05+.95*.5*(1+math.cos(math.pi*step/fixed_lr_horizon))
+                session_deadline,step,last_saved_step,_save_budget_resume,
+                cloud_budget=getattr(argv,"_cloud_budget",None), stage=name)
+            if pending is None:
+                # CPU prepares upcoming spectra while GPU trains on the first
+                # submitted step. Only the MAIN process advances the sampling RNG.
+                next_submit=enqueue_train_lookahead(
+                    pool,rng,train_records,batch_size=argv.batch_size,
+                    start_step=step,next_submit=next_submit,max_steps=max_steps,
+                    committed_states=future_rng,
+                    sampling_mode=argv.sampling_mode, sampling_seed=seed,
+                    permutation_cache=permutation_cache,
                 )
-            use_amp=torch.cuda.is_bf16_supported()
-            loss,ce,js,norm=paired_optimizer_step(
-                model,optimizer,x1,x2,targets,
-                lambda_js=resolved["lambda_js"],
-                microbatch_size=argv.microbatch_size,
-                loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
-            )
-            step+=1
-            if step%argv.eval_every==0 or step==max_steps:
+                batch_first,batch_second,batch_labels=pool.get(step)
+                # DO NOT checkpoint the look-ahead RNG. It includes future batches
+                # whose optimizer steps have not committed; resumed studies would
+                # otherwise skip parents and change scientific sampling trajectories.
+                committed_rng_state=future_rng.pop(step)
+                last_committed_rng_state=committed_rng_state
+                x1=torch.from_numpy(batch_first)
+                x2=torch.from_numpy(batch_second)
+                targets=torch.from_numpy(batch_labels)
+                if device.type=="cuda":
+                    x1=x1.pin_memory().to(device,non_blocking=True)
+                    x2=x2.pin_memory().to(device,non_blocking=True)
+                    targets=targets.pin_memory().to(device,non_blocking=True)
+                else:
+                    x1=x1.to(device);x2=x2.to(device);targets=targets.to(device)
+                for group in optimizer.param_groups:
+                    # Same 100-parent-epoch cosine horizon in HPO and final:
+                    # a 50-epoch pilot must not decay to floor twice as fast.
+                    fixed_lr_horizon=100*steps_per_parent_epoch
+                    group["lr"]=resolved["learning_rate"]*(
+                        .05+.95*.5*(1+math.cos(math.pi*step/fixed_lr_horizon))
+                    )
+                use_amp=torch.cuda.is_bf16_supported()
+                loss,ce,js,norm=paired_optimizer_step(
+                    model,optimizer,x1,x2,targets,
+                    lambda_js=resolved["lambda_js"],
+                    microbatch_size=argv.microbatch_size,
+                    loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
+                )
+                step+=1
+                if validation_pending(step,max_steps,argv.eval_every,history):
+                    pending={"step":step,"train_last_loss":float(loss),"last_ce":float(ce),
+                             "last_js":float(js),"lr":optimizer.param_groups[0]["lr"],
+                             "last_parent_batch_count":int(targets.shape[0])}
+            # A scheduled Validation can be interrupted and replayed without another optimizer update.
+            pause_v11_at_safe_boundary(
+                session_deadline,step,last_saved_step,_save_budget_resume,
+                cloud_budget=getattr(argv,"_cloud_budget",None),stage=name)
+            if pending is not None:
+                if pending.get("step")!=step: raise RuntimeError("Pending Validation step mismatch")
                 row=validate(
                     model,val_records,peaks,val_fac,device,libs,argv.batch_size,
                     profiles,panels=validation_panels,use_bf16=argv.validation_bf16,
+                    budget_check=lambda: pause_v11_at_safe_boundary(session_deadline,step,last_saved_step,
+                        _save_budget_resume,cloud_budget=getattr(argv,"_cloud_budget",None),stage=name),
                 )
                 score=sum(row[p]["macro_f1"] for p in profiles)/6.0
                 if not math.isfinite(score):
@@ -1521,16 +1568,17 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                                and stagnant_checks>=3)
                 history.append({
                     "step":step,"mean_ood_macro_f1":score,"profiles":row,
-                    "train_last_loss":float(loss),
-                    "last_ce":float(ce),
-                    "last_js":float(js),
-                    "lr":optimizer.param_groups[0]["lr"],
+                    "train_last_loss":pending["train_last_loss"],
+                    "last_ce":pending["last_ce"],
+                    "last_js":pending["last_js"],
+                    "lr":pending["lr"],
                     "prefetch_workers":argv.prefetch_workers,
                     "prefetch_batches":argv.prefetch_batches,
                     "sampling_mode":argv.sampling_mode,
                     "microbatch_size":argv.microbatch_size,
-                    "last_parent_batch_count":int(targets.shape[0]),
+                    "last_parent_batch_count":pending["last_parent_batch_count"],
                 })
+                pending=None
                 # Never rank a 10/20/30/40-epoch transient as an HPO winner.
                 if step>=min_training_steps and score>best:
                     best=score;best_step=step
@@ -1540,7 +1588,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                     },torch)
                 save_trial_checkpoint(
                     resume,model=model,optimizer=optimizer,step=step,best=best,
-                    best_step=best_step,numpy_rng_state=committed_rng_state,
+                    best_step=best_step,numpy_rng_state=last_committed_rng_state,
                     history=history,contract=cfg,device=device,torch=torch,
                 )
                 last_saved_step=step
@@ -1551,6 +1599,9 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                     stagnant_checks=stagnant_checks,stopped_early=stopped_early,
                     gpu_seconds=round(time.monotonic()-started,1),
                 )
+                pause_v11_at_safe_boundary(
+                    session_deadline,step,last_saved_step,_save_budget_resume,
+                    cloud_budget=getattr(argv,"_cloud_budget",None),stage=name)
                 if stopped_early:
                     break
     finally:
@@ -1717,14 +1768,18 @@ class V11BudgetPause(Exception):
     """An authorized session stopped with exact optimizer/RNG state saved."""
 
 
-def pause_v11_at_safe_boundary(deadline, step, last_checkpoint_step, persist_checkpoint):
+def pause_v11_at_safe_boundary(deadline, step, last_checkpoint_step, persist_checkpoint,
+                               *, cloud_budget=None, stage="training"):
     """Stop between complete optimizer updates; never mark trial COMPLETE."""
-    if deadline is None or time.monotonic() < deadline:
+    cloud_exhausted = cloud_budget is not None and cloud_budget.check(stage)
+    if not cloud_exhausted and (deadline is None or time.monotonic() < deadline):
         return
     if step != last_checkpoint_step:
         if step < 1:
             raise RuntimeError("Cannot pause after uncheckpointed optimizer work")
         persist_checkpoint()
+    if cloud_exhausted:
+        cloud_budget.request_stop(stage)
     raise V11BudgetPause(f"Budget reached at optimizer step {step}; resume from last.pt")
 
 
@@ -1756,32 +1811,26 @@ def estimate_cuifa_hpo_gpu_hours(train_parents_per_second, val_profile_parents_p
                           +validation_exposures/val_rate)/3600.0
 
 
-def verify_cuifa_stage0_approval(receipt_file, approval_file, science_contract,
-                                  *, expected_host=None, expected_gpu=None):
-    """Fail closed BEFORE study initialization/Optuna/Validation/HPO GPU work.
-
-    Stage0/approval are cuifa-originated external evidence, not a self-issued
-    success report. Both are required even if invoking Python directly.
-    """
-    if not receipt_file or not approval_file:
-        raise RuntimeError("HPO BLOCKED: --stage0-receipt AND --hpo-approval required")
+def verify_target_stage0_receipt(receipt_file, science_contract, *, expected_host=None, expected_gpu=None):
+    """Verify fresh host-specific evidence before any formal GPU stage."""
+    if not receipt_file:
+        raise RuntimeError("HPO BLOCKED: --stage0-receipt required")
     stage_path=Path(receipt_file).expanduser().resolve()
-    approval_path=Path(approval_file).expanduser().resolve()
-    if not stage_path.is_file() or not approval_path.is_file():
-        raise RuntimeError("HPO BLOCKED: missing Stage0 evidence or approval file")
+    if not stage_path.is_file():
+        raise RuntimeError("HPO BLOCKED: missing Stage0 evidence")
     stage=json.loads(stage_path.read_text(encoding="utf-8"))
-    approval=json.loads(approval_path.read_text(encoding="utf-8"))
-    if not isinstance(stage,dict) or not isinstance(approval,dict):
-        raise RuntimeError("HPO BLOCKED: Stage0/approval must be JSON objects")
+    if not isinstance(stage,dict):
+        raise RuntimeError("HPO BLOCKED: Stage0 must be a JSON object")
     host=(expected_host or socket.gethostname()).casefold()
     if expected_gpu is None:
         import torch
         if not torch.cuda.is_available():
-            raise RuntimeError("HPO BLOCKED: cuifa Stage0 requires real CUDA")
+            raise RuntimeError("HPO BLOCKED: target Stage0 requires real CUDA")
         expected_gpu=torch.cuda.get_device_name(0)
-    if "4070 ti super" not in expected_gpu.lower():
-        raise RuntimeError("HPO BLOCKED: target hardware is cuifa RTX 4070 Ti SUPER; wrong GPU")
-    if (stage.get("schema")!="ai4science-cuifa-stage0-v1"
+    legacy=stage.get("schema")=="ai4science-cuifa-stage0-v1"
+    if (stage.get("schema") not in {"ai4science-target-stage0-v1", "ai4science-cuifa-stage0-v1"}
+        or not isinstance(expected_gpu,str) or not expected_gpu.strip()
+        or (legacy and "4070 ti super" not in expected_gpu.lower())
         or stage.get("status")!="PASS"
         or str(stage.get("hostname","")).casefold()!=host
         or stage.get("gpu_name")!=expected_gpu
@@ -1821,6 +1870,23 @@ def verify_cuifa_stage0_approval(receipt_file, approval_file, science_contract,
         if digest(evidence)!=expected:
             raise RuntimeError(f"HPO BLOCKED: Stage0 {name} evidence hash mismatch")
         distinct.add(evidence)
+    return stage, stage_path, host, expected_gpu
+
+
+def verify_cuifa_stage0_approval(receipt_file, approval_file, science_contract,
+                                  *, expected_host=None, expected_gpu=None):
+    """Verify target evidence and independently approved HPO spending."""
+    if not receipt_file or not approval_file:
+        raise RuntimeError("HPO BLOCKED: --stage0-receipt AND --hpo-approval required")
+    stage,stage_path,host,expected_gpu=verify_target_stage0_receipt(
+        receipt_file, science_contract, expected_host=expected_host, expected_gpu=expected_gpu)
+    approval_path=Path(approval_file).expanduser().resolve()
+    if not approval_path.is_file():
+        raise RuntimeError("HPO BLOCKED: missing approval file")
+    approval=json.loads(approval_path.read_text(encoding="utf-8"))
+    if not isinstance(approval,dict):
+        raise RuntimeError("HPO BLOCKED: approval must be a JSON object")
+    legacy=stage.get("schema")=="ai4science-cuifa-stage0-v1"
     try:
         estimate=estimate_cuifa_hpo_gpu_hours(
             stage.get("train_parents_per_second"),
@@ -1832,7 +1898,7 @@ def verify_cuifa_stage0_approval(receipt_file, approval_file, science_contract,
     except (ValueError,TypeError,KeyError) as exc:
         raise RuntimeError("HPO BLOCKED: Stage0 measured rates or planned steps missing/invalid") from exc
     if (approval.get("schema")!="ai4science-v11-hpo-approval-v1"
-        or approval.get("decision")!="APPROVE_CUIFA_V11_HPO"
+        or approval.get("decision")!=("APPROVE_CUIFA_V11_HPO" if legacy else "APPROVE_V11_HPO")
         or approval.get("stage0_receipt_sha256")!=digest(stage_path)
         or approval.get("runner_sha256")!=stage["runner_sha256"]
         or not isinstance(approval.get("approved_by"),str)
@@ -1844,10 +1910,29 @@ def verify_cuifa_stage0_approval(receipt_file, approval_file, science_contract,
         raise RuntimeError("HPO BLOCKED: approved GPU-hour budget missing") from exc
     if not math.isfinite(approved) or approved<estimate:
         raise RuntimeError(f"HPO BLOCKED: estimated >= {estimate:.1f} GPUh with buffer; approved {approved:.1f} GPUh")
-    return {"status":"PASS","source":"cuifa_stage0_verified_and_owner_approved",
+    return {"status":"PASS","source":"target_stage0_verified_and_owner_approved",
             "stage0_sha256":digest(stage_path),"approval_sha256":digest(approval_path),
             "estimated_hpo_plus_confirmation_gpu_hours":round(estimate,3),
             "approved_gpu_hours":approved,"hostname":host,"gpu_name":expected_gpu}
+
+
+def verify_final_approval(approval_file, receipt_file, recommendation_file, contract_file):
+    """Require explicit owner consent bound to the target and frozen HPO artifacts."""
+    try:
+        paths = [Path(p).expanduser().resolve(strict=True) for p in
+                 (approval_file, receipt_file, recommendation_file, contract_file)]
+        approval, receipt, recommendation, contract_path = paths
+        data = json.loads(approval.read_text(encoding="utf-8"))
+        if (not isinstance(data, dict) or data.get("schema") != "ai4science-v11-final-approval-v1"
+                or data.get("decision") != "APPROVE_V11_FINAL"
+                or not isinstance(data.get("approved_by"), str) or not data["approved_by"].strip()
+                or data.get("stage0_receipt_sha256") != digest(receipt)
+                or data.get("recommendation_sha256") != digest(recommendation)
+                or data.get("contract_sha256") != digest(contract_path)):
+            raise ValueError("invalid or mismatched final approval")
+    except (OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise RuntimeError("Final training blocked: missing or mismatched independent final approval") from exc
+    return {"status": "PASS", "approval_sha256": digest(approval)}
 
 
 def run_pipeline(args):
@@ -1873,7 +1958,13 @@ def run_pipeline(args):
         raise ValueError("GPU session hours must be finite and positive")
     if args.mode=="run":
         receipt=verify_cuifa_stage0_approval(args.stage0_receipt,args.hpo_approval,c)
-        event("CUIFA_STAGE0_AND_HPO_BUDGET_APPROVED",**receipt)
+        event("TARGET_STAGE0_AND_HPO_BUDGET_APPROVED",**receipt)
+        if getattr(args,"_cloud_budget",None) is not None:
+            # Absolute cumulative instance GPU-hour cap for this approved HPO stage.
+            args._cloud_budget.stage_gpu_hours_limit=receipt["approved_gpu_hours"]
+            pause_v11_at_safe_boundary(None,0,0,lambda: None,
+                cloud_budget=args._cloud_budget,stage="hpo_authorized")
+
     study_dir=ROOT/"server_runs"/"v11_a0_js_optuna"
     contract_file=study_dir/"contract.json"
     runtime_overrides={}
@@ -1906,6 +1997,10 @@ def run_pipeline(args):
         rec_path=study_dir/"final_recommendation.json"
         if not rec_path.is_file():
             raise RuntimeError("Final training blocked: frozen HPO recommendation missing")
+        # Validate this target independently, including on a transferred HPO study.
+        verify_target_stage0_receipt(args.stage0_receipt, contract(args))
+        final_authorization=verify_final_approval(args.final_approval, args.stage0_receipt, rec_path, contract_file)
+        event("FINAL_TRAINING_OWNER_APPROVED", **final_authorization)
         handoff_index=study_dir/"handoff_validation_panel_index.json"
         if handoff_index.is_file():
             # Imported Windows HPO keeps the indexed identity, not multi-GB arrays.
@@ -1994,10 +2089,14 @@ def run_pipeline(args):
     # Workers load PeakTables on demand and cap per-worker RAM via LRU.
     # No eager 131k-file NPZ extraction in the HPO main process.
     peaks={}
+    pause_v11_at_safe_boundary(start+args.max_gpu_hours*3600,0,0,lambda: None,
+        cloud_budget=getattr(args,"_cloud_budget",None),stage=args.mode+"_validation_prepare")
     validation_panels,panel_index_sha=prepare_validation_panels(
         val_full,peaks,sim,libs,study_dir,
         workers=args.prefetch_workers,prefetch_batches=args.prefetch_batches,
-        native_threads=args.native_threads,worker_peak_cache=args.worker_peak_cache)
+        native_threads=args.native_threads,worker_peak_cache=args.worker_peak_cache,
+        budget_check=lambda: pause_v11_at_safe_boundary(start+args.max_gpu_hours*3600,0,0,lambda: None,
+            cloud_budget=getattr(args,"_cloud_budget",None),stage=args.mode+"_validation_prepare"))
     event("FULL_VALIDATION_READY",parents=len(val_full),profiles=len(VALIDATION_OOD_PROFILES),
           index_sha256=panel_index_sha)
     if args.mode=="final":
@@ -2016,14 +2115,14 @@ def run_pipeline(args):
             raise RuntimeError("Final training blocked: Validation panels changed after eligibility check")
         final_runs=[]
         for final_seed in c["final_seeds"]:
-            if time.monotonic()-start>args.max_gpu_hours*3600:
-                event("FINAL_BUDGET_STOP",seed=final_seed,status="resume_safe")
-                return
+            pause_v11_at_safe_boundary(start+args.max_gpu_hours*3600,0,0,lambda: None,
+                cloud_budget=getattr(args,"_cloud_budget",None),stage="final")
             item=trial_run(
                 f"final_{final_seed}",params,final_seed,args.final_steps,
                 study_dir,train_unique,val_full,peaks,sim,libs,args,
                 validation_panels=validation_panels,
                 validation_panel_index_sha256=panel_index_sha,
+                session_deadline=start+args.max_gpu_hours*3600,
             )
             final_runs.append({
                 "seed":final_seed,
@@ -2073,9 +2172,8 @@ def run_pipeline(args):
         done=[t for t in study.trials if t.state in (TrialState.COMPLETE,TrialState.FAIL,TrialState.PRUNED)]
         pending=[t for t in study.trials if t.state==TrialState.RUNNING]
         if len(done)>=args.trials and not pending:break
-        if time.monotonic()-start>args.max_gpu_hours*3600:
-            event("BUDGET_STOP",hours=args.max_gpu_hours,status="resume_safe")
-            return
+        pause_v11_at_safe_boundary(start+args.max_gpu_hours*3600,0,0,lambda: None,
+            cloud_budget=getattr(args,"_cloud_budget",None),stage="hpo")
         if pending:
             if len(pending)!=1:raise RuntimeError("Multiple RUNNING trials; cannot resume unambiguously")
             frozen=pending[0]
@@ -2122,9 +2220,8 @@ def run_pipeline(args):
     assert_gradient_lambda(dict(best_trial.params),gate)
     confirmation=[]
     for seed in c["confirmation_seeds"]:
-        if time.monotonic()-start>args.max_gpu_hours*3600:
-            event("BUDGET_STOP_BEFORE_CONFIRMATION",seed=seed,status="resume_safe")
-            return
+        pause_v11_at_safe_boundary(start+args.max_gpu_hours*3600,0,0,lambda: None,
+            cloud_budget=getattr(args,"_cloud_budget",None),stage="confirmation")
         params=dict(best_trial.params)
         name=f"confirm_{seed}"
         try:
@@ -2178,11 +2275,17 @@ def main():
     parser.add_argument("--validation-bf16",action="store_true",help="Opt-in only after BF16 vs FP32 Validation parity checks")
     parser.add_argument("--max-gpu-hours",type=float,default=12.0,
                         help="Per-invocation session cap, checked between full optimizer steps; resume-safe")
+    parser.add_argument("--cloud-budget-config",type=Path,default=None,
+                        help="JSON cloud rental, caps, billing start and mock/none instance-stop settings; required for run/final")
     parser.add_argument("--stage0-receipt",type=Path,default=None,
-                        help="cuifa Stage0 PASS record with SHA-bound real GPU logs; required for --mode run")
+                        help="Target-host Stage0 PASS record with SHA-bound real GPU logs; required for --mode run")
     parser.add_argument("--hpo-approval",type=Path,default=None,
                         help="Explicit human HPO approval tied to Stage0 SHA and measured GPU-hour budget")
+    parser.add_argument("--final-approval",type=Path,default=None,
+                        help="Independent final training approval bound to Stage0, frozen recommendation and contract SHA")
     args=parser.parse_args()
+    if args.mode in ("run", "final") and args.cloud_budget_config is None:
+        parser.error("--cloud-budget-config is required for run/final")
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
     args.microbatch_size=args.batch_size if args.microbatch_size is None else args.microbatch_size
@@ -2198,7 +2301,19 @@ def main():
     if args.mode in ("gradient","run","final"):
         study_dir=ROOT/"server_runs"/"v11_a0_js_optuna"
         with exclusive_file_lock(study_dir/".study.lock"):
-            run_pipeline(args)
+            if args.mode in ("run", "final"):
+                config=load_approved_budget_config(args.cloud_budget_config,
+                    args.hpo_approval if args.mode=="run" else args.final_approval)
+                args._cloud_budget=CloudBudget(study_dir/"cloud_budget_ledger.json",config)
+                try:
+                    pause_v11_at_safe_boundary(None,0,0,lambda: None,
+                        cloud_budget=args._cloud_budget,stage=args.mode+"_startup")
+                    run_pipeline(args)
+                except V11BudgetPause as pause:
+                    event("CLOUD_BUDGET_PAUSE",detail=str(pause),
+                          billing_status=args._cloud_budget.snapshot["billing_status"])
+            else:
+                run_pipeline(args)
     else:
         run_pipeline(args)
 
