@@ -51,6 +51,11 @@ Every agent working on this repository must read the latest main-branch `researc
 
 This standing principle complements UNDERSTAND → PLAN → EXECUTE in `docs/RESEARCH_WORKFLOW.md`. It does not alter the frozen PXRD results, existing protocols, evidence boundaries, current status, or execution authorization.
 
+## Low-interruption execution and local organization (2026-12-04)
+
+- Infer discussion versus bounded execution from the owner request. Complete authorized implementation, debugging and verification without asking about routine substeps; retain all scientific, evidence, budget and execution gates. Report material exceptions and results, not repetitive waiting notices. A completed discussion or deferred task need not create another experiment.
+- Keep one main working directory; store completed collaboration material and historical local receipts inside the ignored local area, not in additional sibling folders or the public repository. Preserve existing historical commits and files rather than merging obsolete research plans or confidential collaboration data into main. Do not create new persistent worktrees by default.
+
 ## Minimal operating protocol
 
 1. Read `docs/CURRENT_STATE.md`, current issues #61/#55, relevant code, and machine-readable evidence; check for newer conflicting execution decisions.
