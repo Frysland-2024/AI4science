@@ -32,6 +32,12 @@ The newer 2026-11-09 Validation panel index (payload .7), not the incompatible 2
 
 Cu1011 source replay reproduced all 1,011 frozen float32 spectra exactly from original RAW/DIF bytes, 0 mismatches, 19 repaired rows, one duplicate-theta group. Gemmi 0.7.5 and spglib 2.7.0 independently resolved the crystal-system family of all 134 nonstandard symbols (24 distinct symbols). All RAW wavelengths are inferred Cu from DIF/physical evidence; 34 RAW-DIF cell differences and four mixture/impurity flags remain, two explicit mixture ratios unknown. This is reference-label/source verification, not independent structural refinement or direct wavelength measurement. Reviewed-with-limitations receipts are accepted only through the single owner campaign with exact evidence hashes (include source_review in files). No scores or owner authorization were created by the audit.
 
+### Final local integration acceptance (2026-12-04)
+
+Local RTX 4060 engineering-only probe passed: actual V11 paired physical Train batches (16 parents), exact model/optimizer/loss checkpoint replay, and six cached Validation profiles on 16 canonical Validation parents each. No formal Stage 0 or held-out scoring was run. Scheduled Validation interrupted by budget is now explicitly pending in the optimizer checkpoint; resume completes the same scheduled evaluation without an extra optimizer update, including at the final step. A fixture regression test exercises that exact case.
+
+Cloud operator sequence (provider undecided): select a single CUDA GPU and adequate CPU/RAM/disk; transfer the private kit and verify SHA256SUMS.txt; confirm provider-side billing stop/cap; execute bounded target Stage 0; prepare the one campaign authorization with actual tariff, total cap, source review and receipt hashes; run phase2_campaign.py on the prepared target; retrieve and SHA-check the delivery archive before releasing storage. No actual target PASS, provider stop confirmation, or spending approval is implied by this guide. A local GPU receipt is not a cloud target receipt.
+
 ## Historical cuifa launch safety — 2026-11-10 (NOT_RUN, fail closed)
 
 **Latest source-only transfer:** After committing the exact code, run

@@ -119,3 +119,61 @@ def test_stage_cap_cannot_be_exceeded_by_larger_total_budget(tmp_path):
     assert not b.check('hpo', now=2000)
     assert b.check('confirmation', now=6000)
     assert b.snapshot['active_gpu_hours_limit'] == 4
+
+def test_trial_resume_completes_pending_final_validation_without_extra_update(tmp_path,monkeypatch):
+    """Use real CPU checkpoint I/O with a tiny fixture, not a scientific run."""
+    import numpy as np
+    import torch
+    from types import SimpleNamespace
+    import one_click_v11 as r
+    class TorchCPU:
+        def __getattr__(self,key):
+            if key=="device": return lambda *a,**kw: torch.device("cpu")
+            if key=="cuda": return SimpleNamespace(is_available=lambda:True,
+                manual_seed_all=lambda seed:None,is_bf16_supported=lambda:False)
+            return getattr(torch,key)
+    class Tiny(torch.nn.Module):
+        parameter_count=6000000
+        def __init__(self,cfg):
+            super().__init__();self.w=torch.nn.Parameter(torch.tensor([0.]))
+    class Pool:
+        def __init__(self,*a,**kw): self.prefetch_batches=1;self.pending={}
+        def submit(self,key,*a,**kw):self.pending[key]=(np.ones((1,3),np.float32),np.ones((1,3),np.float32),np.zeros(1,np.int64))
+        def get(self,key):return self.pending.pop(key)
+        def close(self):pass
+    class Budget:
+        reached=False
+        def check(self,stage):return self.reached
+        def request_stop(self,stage):pass
+    b=Budget();updates=[];evaluations=[]
+    def update(model,opt,*a,**kw):
+        with torch.no_grad():model.w.add_(1)
+        updates.append(1);return 1.,.5,.5,1.
+    def validate(*a,**kw):
+        evaluations.append(1)
+        if len(evaluations)==1:
+            b.reached=True
+            kw["budget_check"]()
+        return {p:{"macro_f1":.5} for p in r.VALIDATION_OOD_PROFILES}
+    monkeypatch.setattr(r,"V11PairPrefetchPool",Pool)
+    monkeypatch.setattr(r,"paired_optimizer_step",update)
+    monkeypatch.setattr(r,"validate",validate)
+    monkeypatch.setattr(r,"factory",lambda *a:None)
+    monkeypatch.setattr(r,"contract",lambda argv:{})
+    args=SimpleNamespace(batch_size=1,microbatch_size=1,sampling_mode="epoch_shuffle",eval_every=50,
+        prefetch_workers=1,prefetch_batches=1,native_threads=1,worker_peak_cache=1,validation_bf16=False,_cloud_budget=b)
+    libs=(np,TorchCPU(),torch.nn.functional,None,None,None,None,Tiny,lambda **kw:kw,None,None)
+    records=[SimpleNamespace(material_id="fixture",label=0)]
+    params={"lambda_js":4.,"middle_stride":4,"kernel_size":9}
+    call=lambda:r.trial_run("gpu_micro_smoke",params,123,50,tmp_path,records,records,{}, {},libs,args)
+    with pytest.raises(r.V11BudgetPause):call()
+    checkpoint=tmp_path/"trials/gpu_micro_smoke/last.pt"
+    saved=torch.load(checkpoint,weights_only=False)
+    assert saved["step"]==50 and saved["pending_validation"]["step"]==50 and saved["history"]==[]
+    assert len(updates)==50 and len(evaluations)==1
+    b.reached=False
+    result=call()
+    assert result["completed_steps"]==50 and result["best_step"]==50
+    assert len(updates)==50 and len(evaluations)==2
+    saved=torch.load(checkpoint,weights_only=False)
+    assert saved["pending_validation"] is None and saved["history"][0]["step"]==50
