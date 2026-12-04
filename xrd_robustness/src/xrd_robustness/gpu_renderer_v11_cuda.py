@@ -95,6 +95,10 @@ def _launch(compiled,name,grid,block,args,stream):
         pointers,None),"cuLaunchKernel "+name)
 
 
+class VirtualGridLimitExceeded(RuntimeError):
+    """An individual valid view exceeds the explicitly bounded scratch capacity."""
+
+
 @torch.no_grad()
 def render_cuda_batch(views,line_profile,*,device="cuda",precision="float64",
                       max_elements=12_000_000,grid=SimulationGrid()):
@@ -152,7 +156,7 @@ def render_cuda_batch(views,line_profile,*,device="cuda",precision="float64",
         total,bad=torch.stack((offsets[-1],invalid[0].to(torch.int64))).cpu().tolist()
         if bad or total<=0:raise RuntimeError("Invalid V11 virtual geometry")
         if total>max_elements:
-            if len(views)==1:raise RuntimeError("Single view exceeds CUDA virtual-grid memory bound")
+            if len(views)==1:raise VirtualGridLimitExceeded("Single view exceeds CUDA virtual-grid memory bound")
             mid=len(views)//2
             return torch.cat([render_cuda_batch(v,line_profile,device=dev,precision=precision,
                       max_elements=max_elements,grid=grid) for v in (views[:mid],views[mid:])])

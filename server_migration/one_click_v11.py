@@ -159,7 +159,10 @@ def gradient_science_identity(contract_obj):
     missing=[k for k in keys if k not in contract_obj]
     if missing:
         raise RuntimeError("Gradient science identity missing: "+str(missing))
-    return canonical_digest({k:contract_obj[k] for k in keys})
+    identity={k:contract_obj[k] for k in keys}
+    if "native_train_backend" in contract_obj:
+        identity["native_train_backend"]=contract_obj["native_train_backend"]
+    return canonical_digest(identity)
 
 _ACTIVE_LOCKS=set()
 _ACTIVE_LOCKS_GUARD=threading.Lock()
@@ -298,6 +301,10 @@ def event(kind,**kwargs):
 
 def contract(args):
     records=XRD/"data/merged_154975_v11/training_records.v1.jsonl"
+    if getattr(args,"train_backend","cpu")=="gpu-native":
+        manifest=getattr(args,"native_source_manifest",None)
+        if manifest is not None:records=Path(manifest).resolve()
+
     sim=XRD/"configs/simulation.v11_tch_pseudo_voigt.json"
     expected_records="7f169d555de18b4dd811e18a67196acee317733864a1232fa719a861104333dd"
     if not records.is_file() or digest(records)!=expected_records:
@@ -310,7 +317,7 @@ def contract(args):
     needed=("train","in_range","ood_shift_negative","ood_shift_positive","ood_broadening","ood_noise","ood_background","ood_texture")
     if not all(p in obj["profiles"] for p in needed):
         raise RuntimeError("Required V11 profiles missing")
-    return {
+    result={
         "schema":"v11_154975_gradient_informed_three_parameter_v3",
         "payload_contract_version":PAYLOAD_CONTRACT_VERSION,
         "implementation_sha256":implementation_fingerprints(),
@@ -372,6 +379,12 @@ def contract(args):
         "max_gpu_hours":args.max_gpu_hours,
         "caveat":"New data/simulator protocol, not directly comparable to 14060 V10 scores; not final RRUFF ranking"
     }
+    if getattr(args,"train_backend","cpu")=="gpu-native":
+        from native_runner_adapter import native_contract
+        result["native_train_backend"]=native_contract(args.native_train_pack,expected_records)
+        result["pipeline"]="Experimental native FP64 bounded rendering, packed Train mmap, ordered prefetch, paired BF16 graph; formal locked"
+    return result
+
 
 def ctx_libraries():
     import numpy as np
@@ -1012,6 +1025,8 @@ def make_r_reference_gate_from_frozen_reports(contract_obj):
     the later 704-parent safety check is supplemental and does not expand it.
     Requires no GPU and does not access Validation, Test, or RRUFF.
     """
+    if "native_train_backend" in contract_obj:
+        raise RuntimeError("Native gradient identity requires independent compatibility review; frozen reports unchanged")
     original_file=ROOT/"server_migration/gradient_gate_v11_train_108478.json"
     supplementary_file=ROOT/"server_migration/gradient_gate_v11_v9style_train_108478.json"
     if digest_crlf_normalized(original_file)!=V11_ORIGINAL_WHOLE_TRAIN_REPORT_SHA:
@@ -1403,6 +1418,12 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
               validation_panels=None,validation_panel_index_sha256=None,
               session_deadline=None):
     np,torch,F,_,_,render_pair_batch,build_online_view_factory,ML4PXRDResNet1D,ML4PXRDResNet1DConfig,PhysicsParameterSampler,metrics=libs
+    native=getattr(argv,"train_backend","cpu")=="gpu-native"
+    if native:
+        from native_runner_adapter import require_engineering_only,make_native_pool,NativePairedRunner
+        require_engineering_only(argv,trial_name=name,max_steps=max_steps)
+        if Path(study_dir).resolve().is_relative_to((ROOT/"server_runs").resolve()):
+            raise RuntimeError("Native engineering trial must use isolated disposable study directory")
     root=study_dir/"trials"/name
     cfg={"params":params,"seed":seed,"max_steps":max_steps,"batch_size":argv.batch_size,
          "microbatch_size":argv.microbatch_size,"sampling_mode":argv.sampling_mode,
@@ -1476,12 +1497,22 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     # This pool is SHARED in design with full-Validation: the exact same V11
     # simulator, stable SHA256 worker sharding and bounded CPU workers.
     # Prefetching starts at the restored optimizer step (never at step zero).
-    pool=V11PairPrefetchPool(
-        sim,run_seed=seed,workers=argv.prefetch_workers,
-        prefetch_batches=argv.prefetch_batches,
-        native_threads=argv.native_threads,
-        max_cached_peaks=argv.worker_peak_cache,
-    )
+    if native:
+        pool=make_native_pool(train_fac,argv.native_train_pack,sim,train_records,
+                              contract(argv)["native_train_backend"],device=device)
+        try:
+            native_step=NativePairedRunner(model,optimizer,pool,lambda_js=resolved["lambda_js"],
+                                           loss_fn=loss_js,F=F,amp=torch.cuda.is_bf16_supported())
+        except BaseException:
+            pool.close()
+            raise
+    else:
+        pool=V11PairPrefetchPool(
+            sim,run_seed=seed,workers=argv.prefetch_workers,
+            prefetch_batches=argv.prefetch_batches,
+            native_threads=argv.native_threads,
+            max_cached_peaks=argv.worker_peak_cache,
+        )
     future_rng={}
     permutation_cache={}
     next_submit=step
@@ -1532,12 +1563,15 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                         .05+.95*.5*(1+math.cos(math.pi*step/fixed_lr_horizon))
                     )
                 use_amp=torch.cuda.is_bf16_supported()
-                loss,ce,js,norm=paired_optimizer_step(
-                    model,optimizer,x1,x2,targets,
-                    lambda_js=resolved["lambda_js"],
-                    microbatch_size=argv.microbatch_size,
-                    loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
-                )
+                if native:
+                    loss,ce,js,norm=native_step.step(x1,x2,targets)
+                else:
+                    loss,ce,js,norm=paired_optimizer_step(
+                        model,optimizer,x1,x2,targets,
+                        lambda_js=resolved["lambda_js"],
+                        microbatch_size=argv.microbatch_size,
+                        loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
+                    )
                 step+=1
                 if validation_pending(step,max_steps,argv.eval_every,history):
                     pending={"step":step,"train_last_loss":float(loss),"last_ce":float(ce),
@@ -1548,6 +1582,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 session_deadline,step,last_saved_step,_save_budget_resume,
                 cloud_budget=getattr(argv,"_cloud_budget",None),stage=name)
             if pending is not None:
+                if native:pool.suspend()
                 if pending.get("step")!=step: raise RuntimeError("Pending Validation step mismatch")
                 row=validate(
                     model,val_records,peaks,val_fac,device,libs,argv.batch_size,
@@ -1813,6 +1848,8 @@ def estimate_cuifa_hpo_gpu_hours(train_parents_per_second, val_profile_parents_p
 
 def verify_target_stage0_receipt(receipt_file, science_contract, *, expected_host=None, expected_gpu=None):
     """Verify fresh host-specific evidence before any formal GPU stage."""
+    if "native_train_backend" in science_contract:
+        raise RuntimeError("GPU-native Stage0 verification LOCKED pending reviewed evidence schema")
     if not receipt_file:
         raise RuntimeError("HPO BLOCKED: --stage0-receipt required")
     stage_path=Path(receipt_file).expanduser().resolve()
@@ -1936,6 +1973,13 @@ def verify_final_approval(approval_file, receipt_file, recommendation_file, cont
 
 
 def run_pipeline(args):
+    if getattr(args,"train_backend","cpu")=="gpu-native":
+        from native_runner_adapter import require_engineering_only
+        require_engineering_only(args)
+        if args.mode!="plan":
+            raise RuntimeError("Native CLI smoke uses benchmark_gpu_matched.py; formal runner locked")
+        event("PLAN_ONLY",contract=contract(args),note="Native candidate only; no formal execution")
+        return
     if (args.trials<6 or args.trials>12 or args.hpo_steps<1
         or args.confirm_steps<args.hpo_steps or args.final_steps<args.confirm_steps):
         raise ValueError("bounded trials and training steps required")
@@ -2285,7 +2329,16 @@ def main():
                         help="Explicit human HPO approval tied to Stage0 SHA and measured GPU-hour budget")
     parser.add_argument("--final-approval",type=Path,default=None,
                         help="Independent final training approval bound to Stage0, frozen recommendation and contract SHA")
+    parser.add_argument("--train-backend",choices=["cpu","gpu-native"],default="cpu",
+                        help="Native candidate plan only; formal execution locked")
+    parser.add_argument("--native-train-pack",type=Path,default=None)
+    parser.add_argument("--native-source-manifest",type=Path,default=None,
+                        help="Read-only frozen manifest for an isolated engineering worktree")
     args=parser.parse_args()
+    if args.train_backend=="gpu-native" and args.mode!="plan":
+        parser.error("GPU-native formal runner LOCKED; use isolated engineering benchmark")
+    if args.train_backend=="cpu" and (args.native_train_pack is not None or args.native_source_manifest is not None):
+        parser.error("--native-train-pack requires --train-backend gpu-native")
     if args.execution_target=="local" and args.cloud_budget_config is not None:
         parser.error("Local execution does not accept cloud rental budget")
     if args.mode in ("run", "final") and args.execution_target=="cloud" and args.cloud_budget_config is None:

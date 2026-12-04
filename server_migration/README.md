@@ -505,13 +505,13 @@ python server_migration/benchmark_gpu_validation.py --help
 python -m pytest -q server_migration/tests/test_gpu_native_v11.py
 ~~~
 
-Full-pack sustained checks, independent hardware profiling and compatibility
-review of the frozen learned-state gradient evidence are separate engineering
-requirements. This candidate is not wired into the authorized HPO/final CLI.
+The full-pack sustained and matched adapter checks are reported below.
+The candidate runner hook is available for isolated bounded engineering tests;
+the native CLI exposes plan only and hard-locks formal run/final/gradient.
 Do not use it for formal execution until the runner/source identity,
 checkpoint/seed continuity, epoch remainder and target-host gates have been
-reviewed and the owner authorizes the new execution contract. A successful
-subset benchmark alone does not certify either machine for a campaign.
+reviewed and the owner authorizes the new execution contract. No benchmark
+in this section certifies either machine for a formal campaign.
 
 
 Additional checks: the 14-parent epoch remainder followed by graph recreation
@@ -528,3 +528,72 @@ This is a small compatibility probe, not a substitute for the frozen
 ~~~powershell
 python server_migration/benchmark_gpu_learned_gradient.py --data <training_records.v1.jsonl> --pack <private_train_pack> --checkpoint <pinned_gradient_gate_warmup.pt> --output <private_json>
 ~~~
+
+
+**2026-12-05 closure of prototype optimization (engineering candidate only).**
+Full canonical Train pack: 108,478 source hashes/shapes verified, 2,875,890,292
+bytes, 844.125 s. The immutable pack and raw receipts remain private under
+\`_local\`. Full-pack parity: 1,024/1,024 complete spectra bitwise equal.
+The four 512-step probes (8,192 parent exposures each) used commit
+\`a17c199f3538d2e35dbcb5101daa5e6ad9430b4e\`:
+
+| Architecture | Prototype parents/s | Matched CPU parents/s | Matched native adapter parents/s | Matched speedup |
+| --- | ---: | ---: | ---: | ---: |
+| A0 | 570.43 | 157.77 | 528.33 | 3.35x |
+| A1 | 513.64 | 168.46 | 473.51 | 2.81x |
+| A2 | 586.44 | 154.78 | 553.96 | 3.58x |
+| A3 | 627.51 | 153.23 | 590.12 | 3.85x |
+
+The matched comparisons used 128 measured steps plus eight warmup, the same
+Train order/seed, initial model, lambda25.7305, original batch16 and cosine
+schedule, and original pinned transfers. All four model/optimizer states and
+loss histories matched bitwise. Prototype first/second-half rates changed
+by less than 1.4%; whole GPU telemetry maximum 57.17 C and 2,295 MiB.
+Validation retains the original frozen FP32 path and synchronous checkpoint
+writes (little remaining benefit from the alternatives). Using the more
+conservative matched adapter rates, the 900-epoch planning scenario is
+47.05–55.85 Train hours plus 1.59 hours of A0-proxy Validation, or
+48.64–57.45 hours total before other costs, with 30% illustrative reserve
+63.24–74.68 hours. Actual HPO choices, early stopping, outliers, validation
+architectures, final scoring and target hardware can change this estimate.
+No new scientific results or held-out scoring.
+
+The largest four Train structures (23,272 / 22,028 / 10,648 / 9,241 peaks)
+passed 24 complete spectra across three Train contexts, with explicit
+original-CPU fallback on the bounded virtual-grid exception. Forced fallback
+also passed. A conservative upper bound using all 108,478 parents and
+the frozen maximal line width/shift/strain/minimal size indicates only
+5 parents can exceed the 12M single-view bin cap; this is not a measured
+frequency. Keep the conservative cap; do not silently catch unrelated
+CUDA/geometry failures. Fallback verifies original source SHA256 and logs
+every affected batch. The rare fallback overhead is not fully included in
+short benchmark throughput.
+
+The new runner adapter uses the existing epoch-shuffle/lookahead and
+committed-RNG logic; drains the GPU queue before capture/validation,
+recreates graphs after a 14-parent epoch remainder, and keeps original
+budget and checkpoint helpers. It is not authorized to execute a formal
+campaign. Native identity binds pack receipt and seven implementation hashes.
+Old Stage0 and frozen gradient gate import are deliberately rejected for
+the native identity. Existing CPU remains default. Native plan can read the
+exact original manifest from the separate worktree without copying it.
+Bounded adapter tests include CPU fixture budget pause during pending
+Validation and resume without another optimizer update. The earlier GPU
+checkpoint tests are prototype evidence, not a full native formal runner
+acceptance. Latest scoped regression: 168 passed, 2 skipped, 6 subtests;
+docs checks PASS. Target-specific Stage0, native gradient evidence review,
+payload/launcher integration and a long real runner acceptance remain open.
+No original deliverable has been replaced.
+
+~~~powershell
+python server_migration/one_click_v11.py --mode plan --train-backend gpu-native --native-source-manifest <frozen_manifest> --native-train-pack <full_private_pack>
+python server_migration/benchmark_gpu_matched.py --data <frozen_manifest> --pack <full_private_pack> --output <new_private_json> --steps 128 --warmup 8
+python server_migration/benchmark_gpu_extreme.py --data <frozen_manifest> --pack <full_private_pack> --output <new_private_json>
+python server_migration/audit_native_scratch_bound.py --pack <full_private_pack> --output <new_private_json>
+python -m pytest -q server_migration/tests/test_native_runner_adapter.py
+~~~
+
+Local evidence: \`gpu_native_resume_audit_20261205/final_receipt.json\` (prototype),
+\`gpu_native_matched_20261205.json\`, \`gpu_native_extreme_20261205.json\`,
+\`gpu_native_scratch_bound_20261205.json\`. Source pack manifest SHA256:
+\`910e8ea3d5dc879df4ef934e96b380b278caae18b59d69f385f25daaa518431b\`.

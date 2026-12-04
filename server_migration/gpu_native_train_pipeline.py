@@ -7,11 +7,12 @@ unchanged. No production runner or Stage 0 gate is modified.
 """
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
+import json
 import numpy as np
 import torch
 from xrd_robustness.gpu_renderer_v11 import finish_view_fast
-from xrd_robustness.gpu_renderer_v11_cuda import render_cuda_batch
-from xrd_robustness.packed_peak_store import prepare_packed_view
+from xrd_robustness.gpu_renderer_v11_cuda import render_cuda_batch,VirtualGridLimitExceeded
+from xrd_robustness.packed_peak_store import prepare_packed_view,_load_source
 
 
 class GpuNativeTrainPipeline:
@@ -22,6 +23,7 @@ class GpuNativeTrainPipeline:
         self.max_elements=max_elements
         self.stream=torch.cuda.Stream(device=self.device)
         self.lock=Lock()
+        self.memory_bound_cpu_fallbacks=0
 
     def render(self,rows,epoch,step):
         rows=tuple(rows)
@@ -34,10 +36,29 @@ class GpuNativeTrainPipeline:
             tables={r.material_id:self.store[r.material_id] for r in rows}
             views=[prepare_packed_view(self.factory,tables[r.material_id],r.material_id,
                         epoch,step,v,self.config) for v in (1,2) for r in rows]
-            with torch.cuda.device(self.device),torch.cuda.stream(self.stream):
-                # Exact FP64 kernel only; no experimental FP32 path.
-                raw=render_cuda_batch(views,self.config,device=self.device,
-                        precision="float64",max_elements=self.max_elements).cpu().numpy()
+            try:
+                with torch.cuda.device(self.device),torch.cuda.stream(self.stream):
+                    # Exact FP64 kernel only; no experimental FP32 path.
+                    raw=render_cuda_batch(views,self.config,device=self.device,
+                            precision="float64",max_elements=self.max_elements).cpu().numpy()
+            except VirtualGridLimitExceeded:
+                # Rare valid large geometry: rerender the whole batch with the
+                # original reference path and exact same contexts. Do not catch
+                # malformed geometry, CUDA errors, or any other exceptions.
+                pairs=[]
+                for r in rows:
+                    table,source_sha=_load_source(r.peak_table_path)
+                    if source_sha!=self.store.index[r.material_id]["source_sha256"]:
+                        raise RuntimeError("CPU fallback source hash mismatch")
+                    pairs.append(self.factory.make_pair_from_peaks(table,material_id=r.material_id,
+                            split="train",epoch=epoch,global_step=step,profile="train"))
+                self.memory_bound_cpu_fallbacks+=1
+                print("NATIVE_MEMORY_BOUND_CPU_FALLBACK",json.dumps(
+                    {"step":step,"epoch":epoch,"parents":len(rows),
+                     "count":self.memory_bound_cpu_fallbacks}),flush=True)
+                return (np.stack([pair.first.xrd for pair in pairs]),
+                        np.stack([pair.second.xrd for pair in pairs]),
+                        np.asarray([r.label for r in rows],dtype=np.int64))
             finished=np.stack([finish_view_fast(a,v) for a,v in zip(raw,views,strict=True)])
             n=len(rows)
             return finished[:n],finished[n:],np.asarray([r.label for r in rows],dtype=np.int64)
