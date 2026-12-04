@@ -6,7 +6,7 @@ For current scientific claims, use [CURRENT_STATE.md](CURRENT_STATE.md) and the 
 
 ## 2026-12-04: Optional V11 ERM supplement
 
-Owner clarified that the matched V11 Dynamic ERM comparison is not cancelled but optional when surplus compute permits. Protect core JS/literature work first; separately approve and lock any matched ERM comparison before formal held-out scoring. Independent ERM HPO is a lower-priority optional extension. Neither is a completion or manuscript gate. This supersedes the earlier categorical no-new-ERM wording below, without changing the core objective or authorizing execution. See [CURRENT_STATE](CURRENT_STATE.md).
+Owner clarified that the matched V11 Dynamic ERM comparison is not cancelled but optional when surplus compute permits. Protect core JS/literature work first; separately approve and lock any matched ERM comparison before formal held-out scoring. The later owner clarification on 2026-12-04 removes independent ERM HPO entirely from the Phase 2 plan because of limited marginal scientific value and compute/cost constraints; retain only the matched ERM supplement when surplus compute permits. Matched ERM is not a completion or manuscript gate. This supersedes the earlier categorical no-new-ERM wording below, without changing the core objective or authorizing execution. See [CURRENT_STATE](CURRENT_STATE.md).
 
 ## 2026-12-04: Phase 2 delivery-first, real-domain comparison only
 
