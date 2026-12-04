@@ -24,6 +24,14 @@ The target Stage 0 schema supports the actual host/GPU; the legacy Cuifa schema 
 
 After target Stage 0 and real RRUFF evidence dispositions, use phase2_campaign.py --campaign PATH --output PATH. The single campaign JSON has schema v11-phase2-campaign-v1, approved=true, approved_by, date, stages=[hpo_confirmation, final, synthetic_test, rruff, export], and files entries (path, sha256) for budget, stage0, source_snapshot, manifest, inputs, provenance and labels. Stage receipts derive automatically from this exact owner authorization, not separate manual approvals. Lower-level CLI commands retain their evidence gates. Missing evidence, changed inputs, exhausted budget or incomplete stages stop the campaign; no score-driven branching. The provider stop adapter remains simulated, and a mid-scoring interruption requires integrity review, not automatic rescoring. No campaign approval is supplied by this repository.
 
+### Provider-neutral preparation (2026-12-04)
+
+No cloud provider is selected. No vendor-specific shutdown implementation is enabled. Target Stage 0 is available via bash start_server.sh --stage0 --output ABSOLUTE_PATH --max-minutes N (after authorizing rental/preflight cost); it checks actual CUDA, full cache integrity, bounded physical training throughput, checkpoint/prefetch replay and all 23,245 Validation parents over six profiles. This is a target-only acceptance tool; no local synthetic fixture can issue its real PASS. The duration cap is not a provider billing cap.
+
+The newer 2026-11-09 Validation panel index (payload .7), not the incompatible 2026-11-03 archive, is eligible for reuse: all twelve array SHA256 checks passed locally; the three differing renderer file hashes are newline-only. The existing version allow-list plus exact remaining identity fields and source-byte normalization check are required; never bypass array hashes.
+
+Cu1011 source replay reproduced all 1,011 frozen float32 spectra exactly from original RAW/DIF bytes, 0 mismatches, 19 repaired rows, one duplicate-theta group. Gemmi 0.7.5 and spglib 2.7.0 independently resolved the crystal-system family of all 134 nonstandard symbols (24 distinct symbols). All RAW wavelengths are inferred Cu from DIF/physical evidence; 34 RAW-DIF cell differences and four mixture/impurity flags remain, two explicit mixture ratios unknown. This is reference-label/source verification, not independent structural refinement or direct wavelength measurement. Reviewed-with-limitations receipts are accepted only through the single owner campaign with exact evidence hashes (include source_review in files). No scores or owner authorization were created by the audit.
+
 ## Historical cuifa launch safety — 2026-11-10 (NOT_RUN, fail closed)
 
 **Latest source-only transfer:** After committing the exact code, run

@@ -733,3 +733,22 @@ class ValidationSelection(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+def test_legacy_panel_newline_only_compatibility(monkeypatch,tmp_path):
+    name="server_migration/verify_peak_cache.py"
+    p=tmp_path/name
+    p.parent.mkdir()
+    p.write_bytes(b"example\n")
+    old_hash=hashlib.sha256(b"example\r\n").hexdigest()
+    new_hash=hashlib.sha256(p.read_bytes()).hexdigest()
+    old={"payload_contract_version":"v11-parent-epoch-microbatch-20261109.7",
+         "render_source_sha256":{name:old_hash},"parent_count":23245}
+    new={**old,"payload_contract_version":"v11-laptop-gradient-portable-20261110.12",
+         "render_source_sha256":{name:new_hash}}
+    monkeypatch.setattr(mod,"ROOT",tmp_path)
+    monkeypatch.setattr(mod,"implementation_fingerprints",lambda:{name:new_hash})
+    assert mod.legacy_validation_panel_identity_compatible(old,new)
+    assert not mod.legacy_validation_panel_identity_compatible({**old,"parent_count":1},new)
+    assert not mod.legacy_validation_panel_identity_compatible({**old,"render_source_sha256":{name:"bad"}},new)
+    p.write_bytes(b"different\n")
+    assert not mod.legacy_validation_panel_identity_compatible(old,new)

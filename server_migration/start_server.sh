@@ -4,7 +4,7 @@
 set -euo pipefail
 MODE="plan"
 if [ "$#" -gt 0 ]; then MODE="$1"; shift; fi
-if [ "$MODE" != "--plan" ] && [ "$MODE" != "--run" ] && [ "$MODE" != "--final" ]; then echo "Usage: bash start_server.sh --plan | --run | --final [options]"; exit 2; fi
+if [ "$MODE" != "--plan" ] && [ "$MODE" != "--run" ] && [ "$MODE" != "--final" ] && [ "$MODE" != "--stage0" ]; then echo "Usage: bash start_server.sh --plan | --stage0 | --run | --final [options]"; exit 2; fi
 # Require the owner-supplied evidence paths before any run preparation. The
 # runner independently verifies their contents, host, hashes and authorization.
 if [ "$MODE" = "--run" ] || [ "$MODE" = "--final" ]; then
@@ -121,6 +121,10 @@ if [ "$MODE" = "--plan" ]; then
   exit 0
 fi
 bash server_migration/setup_linux.sh
+if [ "$MODE" = "--stage0" ]; then
+  "$PYTHON" server_migration/phase2_stage0.py "$@"
+  exit 0
+fi
 "$PYTHON" server_migration/one_click_v11.py --mode smoke "$@"
 # Match smoke CPU worker count to the cloud runner default or user override.
 # Both --prefetch-workers N and --prefetch-workers=N are accepted.
