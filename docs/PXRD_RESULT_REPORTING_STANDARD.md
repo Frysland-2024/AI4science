@@ -69,6 +69,8 @@ Tier C / D 只有在审稿人、读者或内部核查**明确询问统计审计�
 
 ---
 
+**2026-12-04 literature role clarification:** the Schopmans architecture contrast and Xing TER improvement are Phase 1 Related Work/Discussion references only. They are not Phase 2 real-domain score targets, not a publication threshold, and do not require reproduction or new experiments. See [scientific narrative](PXRD_SUPERVISION_FRAMING.md). Phase 2 uses the separate RRUFF literature comparison pool; preserve the distinction between relative improvements and percentage points, and between space-group and crystal-system tasks.
+
 ## 2. Tier A — community-standard performance（主结果层）
 
 主结果优先使用：
