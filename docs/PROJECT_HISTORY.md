@@ -4,6 +4,10 @@ This file is the **public, concise history** of how the PXRD project evolved. It
 
 For current scientific claims, use [CURRENT_STATE.md](CURRENT_STATE.md) and the tracked result reports. History explains *how the project changed*; it does not override the current state.
 
+## 2026-12-04: Optional V11 ERM supplement
+
+Owner clarified that the matched V11 Dynamic ERM comparison is not cancelled but optional when surplus compute permits. Protect core JS/literature work first; separately approve and lock any matched ERM comparison before formal held-out scoring. Independent ERM HPO is a lower-priority optional extension. Neither is a completion or manuscript gate. This supersedes the earlier categorical no-new-ERM wording below, without changing the core objective or authorizing execution. See [CURRENT_STATE](CURRENT_STATE.md).
+
 ## 2026-12-04: Phase 2 delivery-first, real-domain comparison only
 
 Owner narrowed Phase 2 to final scaled JS versus published methods on comparable real XRD data, prioritizing minimal cognitive workload and unnecessary compute. Phase 1 ERM evidence is retained for its original controlled method comparison; no new ERM, independent V9 comparison or data-budget experiments. Cloud is a candidate in place of CUIFA, subject to actual readiness and explicit cost authorization. No new result or execution approval. See [CURRENT_STATE](CURRENT_STATE.md).
