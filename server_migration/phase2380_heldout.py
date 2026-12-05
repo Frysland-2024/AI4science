@@ -91,7 +91,7 @@ def load_model(study, arm, contract, libs):
     if ckpt["step"] != STEPS*row["selected_epoch"] or ckpt["contract"]["paired_arm"] != arm:
         raise RuntimeError("checkpoint epoch or arm differs from the frozen selection")
     params = runner.v11_architecture_trial_params(row["architecture"],row["lambda_js"])
-    model = model_cls(runner.v11_model_config(params,config_cls))
+    model = model_cls(runner.v11_model_config(params,config_cls,allow_matched_erm=(arm == "erm")))
     model.load_state_dict(ckpt["model"],strict=True)
     return model
 
