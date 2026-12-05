@@ -111,7 +111,7 @@ Reference screening uses the full 14,060 V9 and 154,975 V11 source records (all 
 * 843 eligible real scans (194 restored from old Tier C); 461 pass direct V11 readback, including 112 restored scans; 382 are adaptation-needed, including 82 restored scans; 209 are excluded. Owner-confirmed closure (2026-12-05): freeze the 461 direct members for any later separately authorized supplementary CNRS evaluation. Retain the 382 adaptation-needed scans as inactive source evidence only; do not expand, adapt, or revise this frozen cohort.
 * The direct input is exactly the existing 10–80 degree Cu-equivalent, 3,501-bin float32 grid; no fabricated endpoints, padding, extrapolation or gaps greater than 0.100001 degrees. Partial range, coarse sampling, unresolved wavelength and unreliable phase/label are not bypassed. Adaptation-needed scans are listed but never passed to V11.
 * Historical CNRS-318 membership is retained for provenance (302 of the direct cohort were previously evaluated); it is neither overwritten nor used as a parent stratum. This candidate is not an entirely fresh test cohort. The older layered release remains frozen.
-* Neither predictions nor held-out scores were used in construction. No formal real-domain scoring, model selection, training or changes to 380+200 are authorized. RRUFF-Cu1011 remains primary. Bin Cao's published metrics are cross-dataset literature comparisons, not a direct leaderboard.
+* Neither predictions nor held-out scores were used in construction. This source-only release does not authorize formal real-domain scoring, model selection, or training. RRUFF-Cu1011 remains primary. Bin Cao's published metrics are cross-dataset literature comparisons, not a direct leaderboard.
 
 Reproduction: run the following with the existing validated Python environment containing numpy, pymatgen and spglib. Choose a fresh output path on first build, and repeat with `--verify` for deterministic byte-for-byte replay. The script verifies the historical freeze against its tracked SHA-256, all 12 historical artifacts, and all 1,052 raw source SHA-256 values.
 
@@ -124,7 +124,7 @@ python -m pytest -q xrd_robustness/scripts/test_cnrs_experimental_zeroshot.py
 The local freeze contains eligibility.csv (all measured records with reasons), direct_manifest.csv (array indices), adaptation_manifest.csv, direct_inputs.npy and release.json (counts, seven-class distributions and SHA-256). Large arrays and per-scan evidence remain local; the compact release ledger and executable reproduction code are tracked. No parent-level metrics are produced.
 
 
-Any Validation/Test assignment, model prediction or score requires a separately defined research protocol. The source release changes no aspect of the V11 HPO-Lite 380+200 design.
+Any Validation/Test assignment, model prediction or score requires a separately defined research protocol. The source release does not modify the current V11 HPO-Lite 380-only plan.
 
 ## Installation and tests
 

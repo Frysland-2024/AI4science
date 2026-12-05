@@ -7,7 +7,7 @@
 
 **2026-11-03 presentation style + expanded model-variant library:** [RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md](RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md) (user-approved AlphaDiffract Table-1 minimalist dark presentation reference; Vecsei 2019 Dense/CNN; Choudhary 2025 DGPT-formula; SimXRD Table-5 same-paper architectures). This comparison expansion does **not** change the grading tiers. Source SVG: [assets/alpha_diffract_2026_table1_style_reference.svg](assets/alpha_diffract_2026_table1_style_reference.svg).
 
-**Current scope (2026-12-05):** the [380+200 paired plan](CURRENT_STATE.md) requires a matched V11 JS/ERM pair in addition to the real-PXRD literature comparison. Experimental zero-shot Accuracy remains the literature headline; Macro-F1 and ECE are supporting metrics. Reserve decisions use simulated Validation only and must be frozen before independent scoring. Historic tiers, splits and scores below remain reference evidence and not launch instructions.
+**Current scope (2026-12-05):** the [380-only paired plan](CURRENT_STATE.md) requires a matched V11 JS/ERM pair in addition to the real-PXRD literature comparison. Experimental zero-shot Accuracy remains the literature headline; Macro-F1 and ECE are supporting metrics. No follow-on training arm or seed is currently planned; any future extension requires a new decision before held-out scoring. Historic tiers, splits and scores below remain reference evidence and not launch instructions.
 
 ## HISTORICAL ACCEPTANCE SCORECARD — owner decision, 2026-11-03
 
