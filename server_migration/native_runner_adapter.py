@@ -17,6 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 SOURCES=(
     "server_migration/native_runner_adapter.py",
     "server_migration/gpu_native_train_pipeline.py",
+    "server_migration/packed_cpu_fallback.py",
     "server_migration/graph_paired_step.py",
     "xrd_robustness/src/xrd_robustness/gpu_renderer_v11.py",
     "xrd_robustness/src/xrd_robustness/gpu_renderer_v11_cuda.py",
@@ -51,7 +52,7 @@ def native_contract(pack,source_manifest_sha,*,gen2=False):
 
 def require_engineering_only(args,*,trial_name=None,max_steps=None):
     backend=getattr(args,"train_backend","cpu")
-    if getattr(args,"mode",None) in ("paired380_hpo","paired380_final","paired380_engineering"):
+    if getattr(args,"mode",None) in ("paired380_hpo","paired380_final","paired380_engineering","paired380_rate_probe"):
         from phase2380_runtime import verify_runtime_trial
         verify_runtime_trial(args,trial_name,max_steps)
         return

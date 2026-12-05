@@ -2,11 +2,14 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import socket
+import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -17,10 +20,10 @@ from hpo_lite_driver import replay
 from hpo_lite_evidence import exact_rung_score, read_ledger
 from hpo_lite_night_budget import OffPeakBudget, NoNightWindow, local_now, permitted, windows_ac
 from hpo_lite_snapshot import freeze_checkpoint
-from phase2_paired_plan import load_plan, paired_receipt_is_matched, reserve_recommendation
+from phase2_paired_plan import load_plan, paired_receipt_is_matched
 from phase2380_runtime import (
     ARMS, BACKENDS, DATA, ENGINEERING, FROZEN_MANIFEST, FROZEN_PANEL_CANONICAL, FROZEN_PANEL_FILE,
-    HERE, HOME, PACK, PANEL, SOURCE, STAGE0_SCHEMA, STEPS, STUDY, Session, canonical, digest,
+    HERE, HOME, PACK, PANEL, PEAK_MANIFEST, FROZEN_PEAK_MANIFEST, SOURCE, STAGE0_SCHEMA, STEPS, STUDY, Session, canonical, digest,
     pair_plan, publish, read, verify_gate,
 )
 
@@ -28,32 +31,48 @@ SIM = runner.XRD/"configs/simulation.v11_tch_pseudo_voigt.json"
 HISTORICAL_RECEIPT = HOME/"_local/gen2_target_acceptance_20261205a/receipt.json"
 
 
-def arguments(mode, backend, hours=40, *, arm=None):
+def arguments(mode, backend, hours=40, *, arm=None, rung_unit_steps=4):
     return SimpleNamespace(mode=mode,train_backend=backend,execution_target="local",
         native_source_manifest=DATA,native_train_pack=PACK,batch_size=16,microbatch_size=16,
         sampling_mode="epoch_shuffle",prefetch_workers=12,prefetch_batches=4,native_threads=1,
         worker_peak_cache=64,validation_bf16=False,hpo_steps=50*STEPS,confirm_steps=0,
-        final_steps=100*STEPS,eval_every=4 if mode=="paired380_engineering" else 10*STEPS,
-        trials=8,max_gpu_hours=hours,stage0_rung_unit_steps=4,paired_arm=arm)
+        final_steps=100*STEPS,eval_every=(rung_unit_steps if mode=="paired380_rate_probe"
+            else 4 if mode=="paired380_engineering" else 10*STEPS),
+        trials=8,max_gpu_hours=hours,stage0_rung_unit_steps=rung_unit_steps,paired_arm=arm)
 
+
+def source_commit():
+    return subprocess.check_output(["git","rev-parse","HEAD"],cwd=SOURCE,text=True).strip()
+
+
+def require_clean_revision():
+    commit=source_commit()
+    dirty=subprocess.check_output(["git","status","--porcelain"],cwd=SOURCE,text=True)
+    if dirty.strip():
+        raise RuntimeError("formal and Stage 0 runs require a clean committed source tree")
+    return commit
 
 def source_identity(backend):
     from native_runner_adapter import native_contract
-    names=("phase2380_campaign.py","phase2380_runtime.py","phase2380_acceptance.py","phase2_paired_plan.py","phase2_paired_plan.json",
-           "one_click_v11.py","hpo_lite_4x2.py","hpo_lite_driver.py","hpo_lite_evidence.py",
-           "hpo_lite_snapshot.py","hpo_lite_night_budget.py","train_microbatch.py","v11_prefetch.py",
-           "tests/test_phase2380.py")
     if tuple(load_plan()["pair"]["validation_profiles"])!=tuple(runner.VALIDATION_OOD_PROFILES):
         raise ValueError("Validation profiles differ from the frozen plan")
-    hashes={n:digest(HERE/n) for n in names}
-    xrd=runner.XRD/"src/xrd_robustness"
-    for p in sorted(xrd.rglob("*.py")):
-        hashes[p.relative_to(SOURCE).as_posix()]=digest(p)
-    for p in sorted(xrd.rglob("*.cu")):
-        hashes[p.relative_to(SOURCE).as_posix()]=digest(p)
-    if digest(DATA)!=FROZEN_MANIFEST or digest(PANEL/"panel_index.json")!=FROZEN_PANEL_FILE:
+    hashes={}
+    for base in (HERE,runner.XRD/"src"):
+        for p in sorted(base.rglob("*")):
+            if p.is_file() and p.suffix.lower() in (".py",".cu"):
+                hashes[p.relative_to(SOURCE).as_posix()]=digest(p)
+    for rel in ("server_migration/phase2_paired_plan.json","scripts/sync_docs.py",
+                "scripts/check_docs_consistency.py","xrd_robustness/configs/simulation.v11_tch_pseudo_voigt.json",
+                "server_migration/register_v11_paired380_daily.ps1","AGENTS.md","research_state.json",
+                "README.md","docs/CURRENT_STATE.md","docs/PROJECT_HISTORY.md",
+                "docs/RESEARCH_WORKFLOW.md","server_migration/README.md"):
+        p=SOURCE/rel
+        if p.is_file():
+            hashes[rel]=digest(p)
+    if (digest(DATA)!=FROZEN_MANIFEST or digest(PEAK_MANIFEST)!=FROZEN_PEAK_MANIFEST
+            or digest(PANEL/"panel_index.json")!=FROZEN_PANEL_FILE):
         raise ValueError("Train/synthetic Validation source indexes changed")
-    return canonical({"source":hashes,"training":FROZEN_MANIFEST,"panel_index":FROZEN_PANEL_FILE,
+    return canonical({"source":hashes,"training":FROZEN_MANIFEST,"peak_manifest":FROZEN_PEAK_MANIFEST,"panel_index":FROZEN_PANEL_FILE,
         "simulator":digest(SIM),"native":native_contract(PACK,FROZEN_MANIFEST,gen2=backend==BACKENDS[0]),
         "historical_engineering_receipt":digest(HISTORICAL_RECEIPT)})
 
@@ -71,10 +90,80 @@ def target_identity():
                 capability=list(torch.cuda.get_device_capability(0)))
 
 
+def _packed_manifest_records(path):
+    """Read frozen split metadata without requiring the already-packed NPZ files."""
+    from xrd_robustness.training.runner import PeakRecord, _label_from_row
+    source=Path(path).resolve(strict=True)
+    records=[]
+    seen=set()
+    roots={split:(source.parent/split).resolve() for split in ("train","validation")}
+    with source.open(encoding="utf-8") as f:
+        for line_number,raw in enumerate(f,1):
+            if not raw.strip():
+                continue
+            row=json.loads(raw)
+            if not isinstance(row,dict):
+                raise ValueError(f"manifest line {line_number} is not an object")
+            material_id=str(row.get("material_id","")).strip()
+            split=str(row.get("split","")).strip()
+            raw_path=row.get("peak_table_path")
+            if not material_id or material_id in seen or split not in roots:
+                raise ValueError(f"invalid or duplicate packed manifest identity at line {line_number}")
+            if not isinstance(raw_path,str) or not raw_path.strip():
+                raise ValueError(f"missing peak table path at line {line_number}")
+            peak_path=Path(raw_path)
+            if not peak_path.is_absolute():
+                peak_path=source.parent/peak_path
+            peak_path=peak_path.resolve()
+            if peak_path.suffix.lower()!=".npz" or not peak_path.is_relative_to(roots[split]):
+                raise ValueError(f"peak path escapes frozen {split} partition at line {line_number}")
+            label=_label_from_row(row,line_number)
+            records.append(PeakRecord(material_id,label,split,peak_path))
+            seen.add(material_id)
+    if not records or not any(r.split=="train" for r in records):
+        raise ValueError("frozen manifest has no Train records")
+    return records
+
+
+def _verify_packed_source_provenance(pack_meta):
+    if (pack_meta.get("format")!="v11-train-packed-invariants-v1"
+            or pack_meta.get("split")!="train" or pack_meta.get("parents")!=108478
+            or pack_meta.get("source_manifest_sha256")!=FROZEN_MANIFEST
+            or pack_meta.get("source_peak_manifest_sha256")!=FROZEN_PEAK_MANIFEST
+            or pack_meta.get("all_source_hashes_and_shapes_verified") is not True
+            or pack_meta.get("no_rendered_spectra") is not True):
+        raise ValueError("packed Train provenance does not match the frozen source manifests")
+    import csv
+    rows={}
+    with PEAK_MANIFEST.open(newline="",encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            material_id=row["material_id"]
+            if material_id in rows:
+                raise ValueError("duplicate material in frozen peak manifest")
+            rows[material_id]=row
+    index_path=PACK/"index.jsonl"
+    packed_ids=set()
+    with index_path.open(encoding="utf-8") as f:
+        for raw in f:
+            item=json.loads(raw)
+            material_id=item["material_id"]
+            manifest_row=rows.get(material_id)
+            if material_id in packed_ids or manifest_row is None:
+                raise ValueError("packed Train ID is duplicated or absent from the frozen peak manifest")
+            bounds=item["bounds"]
+            if (item["source_sha256"]!=manifest_row["sha256"]
+                    or bounds["positions"][1]!=int(manifest_row["peak_count"])
+                    or bounds["candidate_indices"][1]!=int(manifest_row["reflection_family_count"])):
+                raise ValueError("packed Train source hash or shape differs from its frozen peak manifest")
+            packed_ids.add(material_id)
+    if len(packed_ids)!=108478:
+        raise ValueError("packed Train index has the wrong independent-parent count")
+
+
 def input_data(*, verify_arrays=True):
     libs=runner.ctx_libraries()
-    np,_,_,load_records,*_=libs
-    train,val,_=runner.full_parent_disjoint_records(DATA,load_records(DATA))
+    np,*_=libs
+    train,val,_=runner.full_parent_disjoint_records(DATA,_packed_manifest_records(DATA))
     index=read(PANEL/"panel_index.json")
     if set(index["entries"])!=set(runner.VALIDATION_OOD_PROFILES) or runner.canonical_digest(index)!=FROZEN_PANEL_CANONICAL:
         raise ValueError("frozen synthetic Validation index changed")
@@ -83,6 +172,7 @@ def input_data(*, verify_arrays=True):
             accepted["validation_cache"]["panel_file_sha256"]!=FROZEN_PANEL_FILE):
         raise ValueError("accepted Gen2 provenance disagrees with frozen inputs")
     pack_meta=read(PACK/"pack_manifest.json")
+    _verify_packed_source_provenance(pack_meta)
     if verify_arrays:
         for name, meta in pack_meta["files"].items():
             f=PACK/name
@@ -128,13 +218,60 @@ def _tree_equal(a,b,torch):
     return a==b
 
 
+def full_validation_probe(source,commit,backend,target,arms,records,panels,sim,libs,evidence,deadline):
+    np,torch,F,_,_,render_pair_batch,build_online_view_factory,Model,ModelConfig,Sampler,metrics=libs
+    if len(records)!=23245 or tuple(sorted(panels))!=tuple(sorted(runner.VALIDATION_OOD_PROFILES)):
+        raise RuntimeError("full frozen Validation parents and six profiles are required")
+    if any(tuple(x.shape)!=(23245,3501) for pair in panels.values() for x in pair):
+        raise RuntimeError("full frozen Validation arrays are required")
+    val_factory=runner.factory(sim,20260721,Sampler,build_online_view_factory)
+    rows={}
+    checkpoint_hashes={}
+    for arm,location in arms.items():
+        params=runner.v11_architecture_trial_params("A0",12.0 if arm=="js" else 0.0)
+        model=Model(runner.v11_model_config(params,ModelConfig,allow_matched_erm=arm=="erm")).to("cuda")
+        checkpoint=location/"trials/gpu_micro_smoke/last.pt"
+        checkpoint_hashes[arm]=digest(checkpoint)
+        saved=torch.load(checkpoint,map_location="cpu",weights_only=False)
+        model.load_state_dict(saved["model"]);del saved
+        model.eval()
+        started=time.monotonic()
+        def check_bound():
+            if time.monotonic()>deadline:
+                raise RuntimeError("bounded Stage 0 full Validation deadline exceeded")
+        result=runner.validate(model,records,{},val_factory,torch.device("cuda"),libs,16,
+            runner.VALIDATION_OOD_PROFILES,panels=panels,use_bf16=False,budget_check=check_bound)
+        if set(result)!=set(runner.VALIDATION_OOD_PROFILES):
+            raise RuntimeError("not all six frozen Validation profiles were evaluated")
+        for profile in runner.VALIDATION_OOD_PROFILES:
+            row=result[profile]
+            if any(not isinstance(row.get(k),(int,float)) or not math.isfinite(row[k]) or not 0<=row[k]<=1
+                   for k in ("accuracy","macro_f1")):
+                raise RuntimeError("full Validation produced nonfinite or invalid metrics")
+        rows[arm]=round(time.monotonic()-started,3)
+        del model,result
+        torch.cuda.empty_cache()
+    receipt=dict(status="PASS",source=source,source_commit=commit,target=target,backend=backend,
+        both_arms=["js","erm"],checkpoint_sha256_by_arm=checkpoint_hashes,profiles=list(runner.VALIDATION_OOD_PROFILES),
+        parents_per_profile=len(records),views_per_parent=2,elapsed_seconds_by_arm=rows,
+        metrics_discarded=True,formal_epochs=0,heldout_accessed=False)
+    publish(evidence/"full_validation.json",receipt)
+    return receipt
+
 def stage0_probe(backend):
+    if not windows_ac():
+        raise RuntimeError("Stage 0 engineering requires local AC power")
+    commit=require_clean_revision()
     target=target_identity()
     source=source_identity(backend)
-    evidence=ENGINEERING/backend/source[:16]
+    base=ENGINEERING/backend/source[:16]
+    evidence=base/"attempts"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+"-"+str(os.getpid()))
     evidence.mkdir(parents=True,exist_ok=False)
-    deadline=time.monotonic()+420
+    if source_commit()!=commit:
+        raise RuntimeError("Stage 0 commit changed after clean-tree preflight")
+    deadline=time.monotonic()+1800
     libs,train,val,panels,sim=input_data()
+    full_val,full_panels=val,panels
     _,torch,*_=libs
     val=val[:64]
     panels={k:tuple(p[:len(val)] for p in pair) for k,pair in panels.items()}
@@ -159,31 +296,81 @@ def stage0_probe(backend):
         differing=[k for k in resumed if not _tree_equal(resumed[k],ref[k],torch)]
         raise RuntimeError("exact resume mismatch: "+str(differing))
     if (any([x["completed_steps"] for x in runs[a]] != [4,8] for a in ARMS) or
-            direct["completed_steps"]!=8 or source_identity(backend)!=source):
-        raise RuntimeError("engineering bounds or source identity changed")
-    probe=dict(status="PASS",source=source,target=target,backend=backend,paired_steps=[4,8],
+            direct["completed_steps"]!=8 or source_identity(backend)!=source or source_commit()!=commit):
+        raise RuntimeError("engineering bounds, commit or source identity changed")
+    full_validation=full_validation_probe(source,commit,backend,target,arm_dirs,full_val,full_panels,sim,libs,evidence,deadline)
+    rate_args=arguments("paired380_rate_probe",backend,arm="erm",rung_unit_steps=256)
+    rate_dir=evidence/"erm_rate_probe"
+    rate=runner.trial_run("gpu_micro_smoke",runner.v11_architecture_trial_params("A0",0.0),
+        load_plan()["pair"]["seed"],256,rate_dir,train,val,{},sim,libs,rate_args,
+        validation_panels=panels,validation_panel_index_sha256=FROZEN_PANEL_CANONICAL,
+        session_deadline=deadline,rung_stop_step=256)
+    training_seconds=float(rate.get("training_seconds",0.0))
+    if rate.get("completed_steps")!=256 or not math.isfinite(training_seconds) or training_seconds<=0:
+        raise RuntimeError("bounded ERM throughput measurement is incomplete")
+    rate_trial_dir=rate_dir/"trials/gpu_micro_smoke"
+    rate_result=rate_trial_dir/"result_step_256.json"
+    rate_checkpoint=rate_trial_dir/"last.pt"
+    throughput=dict(status="PASS",source=source,source_commit=commit,target=target,backend=backend,arm="erm",
+        optimizer_updates=256,sampled_parents=4096,training_seconds=training_seconds,
+        parents_per_second=4096/training_seconds,profile_validation_rows=64,
+        checkpoint_sha256=digest(rate_checkpoint),result_sha256=digest(rate_result),
+        formal_epochs=0,heldout_accessed=False)
+    publish(evidence/"erm_throughput.json",throughput)
+    probe=dict(status="PASS",source=source,source_commit=commit,target=target,backend=backend,paired_steps=[4,8],
         initialization_match=True,view_stream_match=True,resume_exact=True,full_inputs_verified=True,
         initialization_sha256=init,sampled_view_stream_sha256=views,validation_probe_parents=64,
+        full_validation_sha256=digest(evidence/"full_validation.json"),
+        erm_throughput_sha256=digest(evidence/"erm_throughput.json"),
         arm_checkpoint_sha256={a:runs[a][-1]["last_checkpoint_sha256"] for a in ARMS},
         reference_checkpoint_sha256=direct["last_checkpoint_sha256"],heldout_accessed=False,
         formal_epochs=0)
     publish(evidence/"probe.json",probe)
-    print(json.dumps({"engineering_receipt":str(evidence/"probe.json"),"source":source,"status":"BOUNDED_PROBE_PASS"}))
+    print(json.dumps({"engineering_receipt":str(evidence/"probe.json"),"source":source,"source_commit":commit,"status":"BOUNDED_PROBE_PASS"}))
+
+
+def campaign_complete(source,study=STUDY):
+    path=Path(study)/"paired_validation_export.json"
+    if not path.is_file():
+        return False
+    row=read(path)
+    epochs=row.get("epochs",{})
+    if (row.get("schema")!="v11-paired380-validation-export" or row.get("source")!=source
+            or row.get("heldout_accessed") is not False or row.get("single_seed") is not True
+            or epochs.get("hpo")!=180 or epochs.get("reserve")!=0
+            or type(epochs.get("js")) is not int or epochs["js"]<50 or epochs["js"]>100
+            or epochs["js"]%10 or epochs.get("erm")!=epochs["js"]
+            or epochs.get("total")!=180+2*epochs["js"]
+            or set(row.get("arms",{}))!=set(ARMS)):
+        raise ValueError("existing paired export is incomplete or bound to a different campaign; refusing replay")
+    for arm in ARMS:
+        item=row["arms"][arm]
+        if (item.get("arm")!=arm or not isinstance(item.get("checkpoint_sha256"),str)
+                or len(item["checkpoint_sha256"])!=64
+                or type(item.get("selected_epoch")) is not int
+                or not 50<=item["selected_epoch"]<=epochs["js"]):
+            raise ValueError("existing paired export lacks frozen selected checkpoints; refusing replay")
+    return True
 
 
 def official_run(approval,stage0,backend):
+    source=source_identity(backend)
+    if campaign_complete(source):
+        print(json.dumps(dict(status="COMPLETED_ALREADY_NOOP",source=source,formal_training_restarted=False)))
+        return
     if not permitted(local_now()) or not windows_ac():
         raise NoNightWindow("Windows local window/AC gate closed")
+    commit=require_clean_revision()
     target=target_identity()
-    source=source_identity(backend)
     approval,stage0=approval.resolve(strict=True),stage0.resolve(strict=True)
-    hours=verify_gate(approval,stage0,source=source,target=target,backend=backend)
-    ctx=Session(approval,stage0,source,target,backend,digest(approval),digest(stage0))
+    hours=verify_gate(approval,stage0,source=source,source_commit=commit,target=target,backend=backend)
+    ctx=Session(approval,stage0,source,commit,target,backend,digest(approval),digest(stage0))
     plan=load_plan()
     if any((HOME/"_local"/p).exists() for p in ("dot_hpolite_formal_study_20261205","dot_hpolite_night_study_20261205")):
         raise RuntimeError("historical study must be reviewed before arming a new campaign")
     STUDY.mkdir(exist_ok=True)
-    with runner.exclusive_file_lock(STUDY/".paired380.lock"):
+    from cross_process_lock import process_lock
+    with process_lock(STUDY/".paired380.lock"):
         publish(STUDY/"identity.json",dict(source=source,target=target,backend=backend,
                     approval_sha256=ctx.approval_hash,stage0_sha256=ctx.stage0_hash,policy=plan["epochs"]))
         budget=OffPeakBudget(STUDY/"active_local_budget.json",hours,ctx.approval_hash)
@@ -312,12 +499,53 @@ def make_export(source,backend,arch,weight,epoch,init,views,roots,histories,plan
     deltas=[last["js"]["profiles"][p]["macro_f1"]-last["erm"]["profiles"][p]["macro_f1"]
             for p in runner.VALIDATION_OOD_PROFILES]
     recent=[histories["js"][e]-histories["erm"][e] for e in (epoch-20,epoch-10,epoch)]
-    reserve=reserve_recommendation(dict(domain="synthetic_validation",matched_exposure=True,stable=True,
-        js_only_instability=False,augmentation_evidence_gap=False,profile_deltas=deltas,recent_means=recent))
+    comparison=dict(schema="v11-paired380-comparison-manifest-v1",source=source,
+        seed=plan["pair"]["seed"],architecture=arch,lambda_js=weight,common_stop_epoch=epoch,
+        validation_profiles=list(runner.VALIDATION_OOD_PROFILES),
+        rung_scores={arm:{str(e):histories[arm][e] for e in sorted(histories[arm])} for arm in ARMS},
+        stopping_rule=plan["pair"]["early_stop"],heldout_accessed=False)
+    reserve=dict(proposal=None,status="NOT_EVALUATED",authorized=False,
+        domain="synthetic_validation",reason="The frozen plan does not define operational evidence rules for JS-only instability or an augmentation evidence gap.")
     return dict(schema="v11-paired380-validation-export",source=source,backend=backend,arms=arms,
         epochs=dict(hpo=180,js=epoch,erm=epoch,total=180+2*epoch,reserve=0),
-        single_seed=True,heldout_accessed=False,profile_deltas=deltas,reserve_advice_not_authorization=reserve)
+        single_seed=True,heldout_accessed=False,profile_deltas=deltas,
+        paired_comparison_manifest=comparison,reserve_advice_not_authorization=reserve)
 
+
+
+
+def status_snapshot():
+    """Read-only handoff for a new agent; never creates or launches a study."""
+    plan=load_plan()
+    state={"formal_status":"DEFERRED","formal_launch_enabled":False,"budgets":plan["epochs"],
+           "study_exists":STUDY.exists(),"completion":"not_started",
+           "hpo":{"receipts":0,"phase":"not_started"},
+           "paired":{"completed_rungs":[],"common_epoch":0},"active_runtime":None,
+           "resume_command":"python server_migration/phase2380_campaign.py --run --backend gpu-native-gen2 --approval <owner-approval.json> --stage0 <stage0.json>"}
+    identity=STUDY/"identity.json"
+    if identity.is_file():
+        row=read(identity);source=row.get("source")
+        if (STUDY/"paired_validation_export.json").is_file():
+            state["completion"]="completed_noop" if campaign_complete(source) else "invalid_export_blocked"
+        ledger=STUDY/"ledger.json"
+        if ledger.is_file():
+            history=read_ledger(ledger,source)
+            from hpo_lite_4x2 import next_stage
+            schedule=next_stage(history)
+            state["hpo"]={"receipts":len(history),"phase":schedule["phase"],
+                          "charged_epochs":schedule["charged"],"next_candidates":[x["candidate"] for x in schedule["jobs"]]}
+        rung_dir=STUDY/"paired_rungs"
+        rungs=sorted(p.name for p in rung_dir.glob("*.json")) if rung_dir.is_dir() else []
+        state["paired"]={"completed_rungs":rungs,"common_epoch":max(
+            [int(x.split("_")[0]) for x in rungs],default=0)}
+        budget=STUDY/"active_local_budget.json"
+        if budget.is_file():
+            b=read(budget)
+            active=b.get("active")
+            state["active_runtime"]={"used_seconds":b.get("used_seconds"),
+                "uncertain_tail_upper_bound_seconds":None if active is None else active.get("uncertain_tail_upper_bound_seconds"),
+                "active":active is not None}
+    return state
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
@@ -325,6 +553,8 @@ def main(argv=None):
     modes.add_argument("--run",action="store_true")
     modes.add_argument("--stage0-probe",action="store_true")
     modes.add_argument("--identity",action="store_true")
+    modes.add_argument("--status",action="store_true")
+    modes.add_argument("--validate-launch",action="store_true")
     p.add_argument("--backend",choices=BACKENDS,default=BACKENDS[0])
     p.add_argument("--approval",type=Path)
     p.add_argument("--stage0",type=Path)
@@ -336,12 +566,27 @@ def main(argv=None):
             official_run(a.approval,a.stage0,a.backend)
         except (NoNightWindow,runner.V11BudgetPause) as stop:
             print(json.dumps(dict(status="SAFE_PAUSE_NO_NEW_FORMAL_WORK",reason=str(stop))))
+    elif a.validate_launch:
+        if not a.approval or not a.stage0 or not a.approval.is_file() or not a.stage0.is_file():
+            p.error("launch validation requires explicit owner approval and fresh Stage 0 files")
+        try:
+            commit=require_clean_revision()
+            source=source_identity(a.backend)
+            target=target_identity()
+            hours=verify_gate(a.approval,a.stage0,source=source,source_commit=commit,target=target,backend=a.backend)
+        except Exception as exc:
+            p.error(str(exc))
+        print(json.dumps(dict(valid=True,source=source,source_commit=commit,target=target,
+                              backend=a.backend,approved_gpu_hours=hours,formal_training_started=False)))
     elif a.approval or a.stage0:
-        p.error("approval arguments only belong to the guarded formal entry")
+        p.error("approval arguments only belong to guarded formal or validation entry")
     elif a.stage0_probe:
         stage0_probe(a.backend)
     elif a.identity:
-        print(json.dumps(dict(source=source_identity(a.backend),target=target_identity(),backend=a.backend)))
+        print(json.dumps(dict(source=source_identity(a.backend),source_commit=source_commit(),
+                              target=target_identity(),backend=a.backend)))
+    elif a.status:
+        print(json.dumps(status_snapshot(),indent=2,ensure_ascii=False))
     else:
         print(json.dumps(load_plan(),indent=2))
 
