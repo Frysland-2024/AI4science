@@ -2,6 +2,8 @@
 
 > **Role:** User-approved, source-attributed, presentation-ready *comparison library*. One paper may contribute multiple distinct model variants. This file is a **literature reference**, not a head-to-head test on common RRUFF IDs. It does not change the owner's five-paper 60/80/full acceptance hierarchy or the three research outcomes (RRUFF Accuracy, independent-CIF data-efficiency curve, ECE).
 
+**2026-12-05 owner reaffirmation — thesis reporting freeze (pre-score):** retain Section A's original Pass/60, 80 and Full/100 anchors and Section B's Vecsei CNN and DiffractGPT reference rows as the predefined RRUFF literature competitiveness table. Include this table in the undergraduate thesis Results/presentation, adding V11 Dynamic JS on the frozen RRUFF-Cu1011 cohort (n=1,011) only after authorized scoring. Report training-source counts, cohort sizes, input modality, label-adaptation status and source attribution with the existing caveats. AlphaDiffract Table 1 is a published precedent for a mixed literature/reevaluation table, not proof of matched-cohort equality. Cross-paper scores contextualize competitiveness; they do not demonstrate identical-test-set superiority or strict SOTA. Do not add or remove competitors based on V11 scores. External checkpoint reevaluation is optional strengthening, not a thesis or Phase 2 completion requirement. This reaffirmation does not authorize inference, change frozen membership or alter scientific status.
+
 ## Reference presentation style (user selection)
 
 ![Dark-table recreation based on AlphaDiffract Table 1](assets/alpha_diffract_2026_table1_style_reference.svg)
