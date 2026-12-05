@@ -5,6 +5,10 @@ set -euo pipefail
 MODE="plan"
 if [ "$#" -gt 0 ]; then MODE="$1"; shift; fi
 if [ "$MODE" != "--plan" ] && [ "$MODE" != "--run" ] && [ "$MODE" != "--final" ] && [ "$MODE" != "--stage0" ]; then echo "Usage: bash start_server.sh --plan | --stage0 | --run | --final [options]"; exit 2; fi
+if [ "$MODE" != "--plan" ]; then
+  echo "BLOCKED: retired 480/900-epoch launch path; current 380-epoch paired plan is deferred." >&2
+  exit 3
+fi
 # Require the owner-supplied evidence paths before any run preparation. The
 # runner independently verifies their contents, host, hashes and authorization.
 if [ "$MODE" = "--run" ] || [ "$MODE" = "--final" ]; then

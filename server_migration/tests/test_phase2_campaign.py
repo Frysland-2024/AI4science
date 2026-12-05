@@ -101,13 +101,13 @@ def test_campaign_mocked_end_to_end(tmp_path,monkeypatch,failure,local):
     for name,func in [("freeze",freeze),("prepare_test",prepare_test),("score_test",test),("prepare_rruff",prepare_rruff),("score_rruff",score),("export",export)]:
         monkeypatch.setattr(delivery,name,func)
     if failure is None:
-        campaign.run_campaign(auth,tmp_path/"out.zip")
+        campaign._run_historical_campaign(auth,tmp_path/"out.zip")
         assert stages==["run","final","freeze","test","rruff","export"]
         ledger=delivery.read(study/("local_time_ledger.json" if local else "cloud_budget_ledger.json"))
         assert ledger["billing_status"]==("NOT_APPLICABLE_LOCAL" if local else "ASSUMED_RUNNING")
         assert ledger["stop_request"]["status"]==("LOCAL_TRAINING_PAUSE_ONLY" if local else "SIMULATED_ONLY")
     else:
-        with pytest.raises(RuntimeError): campaign.run_campaign(auth,tmp_path/"out.zip")
+        with pytest.raises(RuntimeError): campaign._run_historical_campaign(auth,tmp_path/"out.zip")
         assert "test" not in stages and "rruff" not in stages and "export" not in stages
 
 def test_reviewed_rruff_limits_bind_exact_report(tmp_path):

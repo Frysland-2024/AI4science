@@ -16,6 +16,7 @@ param(
     [string]$Output = ""
 )
 $ErrorActionPreference = "Stop"
+if ($Mode -in @("run","final","campaign","stage0")) { throw "BLOCKED: current 380-epoch paired plan is deferred." }
 function Invoke-Python([string[]]$Arguments) {
     & $Python @Arguments
     if ($LASTEXITCODE -ne 0) { throw "Python failed ($LASTEXITCODE): $($Arguments -join ' ')" }

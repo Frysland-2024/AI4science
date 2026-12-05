@@ -13,9 +13,9 @@ class StartServerArgumentForwardingTests(unittest.TestCase):
         script = Path(__file__).resolve().parents[1] / "start_server.sh"
         result = subprocess.run([bash, str(script), "--run"], text=True, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Stage0 receipt and HPO approval", result.stdout + result.stderr)
+        self.assertIn("380-epoch paired plan is deferred", result.stdout + result.stderr)
 
-    def test_run_and_final_require_cloud_budget_config_before_preflight(self):
+    def test_legacy_run_and_final_block_even_with_old_evidence(self):
         bash = shutil.which("bash")
         if not bash:
             self.skipTest("bash unavailable")
@@ -31,7 +31,7 @@ class StartServerArgumentForwardingTests(unittest.TestCase):
                                              "--final-approval", approval.as_posix()])):
                 result = subprocess.run([bash, str(script), mode, *args], text=True, capture_output=True)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("cloud budget config", result.stdout + result.stderr)
+                self.assertIn("380-epoch paired plan is deferred", result.stdout + result.stderr)
 
     def test_study_options_reach_cpu_smoke_and_hpo_runner(self):
         script = Path(__file__).resolve().parents[1] / "start_server.sh"

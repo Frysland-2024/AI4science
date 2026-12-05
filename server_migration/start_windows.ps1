@@ -18,6 +18,7 @@ param(
     [string[]]$RunnerArgs
 )
 $ErrorActionPreference = "Stop"
+if ($Mode -in @("hpo","gradient")) { throw "BLOCKED: current 380-epoch paired plan is deferred." }
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Push-Location $root
 try {

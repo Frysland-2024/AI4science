@@ -1,5 +1,8 @@
 # V11 HPO-Lite 4×2: local prelaunch acceptance (2026-12-05)
 
+> **Historical scope notice (2026-12-05):** Any training budget, launch instruction or receipt described below belongs to its original configuration. The active [380+200 paired plan](CURRENT_STATE.md) supersedes it; no reuse as authorization or Stage 0 for the paired schedule. Engineering and frozen historical evidence remain valid within their original scope.
+
+
 **Result:** the isolated Gen 2 / HPO-Lite integration passed the source-bound local RTX 4060 Laptop Stage 0. The formal 480-epoch campaign was not started. This is an engineering receipt summary, not a PXRD accuracy result or an execution authorization.
 
 ## Frozen training design

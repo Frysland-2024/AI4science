@@ -508,6 +508,8 @@ def main():
     parser.add_argument('--source-snapshot', type=Path)
     parser.add_argument('--attachment', type=Path, action='append', default=[])
     args = parser.parse_args()
+    from phase2_paired_plan import LEGACY_BLOCK
+    parser.error(LEGACY_BLOCK)  # legacy three-seed freeze/delivery is not a paired receipt
     if args.action == 'export' and args.output is None:
         parser.error('export requires --output')
     if args.action in ('prepare-rruff', 'score-rruff') and (not args.manifest or not args.inputs):

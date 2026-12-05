@@ -1,7 +1,7 @@
-"""One owner-approved, budget-bounded JS campaign; derive stage receipts automatically.
+"""Current read-only 380+200 plan; legacy campaign internals are regression references.
 
 No provider API, no Stage0 fabrication, no score-driven decisions.
-Run on the prepared target, after real Stage0, with a single approved campaign JSON.
+Use --plan for the current budget; formal execution is locked pending the paired backend.
 """
 from __future__ import annotations
 import argparse
@@ -84,7 +84,7 @@ def validate_rruff_review(files):
     return True
 
 
-def run_campaign(campaign_path, output):
+def _run_historical_campaign(campaign_path, output):
     campaign_path = Path(campaign_path).resolve()
     campaign, f = verify_campaign(campaign_path)
     campaign_sha = delivery.sha256(campaign_path)
@@ -219,11 +219,14 @@ def run_campaign(campaign_path, output):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--campaign',type=Path,required=True)
-    p.add_argument('--output',type=Path,required=True)
+    from phase2_paired_plan import LEGACY_BLOCK, load_plan
+    p.add_argument('--plan',action='store_true',help='read-only current 380+200 paired plan')
+    p.add_argument('--campaign',type=Path,help='legacy argument, blocked')
+    p.add_argument('--output',type=Path,help='legacy argument, blocked')
     a=p.parse_args()
-    with runner.exclusive_file_lock(STUDY/'.campaign.lock'):
-        run_campaign(a.campaign,a.output)
+    if not a.plan or a.campaign is not None or a.output is not None:
+        p.error(LEGACY_BLOCK)
+    print(json.dumps(load_plan(),indent=2,ensure_ascii=False))
 
 
 if __name__=='__main__':
