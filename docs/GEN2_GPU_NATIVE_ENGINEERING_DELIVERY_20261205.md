@@ -65,7 +65,7 @@ A3 完整 epoch：571.45 → 634.02（**+10.95%**）。
 - 理由：正确性证据（梯度 bitwise、resume、哈希）已齐；+11% 是零租用成本的白赚（900 epoch 约省 5 小时）；不改变任何科学协议。20–30% 是探索目标而非硬性 gate。
 - 已落实：验收结论已写入 `docs/CURRENT_STATE.md`（权威）与 `AGENTS.md`（agent 规则）。
 - 分支：`perf/v11-gen2-20261205` 保持独立（不 merge 到 main），待正式 Stage 0 后纳入主路径。
-- 正式 Stage 0 前仍待补：① 多小时热验收；② 完整正式 runner。（Validation 各架构速率已在验收 receipt 测毕：A0 2095 / A1 1916 / A2 2126 / A3 2022 profile-parents/s）
+- 正式 Stage 0 前仍待补：**仅「完整正式 runner」一项**。（多小时热验收：98.5 分钟 pilot 温度稳态 46–65°C、零 ≥80°C 样本，owner 认可已足够、不补跑；Validation 各架构速率已在验收 receipt 测毕：A0 2095 / A1 1916 / A2 2126 / A3 2022 profile-parents/s）
 
 ## 边界声明
 
