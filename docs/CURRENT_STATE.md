@@ -52,6 +52,9 @@ The tool returns a **non-authorizing recommendation**. Freeze the decision, scop
 
 ### Evidence reuse and evaluation integrity
 
+**CNRS source-only infrastructure (2026-12-05):** [CNRS-534-layered-v1](../xrd_robustness/manifests/cnrs_layered_v1_release.json) is frozen separately from CNRS-318. It retains the original 318 historically evaluated rows as an immutable provenance overlay; updated tiers do not retroactively change those evaluations. The new gated source library includes **259 Tier A parents / 349 scans** (full V11 geometry) and **275 Tier B parents / 300 scans** (explicit compatibility limits); **103 other grouped parents** and unresolved records remain visible in Tier C. Among A/B, **266 parents are not linked to the original evaluated 318**. These are reference-screened counts, not a claim that all RRUFF physical specimens have complete atomic structures. The new library has **no assigned research use** and did not enter training, HPO, early stopping, checkpoint selection or scoring. The 380+200 plan, Phase 1 results and current authorization gates are unchanged. See the [reproduction and limits](DATA_AND_REPRODUCIBILITY.md#cnrs-layered-source-release).
+
+
 | Existing evidence | Retain for | Not reusable as |
 |---|---|---|
 | Frozen Phase 1 Dynamic JS vs two-view CE-only Dynamic ERM, five paired V9 seeds | Controlled same-parent consistency effect within the old simulator/backbone/split | A V11 ERM run or a cross-seed interval for the new pair |
