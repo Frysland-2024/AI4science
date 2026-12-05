@@ -78,6 +78,32 @@ The public repository retains frozen configuration, manifest-building scripts, a
 
 Labels are reconstructed from deposited crystal structures and were not manually verified spectrum by spectrum; this limitation is part of the public result contract.
 
+
+### CNRS layered source release
+
+The [release and SHA-256 ledger](../xrd_robustness/manifests/cnrs_layered_v1_release.json) identifies **CNRS-534-layered-v1**, with measured scans from [opXRD v11, Zenodo 15298026](https://zenodo.org/records/15298026) (CC BY 4.0; underlying COD reference CIFs CC0 where applicable). Zenodo's latest-version endpoint resolved to that same release. The v10 and v11 CNRS ZIP indexes both have 1,052 named members; member bytes changed, while six independently read-back scan arrays are unchanged. This is not a proof of byte identity for the two releases. [CrystalDB B4](https://zenodo.org/records/24652819) enabled COD links only when the archived measured intensity trace matched; no outside spectrum was added. A COD CIF was used to recover a missing label only with a unique observation link, a compatible measured cell, explicit single-phase evidence, a strict source relation and multi-tolerance pymatgen/spglib agreement. Otherwise the reference is audit evidence, not a phase label. The explicit readback found 66 compatible reference CIF links for missing opXRD bases; 5 passed the source/phase precheck but 0 passed the full symmetry criteria. This release does not fill gaps using unit-cell metrics or a model.
+
+| Layer | Spectra | Structural parents | Intended meaning |
+| --- | ---: | ---: | --- |
+| A | 349 | 259 | Full measured 10–80° equivalent V11 grid; no padding and no interior step above the 0.10° QA limit |
+| B | 300 | 275 | Labeled and reference-screened, but not automatically compatible with the full V11 input grid |
+| C | 403 | 103 grouped | Audit-only; also includes ungrouped or unresolved source rows, duplicates and reference overlap |
+| Historical overlay | 318 | historical 318 | Original evidence retained unchanged; not a claim that those records were never evaluated |
+
+The table counts parents at their best eligible scan tier and spectra at their own tier. Each raw file is retained; duplicate files and differently measured spectra of the same parent are not counted as extra independent parents. The former funnel was independently replayed on the pinned archive: 1052 raw, 891 structurally parseable, 886 stable-label, 487 with 10?80? mapped endpoint coverage before the quality/label gate, 479 after that gate, 476 unique scans, 323 parent groups, 318 under the historic exclusion rule.
+
+Reference screening uses the full 14,060 V9 and 154,975 V11 source records (all splits), the 1,011 locked Cu1011 raw/DIF source identities, and 35 additional distinct raw records from the older RRUFF cohorts; it never opens score outputs. Normalized composition locates candidate pairs, not a match decision. Atomic-basis StructureMatcher comparisons distinguish tested different structures from likely matches; exact raw/numeric hashes and source-ID links add evidence. Unresolved likely links are in Tier C. Some RRUFF references lack a complete atomic basis or describe a reference structure instead of the exact physical specimen; stricter independence is not claimed beyond those limits. As with CNRS-318, stable structural labels are not a manual phase-purity check.
+
+**Reproduce locally (CPU, no model import or score):**
+
+1. Run `xrd_robustness/scripts/extract_cnrs_audit_sources.py` with `opxrd-cnrs` and the pinned opXRD ZIP, then `v11-reference-structures` and the retained historical V11 delivery ZIP. The second command extracts structure metadata only, not any held-out scores.
+2. Replay `audit_opxrd_cnrs_7cs.py` into a new temporary output directory, with the existing V9 formal manifest and records. Never regenerate into the historical CNRS-318 location.
+3. Use `cnrs_historical_rruff_scope.py` for the archived historical RRUFF identity links, and `cnrs_cod_reference_bridge.py` for the verified CrystalDB B4 pass. The full published B4 file remains private locally; only stable trace links and aggregate results are reported.
+4. Run `audit_opxrd_cnrs_expansion.py --help` to see the required raw, reference, bridge and release-provenance inputs, then `verify_cnrs_expansion.py --audit <new-output> --raw <extracted-CNRS> --legacy-members xrd_robustness/manifests/cnrs_318_parent_manifest_v2.csv` to read back every raw and manifest hash and verify each Tier A input through the 3,501-bin float32 grid without extrapolation.
+5. Fast fixtures: `python -m pytest -q xrd_robustness/scripts/test_cnrs_expansion_audit.py`. Large inputs, per-scan manifests and evidence stay in the ignored local data area; Git tracks the executable audit and compact release ledger only.
+
+Any Validation/Test assignment, model prediction or score requires a separately defined research protocol. The source release changes no aspect of the V11 HPO-Lite 380+200 design.
+
 ## Installation and tests
 
 For the main package:

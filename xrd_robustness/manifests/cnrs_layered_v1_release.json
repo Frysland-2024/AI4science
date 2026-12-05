@@ -1,0 +1,742 @@
+{
+  "bridge_implementation_sha256": "05313f0b6fbaca754e5e6295fc800a005a47dcb73f2f2e31b97d56308c7ff3d1",
+  "cod_recovery_readback": {
+    "credible_cif_links_for_missing_basis": 66,
+    "final_stable_recovered_labels": 0,
+    "label_eligibility_precheck": 5,
+    "sha256": "bb3c442f803b6781155bc9f5e1b59157e7cf0763acd7597b1a85679ee8e39fda",
+    "source_bridge_sha256": "17f813a6ea71ccff0d5f0e3e454e78cec09b8fa43ef1b2c62a4f427d861d2b52"
+  },
+  "cod_wavelength_comparison": {
+    "counts": {
+      "cell_match": 707,
+      "compared_wave": 526,
+      "delta_gt_0p002_A": 0,
+      "delta_gt_0p02_A": 0,
+      "new_explicit": 57
+    },
+    "sha256": "6bed70ce67746856468128a4b984e8f486903c3e9c921f04fefc294932596fa0"
+  },
+  "freeze_sha256": "7cbdae6a97d14d607f5f80c5c0da89c6bf94066be84fd5119ee6111d6f5e080a",
+  "history_overlay": "Original 318 preserved, explicitly historically evaluated.",
+  "manifest_hashes": {
+    "legacy_318_crosswalk.csv": "506b4e9827b24312c237e96a008ba17f9220a9ac8556cbb9e3b460bbd0f99cef",
+    "parent_manifest.csv": "c8f9f02880313b8eb0efd7fae0eb05dd09eb29e40cd7097fb1829b13f07a7432",
+    "parent_match_edges.csv": "35b283b80cbfdf1b6d655c17f9e6fa4424d97c9553ec1a0eeacc95defb71c2f1",
+    "raw_manifest.csv": "3b517e56600203a6c46c97971ad6c08b9d85a2b7bd9ae3530390fd841ef164bf",
+    "reference_overlap.csv": "a08ef28a0f6fb5f94d8295f775b7c047e0fc9b3225667d92cac47f76d93f3161",
+    "rruff_source_screen.csv": "4c8e60fa678312c9c1e1bdf07a6b41bc2e7bc6047e75acdb57ae3304e7c4732b",
+    "scan_manifest.csv": "1e067cbb7f6d5e57538f77af1b9432bab53b7b669c90b50dd1fc57889a89b7c2",
+    "source_scan_inventory.csv": "53643d7163277d76fb34013ab5f4d72853fa4deabc3945ce2cbcd335b431fbf0",
+    "summary.json": "3ddef1db6a3b49933ec7d587919a87d1d295f593925e973ae051cdfa968b064c",
+    "tier_A_scan_ids.csv": "40e38058ebd165022c11684bb9c4f4d3d73edf78eefdaef39863930850b34678",
+    "tier_B_scan_ids.csv": "d5ae36c4db245a4868276130f65aafecc4a1a52f9f0048599399f48ce85e6a55",
+    "tier_C_scan_ids.csv": "188064d47dd7d1d61de4edde8beee3be840940d728ed0879d84a2faa447c35d6"
+  },
+  "name": "CNRS-534-layered-v1",
+  "no_training_selection_or_scoring": true,
+  "overlap_parent_counts": {
+    "RRUFF-Cu1011": {
+      "confirmed": 0,
+      "unresolved": 15
+    },
+    "RRUFF-historical-extra": {
+      "confirmed": 0,
+      "unresolved": 5
+    },
+    "V11-full": {
+      "confirmed": 66,
+      "unresolved": 15
+    },
+    "V9-formal-14060": {
+      "confirmed": 8,
+      "unresolved": 2
+    }
+  },
+  "readback": {
+    "children_manifest_sha256": "7cbdae6a97d14d607f5f80c5c0da89c6bf94066be84fd5119ee6111d6f5e080a",
+    "historical_CNRs_318_rows_verified": 318,
+    "independent_A_B_parents": 534,
+    "input_bins": 3501,
+    "input_dtype": "float32",
+    "score_or_model_executed": false,
+    "stage": "readback_source_only",
+    "status": "PASS",
+    "tier_A_arrays_without_extrapolation": {
+      "cubic": 37,
+      "hexagonal": 19,
+      "monoclinic": 89,
+      "orthorhombic": 89,
+      "tetragonal": 63,
+      "triclinic": 22,
+      "trigonal": 30
+    }
+  },
+  "release_sha256": "c4959e79839264db5ded3470de746e71183075bbc9ec76b3d213a2367c6c6d84",
+  "research_role": "unassigned",
+  "software": {
+    "numpy": "2.4.6",
+    "pymatgen": "2026.5.4",
+    "spglib": "2.7.0"
+  },
+  "source": {
+    "archive_sha256": "38b62bcddf976debb3e41d2597d3f14ac6c1f1c8a33565a84a98ef38ba3b6044",
+    "authoritative_basis_recovery_admitted": 0,
+    "cod_bridge_matches": 732,
+    "cod_qualified_basis_candidate": 5,
+    "cod_recovery_bridge_doi": "CrystalDB B4 DOI 10.5281/zenodo.24652819; COD CIF references only",
+    "doi": "10.5281/zenodo.15298026",
+    "license": "CC-BY-4.0 opXRD; COD source CC0 according to paper",
+    "missing_cod_crosswalk": "opXRD does not give a direct crosswalk; public CrystalDB B4 measured curves and reference CIFs provide verified links for part of the cohort.",
+    "opxrd_v10_numeric_readback": [
+      {
+        "id": "pattern_0",
+        "labels_same": false,
+        "metadata_keys_v10": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "metadata_keys_v11": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "raw_bytes_same": false,
+        "same_numeric_observation": true
+      },
+      {
+        "id": "pattern_1",
+        "labels_same": false,
+        "metadata_keys_v10": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "metadata_keys_v11": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "raw_bytes_same": false,
+        "same_numeric_observation": true
+      },
+      {
+        "id": "pattern_24",
+        "labels_same": false,
+        "metadata_keys_v10": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "metadata_keys_v11": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "raw_bytes_same": false,
+        "same_numeric_observation": true
+      },
+      {
+        "id": "pattern_318",
+        "labels_same": false,
+        "metadata_keys_v10": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "metadata_keys_v11": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "raw_bytes_same": false,
+        "same_numeric_observation": true
+      },
+      {
+        "id": "pattern_743",
+        "labels_same": false,
+        "metadata_keys_v10": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "metadata_keys_v11": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "raw_bytes_same": false,
+        "same_numeric_observation": true
+      },
+      {
+        "id": "pattern_1000",
+        "labels_same": false,
+        "metadata_keys_v10": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "metadata_keys_v11": [
+          "contributor_name",
+          "filename",
+          "institution",
+          "measurement_date",
+          "original_file_format",
+          "tags",
+          "xrdpattern_version"
+        ],
+        "raw_bytes_same": false,
+        "same_numeric_observation": true
+      }
+    ],
+    "opxrd_v10_to_v11_member_diff": {
+      "new_names": [],
+      "removed_names": [],
+      "same_crc32_and_size": 0,
+      "same_member_names": 1052,
+      "v10_cnrs": 1052,
+      "v11_cnrs": 1052
+    },
+    "original_cod_ids_present": false,
+    "source": "opXRD CNRS/COD experimental pdCIF release",
+    "version": "v11",
+    "zenodo_metadata_revision": null
+  },
+  "source_hashes": {
+    "cod_reference_bridge": "17f813a6ea71ccff0d5f0e3e454e78cec09b8fa43ef1b2c62a4f427d861d2b52",
+    "legacy_readback": "faf089375c10c18d0a4ab3568e85fa78eaa56de45f507faacd39672ad88be424",
+    "legacy_script": "eb674abcfd96d9043ea0ef1ddbc2cc3be6c8a2e1c8b6dfbf716a6cdcfa08638d",
+    "old_318": "8e2b4a61c459d440befdb18a793e1b413bdd9d253637b99f66ae61c448bd465d",
+    "old_full": "faf089375c10c18d0a4ab3568e85fa78eaa56de45f507faacd39672ad88be424",
+    "raw_archive": "38b62bcddf976debb3e41d2597d3f14ac6c1f1c8a33565a84a98ef38ba3b6044",
+    "reference_script": "6d2572d1ba0ae248f0ab91f93157160bde621e423ff2787202a4205c4659b4dc",
+    "rruff_cif_zip": "f84e8aa19042182dd1c01c25f4d4aa171356bf709c5b888fac706295999687bc",
+    "rruff_dif_zip": "3b540db61664cacdd22268ffbac6ab586ca6bce389b7399cc3e9baaeb6607b03",
+    "rruff_historical_extra": "8a26f0fab51b52fff83d0804336bd1ec59a48420770fca301833e6b7b2952c45",
+    "rruff_historical_scope": "29436ab1d717cc06923a1a819a0cc395ea5b62b28949b4575c1a6ee86ed8994c",
+    "rruff_manifest": "75c98cb7ff244121fddd79360ac853c1844661621baacc6cac36258b38f2ab37",
+    "rruff_raw_zip": "948a133482bb3c99da80194cc2848933aee668129beb209150f7f850cd4b0587",
+    "script": "69861417cd6a6adf176d95e6205a084fc3c0f4764dd523e5d89cb781043891fe",
+    "test_structures.jsonl.gz": "e730a111f5b72032ca217eaf85dbc1004df37e960eecd74fe182954401dab8ef",
+    "train_structures.jsonl.gz": "e6b8b841d7973f83ef73068ed5755ff810a35737e0a54a931207a4e6c6f2ebb6",
+    "v10_v11_comparison": "3dbe64838a142d7e20311f2b73332994c2e22be9b0fc52f24c8c2bff76c048c4",
+    "v10_v11_numeric_readback": "9cd16d90361f4b9baf76a63a48d2b1ea90379ee2421e3cfd21f37706433a45ba",
+    "v9": "05d5d33f200194612a8cdbe29d9443fc7bad9c245f66d185364b66a75915cc6c",
+    "validation_structures.jsonl.gz": "0ccd53e1cc00ac18df816e70ca2e91385ad1017d207775893370b8e9762f5008",
+    "zenodo_latest": "feb3f8f7243d396835394b1173ed9905c950b5115f8734cd999bfbf7abf126cb"
+  },
+  "status": "FROZEN_SOURCE_ONLY",
+  "summary": {
+    "counts": {
+      "all_valid_label_parents": 637,
+      "cod_basis_recovered_and_label_admitted": 0,
+      "cod_ids_resolved": 724,
+      "conditional_cif_candidates_not_used_for_labels": 47,
+      "legacy_preserved": 318,
+      "missing_atomic_basis": 161,
+      "raw": 1052,
+      "stable_basis_label": 886,
+      "v11_geometry_strict": 497,
+      "valid_arrays": 1044,
+      "wavelength_missing": 135,
+      "wavelengths_recovered_from_exact_curves": 57
+    },
+    "coverage": {
+      "covers_10_60": {
+        "all": 681,
+        "labeled_classes": {
+          "cubic": 71,
+          "hexagonal": 24,
+          "monoclinic": 201,
+          "orthorhombic": 156,
+          "tetragonal": 81,
+          "triclinic": 48,
+          "trigonal": 55
+        },
+        "labeled_valid": 636
+      },
+      "covers_10_65": {
+        "all": 652,
+        "labeled_classes": {
+          "cubic": 69,
+          "hexagonal": 24,
+          "monoclinic": 193,
+          "orthorhombic": 151,
+          "tetragonal": 79,
+          "triclinic": 40,
+          "trigonal": 53
+        },
+        "labeled_valid": 609
+      },
+      "covers_10_70": {
+        "all": 616,
+        "labeled_classes": {
+          "cubic": 63,
+          "hexagonal": 24,
+          "monoclinic": 180,
+          "orthorhombic": 144,
+          "tetragonal": 79,
+          "triclinic": 32,
+          "trigonal": 52
+        },
+        "labeled_valid": 574
+      },
+      "covers_10_75": {
+        "all": 579,
+        "labeled_classes": {
+          "cubic": 62,
+          "hexagonal": 23,
+          "monoclinic": 160,
+          "orthorhombic": 139,
+          "tetragonal": 78,
+          "triclinic": 28,
+          "trigonal": 50
+        },
+        "labeled_valid": 540
+      },
+      "covers_10_80": {
+        "all": 515,
+        "labeled_classes": {
+          "cubic": 56,
+          "hexagonal": 19,
+          "monoclinic": 142,
+          "orthorhombic": 126,
+          "tetragonal": 76,
+          "triclinic": 24,
+          "trigonal": 39
+        },
+        "labeled_valid": 482
+      },
+      "covers_10_80_tol_002": {
+        "all": 572,
+        "labeled_classes": {
+          "cubic": 57,
+          "hexagonal": 22,
+          "monoclinic": 151,
+          "orthorhombic": 152,
+          "tetragonal": 84,
+          "triclinic": 24,
+          "trigonal": 45
+        },
+        "labeled_valid": 535
+      }
+    },
+    "formal_model_scoring": false,
+    "historical_318_overlay_tiers": {
+      "A": 256,
+      "B": 12,
+      "C": 50
+    },
+    "legacy_funnel_readback": {
+      "array_valid": 1044,
+      "legacy_independent": 318,
+      "raw": 1052,
+      "spectrum_unique": 476,
+      "stable_label": 886,
+      "strict_cu_cover_all": 487,
+      "strict_labeled_cu_cover": 479,
+      "structure": 891,
+      "within_cnrs_structural_parents": 323
+    },
+    "limits": [
+      "No manual phase-purity check; an unlinked COD cell or unconfirmed single-phase reference never supplies a label.",
+      "RRUFF DIF references can be incomplete or proxies; no demonstrated match is not proof of specimen-level independence.",
+      "Reference matching uses normalized elemental composition blocks and tolerant atomic-structure matching; composition-only similarity is not an exclusion when tested and distinct.",
+      "New source-only database has no HPO, checkpoint, early-stopping, validation or test designation. Parent overlap is not a model outcome."
+    ],
+    "new_parent_tiers_excluding_historical_parents": {
+      "A": 3,
+      "B": 263,
+      "C": 56
+    },
+    "new_scans_excluding_original_318_rows": {
+      "A": 93,
+      "B": 288,
+      "C": 353
+    },
+    "overlap_count_by_domain_kind": {
+      "RRUFF-Cu1011": {
+        "composition_only_structure_distinct": 25,
+        "potential_cell_similarity_without_composition": 21
+      },
+      "RRUFF-historical-extra": {
+        "potential_cell_similarity_without_composition": 6,
+        "potential_ideal_measured_disagreement": 1,
+        "potential_structure_unavailable": 1
+      },
+      "V11-full": {
+        "composition_only_structure_distinct": 673,
+        "confirmed_structure": 158,
+        "potential_close_composition": 33
+      },
+      "V9-formal-14060": {
+        "composition_only_structure_distinct": 11,
+        "confirmed_structure": 10,
+        "potential_close_composition": 2
+      }
+    },
+    "parent_tiers": {
+      "A": {
+        "cubic": 32,
+        "hexagonal": 12,
+        "monoclinic": 75,
+        "orthorhombic": 60,
+        "tetragonal": 35,
+        "triclinic": 19,
+        "trigonal": 26
+      },
+      "B": {
+        "cubic": 24,
+        "hexagonal": 12,
+        "monoclinic": 94,
+        "orthorhombic": 62,
+        "tetragonal": 19,
+        "triclinic": 42,
+        "trigonal": 22
+      },
+      "C": {
+        "cubic": 24,
+        "hexagonal": 2,
+        "monoclinic": 20,
+        "orthorhombic": 24,
+        "tetragonal": 18,
+        "triclinic": 6,
+        "trigonal": 9
+      }
+    },
+    "reference_records": {
+      "RRUFF-Cu1011": {
+        "amcsd_citation_cell_unique": 431,
+        "formula_available": 917,
+        "missing_formula_and_cell": 0,
+        "missing_formula_with_cell": 94,
+        "raw_numeric": 1011,
+        "reference_full_basis": 643,
+        "scans": 1011
+      },
+      "RRUFF-historical-extra": {
+        "amcsd_citation_cell_unique": 7,
+        "formula_available": 30,
+        "missing_formula_and_cell": 0,
+        "missing_formula_with_cell": 5,
+        "raw_numeric": 35,
+        "reference_full_basis": 21,
+        "scans": 35
+      },
+      "V11": {
+        "test": 23246,
+        "train": 108483,
+        "validation": 23246
+      },
+      "V9": {
+        "test": 2130,
+        "train": 9800,
+        "validation": 2130
+      },
+      "historical_scope": {
+        "coverage": {
+          "rruff301": {
+            "membership": 301,
+            "same_base_id_in_Cu1011": 272,
+            "same_raw_in_Cu1011": 272
+          },
+          "rruff350": {
+            "membership": 350,
+            "same_base_id_in_Cu1011": 317,
+            "same_raw_in_Cu1011": 317
+          },
+          "rruff371": {
+            "membership": 371,
+            "same_base_id_in_Cu1011": 336,
+            "same_raw_in_Cu1011": 336
+          },
+          "rruff70": {
+            "membership": 70,
+            "same_base_id_in_Cu1011": 64,
+            "same_raw_in_Cu1011": 64
+          }
+        },
+        "extra_unique_raw": 35,
+        "extra_with_linked_DIF": 35,
+        "input_hashes": {
+          "cu1011": "75c98cb7ff244121fddd79360ac853c1844661621baacc6cac36258b38f2ab37",
+          "rruff301": "ebf6b35abaf78c716498d327cdd02ef3ffc3e53662afc56a5cb009a10b96b142",
+          "rruff301_split": "9fedcb1abdf3f84349dfc8479d233fbd953e6552d7478dac3680737e460bbe35",
+          "rruff350": "6cafa5ea0917ad6a1163de7738af94c713f811292fdc89e214f50795c08170b5",
+          "rruff371": "ebf6b35abaf78c716498d327cdd02ef3ffc3e53662afc56a5cb009a10b96b142",
+          "rruff70": "17236da1654e43370034db6f7391c5882583ffaf62147856b8a85d79bc1174c5"
+        },
+        "unresolved": []
+      }
+    },
+    "repeated_measurements_per_parent_distribution": {
+      "1": 562,
+      "10": 1,
+      "11": 1,
+      "12": 1,
+      "15": 1,
+      "2": 43,
+      "20": 1,
+      "21": 1,
+      "24": 1,
+      "25": 1,
+      "3": 12,
+      "4": 7,
+      "5": 3,
+      "6": 1,
+      "7": 1
+    },
+    "research_role": "unassigned_frozen_data_only",
+    "scan_tiers": {
+      "A": {
+        "cubic": 37,
+        "hexagonal": 19,
+        "monoclinic": 89,
+        "orthorhombic": 89,
+        "tetragonal": 63,
+        "triclinic": 22,
+        "trigonal": 30,
+        "unresolved": 0
+      },
+      "B": {
+        "cubic": 27,
+        "hexagonal": 13,
+        "monoclinic": 97,
+        "orthorhombic": 72,
+        "tetragonal": 24,
+        "triclinic": 42,
+        "trigonal": 25,
+        "unresolved": 0
+      },
+      "C": {
+        "cubic": 32,
+        "hexagonal": 2,
+        "monoclinic": 73,
+        "orthorhombic": 77,
+        "tetragonal": 34,
+        "triclinic": 7,
+        "trigonal": 12,
+        "unresolved": 166
+      }
+    },
+    "schema": "ai4science-cnrs-layered-v1",
+    "source": {
+      "archive_sha256": "38b62bcddf976debb3e41d2597d3f14ac6c1f1c8a33565a84a98ef38ba3b6044",
+      "authoritative_basis_recovery_admitted": 0,
+      "cod_bridge_matches": 732,
+      "cod_qualified_basis_candidate": 5,
+      "cod_recovery_bridge_doi": "CrystalDB B4 DOI 10.5281/zenodo.24652819; COD CIF references only",
+      "doi": "10.5281/zenodo.15298026",
+      "license": "CC-BY-4.0 opXRD; COD source CC0 according to paper",
+      "missing_cod_crosswalk": "opXRD does not give a direct crosswalk; public CrystalDB B4 measured curves and reference CIFs provide verified links for part of the cohort.",
+      "opxrd_v10_numeric_readback": [
+        {
+          "id": "pattern_0",
+          "labels_same": false,
+          "metadata_keys_v10": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "metadata_keys_v11": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "raw_bytes_same": false,
+          "same_numeric_observation": true
+        },
+        {
+          "id": "pattern_1",
+          "labels_same": false,
+          "metadata_keys_v10": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "metadata_keys_v11": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "raw_bytes_same": false,
+          "same_numeric_observation": true
+        },
+        {
+          "id": "pattern_24",
+          "labels_same": false,
+          "metadata_keys_v10": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "metadata_keys_v11": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "raw_bytes_same": false,
+          "same_numeric_observation": true
+        },
+        {
+          "id": "pattern_318",
+          "labels_same": false,
+          "metadata_keys_v10": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "metadata_keys_v11": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "raw_bytes_same": false,
+          "same_numeric_observation": true
+        },
+        {
+          "id": "pattern_743",
+          "labels_same": false,
+          "metadata_keys_v10": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "metadata_keys_v11": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "raw_bytes_same": false,
+          "same_numeric_observation": true
+        },
+        {
+          "id": "pattern_1000",
+          "labels_same": false,
+          "metadata_keys_v10": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "metadata_keys_v11": [
+            "contributor_name",
+            "filename",
+            "institution",
+            "measurement_date",
+            "original_file_format",
+            "tags",
+            "xrdpattern_version"
+          ],
+          "raw_bytes_same": false,
+          "same_numeric_observation": true
+        }
+      ],
+      "opxrd_v10_to_v11_member_diff": {
+        "new_names": [],
+        "removed_names": [],
+        "same_crc32_and_size": 0,
+        "same_member_names": 1052,
+        "v10_cnrs": 1052,
+        "v11_cnrs": 1052
+      },
+      "original_cod_ids_present": false,
+      "source": "opXRD CNRS/COD experimental pdCIF release",
+      "version": "v11",
+      "zenodo_metadata_revision": null
+    },
+    "unexposed_parent_scan_tiers": {
+      "A": 3,
+      "B": 283,
+      "C": 281
+    }
+  }
+}
