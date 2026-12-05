@@ -176,7 +176,7 @@ def main():
             if (a.output/name).read_bytes() != data:
                 raise ValueError(f"Readback mismatch: {name}")
         tracked=ROOT / "manifests/cnrs_experimental_zeroshot_v1_release.json"
-        if tracked.exists() and tracked.read_bytes() != files["release.json"]:
+        if tracked.exists() and json.loads(tracked.read_bytes()) != summary:
             raise ValueError("Tracked release differs from source replay")
     else:
         a.output.mkdir(parents=True, exist_ok=False)
