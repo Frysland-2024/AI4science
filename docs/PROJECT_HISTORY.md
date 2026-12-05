@@ -1,5 +1,10 @@
 # Project History — Public Research Timeline
 
+
+## 2026-12-05: CNRS experimental-domain transfer definition (owner decision)
+
+The owner removed simulated-training structural independence as a requirement for the future CNRS experimental-domain zero-shot candidate, in favor of experimental-spectrum transfer closer to Bin Cao's evaluation objective. Reliable measurement provenance, independent seven-system labels, measured-spectrum deduplication and unchanged input geometry remain required; no parent strata or additional structural-generalization experiment. Preserve CNRS-318 and the layered release as historical evidence; the new source-only candidate does not authorize scoring or change RRUFF-Cu1011's primary role. See [current definition](CURRENT_STATE.md) and [reproducibility](DATA_AND_REPRODUCIBILITY.md#cnrs-experimental-domain-zero-shot-candidate).
+
 ## 2026-12-05 — Phase 2 paired base and conditional reserve (owner-authorized plan change only)
 
 - Replace the historical mandatory 480 (180+3×100 JS) with 380 (180 JS HPO + 100 JS + 100 same-seed Dynamic ERM); a separate off-by-default 200 reserve has no preassigned queues and needs later authorization. 580 is an upper scenario only. Preserve 4×2 and the frozen HPO ladder; no ERM HPO. Keep early stop, independent test lock, and untouched Phase 1 evidence. See [current exact policy](CURRENT_STATE.md) and [machine plan](../server_migration/phase2_paired_plan.json).

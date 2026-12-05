@@ -1,0 +1,67 @@
+{
+  "adaptation_count": 382,
+  "adaptation_distribution": {
+    "cubic": 37,
+    "hexagonal": 14,
+    "monoclinic": 108,
+    "orthorhombic": 114,
+    "tetragonal": 34,
+    "triclinic": 43,
+    "trigonal": 32
+  },
+  "adaptation_reasons": {
+    "interior_gap_or_coarse_grid": 29,
+    "missing_high_angle": 239,
+    "missing_low_angle": 145
+  },
+  "artifact_sha256": {
+    "adaptation_manifest.csv": "c9c6ebda3b186f4b6484eb16fdc9d70cad1cbfa7b8424a9ad19a464c3b82bf19",
+    "direct_inputs.npy": "d55dbb239c64c1f0c3fb2ed6b0d8adf709a9bcc4a77f624b853788a14a26cdd1",
+    "direct_manifest.csv": "507d93e014900ba9e20f873785d3d6032aa9de2f93f3d581dcebd31ab094d8f6",
+    "eligibility.csv": "800b75324e70d77228daf1fcec18e88aa3b0172adae916bc923a096be4a084d0"
+  },
+  "candidate_count": 843,
+  "candidate_distribution": {
+    "cubic": 90,
+    "hexagonal": 33,
+    "monoclinic": 247,
+    "orthorhombic": 231,
+    "tetragonal": 108,
+    "triclinic": 67,
+    "trigonal": 67
+  },
+  "direct_count": 461,
+  "direct_distribution": {
+    "cubic": 53,
+    "hexagonal": 19,
+    "monoclinic": 139,
+    "orthorhombic": 117,
+    "tetragonal": 74,
+    "triclinic": 24,
+    "trigonal": 35
+  },
+  "excluded_count": 209,
+  "exclusion_reasons": {
+    "duplicate_label_conflict": 11,
+    "duplicate_spectrum_file": 22,
+    "invalid_experimental_measurement": 8,
+    "untrusted_single_phase_label": 166,
+    "wavelength_or_physical_axis_unresolved": 143
+  },
+  "formal_scoring_authorized": false,
+  "historical_318_in_direct": 302,
+  "historical_artifacts_verified": 12,
+  "input_bins": 3501,
+  "input_dtype": "float32",
+  "name": "CNRS-experimental-zeroshot-v1",
+  "no_extrapolation": true,
+  "note": "Experimental-domain transfer candidate; structure overlap allowed. Reason counts may overlap.",
+  "predictions_run": false,
+  "raw_count": 1052,
+  "raw_hashes_verified": 1052,
+  "restored_adaptation_count": 82,
+  "restored_count": 194,
+  "restored_direct_count": 112,
+  "source_freeze_sha256": "7cbdae6a97d14d607f5f80c5c0da89c6bf94066be84fd5119ee6111d6f5e080a",
+  "status": "FROZEN_SOURCE_ONLY"
+}
