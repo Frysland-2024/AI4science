@@ -42,19 +42,23 @@ def load_plan():
     return p
 
 
-def budget_hours(train_rate, validation_rate):
-    """Uniform-rate planning for the 380-epoch cap; ERM rate is a proxy until measured."""
-    if any(type(x) not in (float, int) or not math.isfinite(x) or x <= 0
-           for x in (train_rate, validation_rate)):
-        raise ValueError("finite positive rates required")
-    p = load_plan()
-    pair, e = p["pair"], p["epochs"]
-    n = e["total_cap"]
-    passes = n // pair["early_stop"]["validation_interval_epochs"]
-    return dict(total_epoch_cap=n, validation_passes=passes,
-                estimated_hours_with_30pct_headroom=1.30/3600*(
-                    n*pair["train_parents"]/train_rate +
-                    passes*len(pair["validation_profiles"])*pair["validation_parents"]/validation_rate))
+def budget_hours(train_rate, validation_rate, *, erm_rate=None):
+    """380-epoch cap, using a measured ERM rate when available."""
+    explicit_erm = erm_rate is not None
+    erm_rate = train_rate if erm_rate is None else erm_rate
+    if any(type(x) not in (float,int) or not math.isfinite(x) or x<=0
+           for x in (train_rate,erm_rate,validation_rate)):
+        raise ValueError("finite positive JS, ERM and Validation rates required")
+    p=load_plan();pair,e=p["pair"],p["epochs"]
+    val_interval=pair["early_stop"]["validation_interval_epochs"]
+    passes=(e["hpo"]+e["js"]+e["erm"])//val_interval
+    seconds=pair["train_parents"]*((e["hpo"]+e["js"])/train_rate+e["erm"]/erm_rate)
+    seconds+=passes*len(pair["validation_profiles"])*pair["validation_parents"]/validation_rate
+    return dict(total_epoch_cap=e["total_cap"],validation_passes=passes,
+                js_train_parents_per_second=train_rate,erm_train_parents_per_second=erm_rate,
+                erm_rate_basis="measured" if explicit_erm else "JS proxy",
+                validation_rate_profile_parent_pairs_per_second=validation_rate,
+                estimated_hours_with_30pct_headroom=1.30*seconds/3600)
 
 
 def paired_receipt_is_matched(js, erm):
@@ -125,11 +129,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-rate", type=float)
     parser.add_argument("--val-rate", type=float)
+    parser.add_argument("--erm-rate", type=float)
     args = parser.parse_args()
-    if args.train_rate is None and args.val_rate is None:
+    if args.train_rate is None and args.val_rate is None and args.erm_rate is None:
         value = load_plan()
     elif args.train_rate is not None and args.val_rate is not None:
-        value = budget_hours(args.train_rate, args.val_rate)
+        value = budget_hours(args.train_rate, args.val_rate,erm_rate=args.erm_rate)
     else:
         parser.error("budget estimate requires both throughput rates")
     print(json.dumps(value, indent=2, ensure_ascii=False))

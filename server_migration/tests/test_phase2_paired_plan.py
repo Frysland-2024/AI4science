@@ -27,6 +27,12 @@ def test_budget_estimator_covers_only_380_epochs():
     plan = budget_hours(500, 2000)
     assert plan["total_epoch_cap"] == 380 and plan["validation_passes"] == 38
     assert "includes_reserve_epochs" not in plan
+    measured=budget_hours(500,2000,erm_rate=400)
+    assert measured["total_epoch_cap"]==380 and measured["erm_rate_basis"]=="measured"
+    assert measured["estimated_hours_with_30pct_headroom"]>plan["estimated_hours_with_30pct_headroom"]
+    with pytest.raises(TypeError):
+        budget_hours(500,2000,include_reserve_scenario=True)
+
     with pytest.raises(ValueError):
         budget_hours(float("nan"), 2000)
 
