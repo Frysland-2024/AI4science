@@ -8,58 +8,33 @@ import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from phase2_paired_plan import budget_hours, load_plan, reserve_recommendation
+from phase2_paired_plan import budget_hours, load_plan
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_380_is_the_only_base_and_reserve_is_disabled():
+def test_380_is_the_entire_current_plan():
     p = load_plan()
-    assert p["epochs"] == dict(hpo=180, js=100, erm=100, base=380, reserve=200, max_with_reserve=580)
+    assert p["epochs"] == dict(hpo=180, js=100, erm=100, total_cap=380)
     assert p["formal_launch_enabled"] is False
-    assert p["reserve"]["default"] == "off"
-    assert p["reserve"]["owner_approval_required"] is True
+    assert "reserve" not in p and "reserve" not in p["epochs"]
+    assert p["follow_on_training"]["planned"] is False
     assert len(p["hpo"]["architectures"]) * len(p["hpo"]["lambda_values"]) == 8
     assert p["pair"]["seed"] == 20261106 and p["pair"]["erm_js_weight"] == 0
 
 
-def test_budget_does_not_include_disabled_reserve():
-    base = budget_hours(500, 450, 2000)
-    assert base["epochs"] == 380 and base["validation_passes"] == 38
-    assert base["includes_reserve_epochs"] is False
-    reserve=budget_hours(500,450,2000,include_reserve_scenario=True)
-    assert reserve["epochs"] == 580 and reserve["validation_passes"]==58
-    assert reserve["estimated_hours_with_30pct_reserve"]>base["estimated_hours_with_30pct_reserve"]
+def test_budget_estimator_covers_only_380_epochs():
+    plan = budget_hours(500, 2000)
+    assert plan["total_epoch_cap"] == 380 and plan["validation_passes"] == 38
+    assert "includes_reserve_epochs" not in plan
+    measured=budget_hours(500,2000,erm_rate=400)
+    assert measured["total_epoch_cap"]==380 and measured["erm_rate_basis"]=="measured"
+    assert measured["estimated_hours_with_30pct_headroom"]>plan["estimated_hours_with_30pct_headroom"]
+    with pytest.raises(TypeError):
+        budget_hours(500,2000,include_reserve_scenario=True)
+
     with pytest.raises(ValueError):
-        budget_hours(float("nan"), 450, 2000)
-
-
-@pytest.mark.parametrize("diffs,expected", [
-    ([.02] * 6, "none"),
-    ([.004] * 6, "paired_seed"),
-    ([.02] * 5 + [-.02], "paired_seed"),
-    ([.012] * 6, "none"),
-])
-def test_reserve_uses_only_preregistered_validation_rules(diffs, expected):
-    report = dict(domain="synthetic_validation", matched_exposure=True,
-                  stable=True, js_only_instability=False, augmentation_evidence_gap=False,
-                  profile_deltas=diffs, recent_means=[.012,.012,.012])
-    assert reserve_recommendation(report)["proposal"] == expected
-    assert reserve_recommendation(report)["authorized"] is False
-    with pytest.raises(ValueError):
-        reserve_recommendation(dict(report, domain="rruff"))
-    with pytest.raises(ValueError):
-        reserve_recommendation(dict(report, test_score=.8))
-
-
-def test_stability_and_ablation_are_explicit_not_automatic():
-    r = dict(domain="synthetic_validation", matched_exposure=True, stable=True,
-             js_only_instability=False, augmentation_evidence_gap=False,
-             profile_deltas=[.02]*6, recent_means=[.02,.02,.02])
-    assert reserve_recommendation(dict(r, matched_exposure=False))["proposal"] == "stop_audit"
-    assert reserve_recommendation(dict(r, augmentation_evidence_gap=True))["proposal"] == "aug_only"
-    assert reserve_recommendation(dict(r, js_only_instability=True))["proposal"] == "js_repeat"
-    assert reserve_recommendation(dict(r, recent_means=[.02,-.02,.02]))["proposal"] == "paired_seed"
+        budget_hours(float("nan"), 2000)
 
 
 @pytest.mark.parametrize("command", [
@@ -81,7 +56,7 @@ def test_retired_cli_modes_refuse_before_input_or_device_access(command):
 def test_current_campaign_plan_is_read_only_and_displays_380():
     result=subprocess.run([sys.executable,"server_migration/phase2_campaign.py","--plan"],cwd=ROOT,
                           capture_output=True,text=True,check=True)
-    assert json.loads(result.stdout)["epochs"]["base"]==380
+    assert json.loads(result.stdout)["epochs"]["total_cap"]==380
 
 
 def test_pair_compares_view_exposure_and_loss_not_seed_variance():

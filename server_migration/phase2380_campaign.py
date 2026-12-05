@@ -504,12 +504,10 @@ def make_export(source,backend,arch,weight,epoch,init,views,roots,histories,plan
         validation_profiles=list(runner.VALIDATION_OOD_PROFILES),
         rung_scores={arm:{str(e):histories[arm][e] for e in sorted(histories[arm])} for arm in ARMS},
         stopping_rule=plan["pair"]["early_stop"],heldout_accessed=False)
-    reserve=dict(proposal=None,status="NOT_EVALUATED",authorized=False,
-        domain="synthetic_validation",reason="The frozen plan does not define operational evidence rules for JS-only instability or an augmentation evidence gap.")
     return dict(schema="v11-paired380-validation-export",source=source,backend=backend,arms=arms,
         epochs=dict(hpo=180,js=epoch,erm=epoch,total=180+2*epoch,reserve=0),
         single_seed=True,heldout_accessed=False,profile_deltas=deltas,
-        paired_comparison_manifest=comparison,reserve_advice_not_authorization=reserve)
+        paired_comparison_manifest=comparison,follow_on_training=plan["follow_on_training"])
 
 
 

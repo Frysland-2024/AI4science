@@ -1,6 +1,6 @@
 # Gen 2 GPU-Native 工程验收交付（2026-12-05）
 
-> **Historical scope notice (2026-12-05):** Any training budget, launch instruction or receipt described below belongs to its original configuration. The active [380+200 paired plan](CURRENT_STATE.md) supersedes it; no reuse as authorization or Stage 0 for the paired schedule. Engineering and frozen historical evidence remain valid within their original scope.
+> **Historical scope notice (2026-12-05):** Any training budget, launch instruction or receipt described below belongs to its original configuration. The active [380-only paired plan](CURRENT_STATE.md) supersedes it; no reuse as authorization or Stage 0 for the paired schedule. Engineering and frozen historical evidence remain valid within their original scope.
 
 
 > **状态：工程验收已通过（owner 2026-12-05 接受 Gen 2 为正式执行后端候选），但非正式 Stage 0，非执行授权。** 本文件固化验收证据与决策，不改变 `research_state.json`（Phase 2 仍 DEFERRED，各阶段仍 NOT_RUN）。分支边界：Gen 1 冻结于 `perf/v11-gpu-native-20261205`（commit `169e3f0`，fallback），Gen 2 候选在 `perf/v11-gen2-20261205`（HEAD `025ae04`）。

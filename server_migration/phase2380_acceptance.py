@@ -98,9 +98,7 @@ def seal(backend, probe_path=None):
         "js_conservative_parents_per_second":js_rate,
         "erm_measured_parents_per_second":measured_erm["parents_per_second"],
         "validation_profile_parent_pairs_per_second":val_rate,
-        "base_380":budget_hours(js_rate,measured_erm["parents_per_second"],val_rate),
-        "reserve_scenario_580":budget_hours(js_rate,measured_erm["parents_per_second"],val_rate,include_reserve_scenario=True),
-        "reserve_authorized":False,
+        "base_380":budget_hours(js_rate,val_rate,erm_rate=measured_erm["parents_per_second"]),
     }
     checkpoint_files={
         "js_checkpoint":root/"js/trials/gpu_micro_smoke/last.pt",
