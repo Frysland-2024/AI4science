@@ -81,6 +81,8 @@ Labels are reconstructed from deposited crystal structures and were not manually
 
 ### CNRS layered source release
 
+This section describes the preserved historical reference-screened source release, not the current experimental-domain candidate eligibility rule.
+
 The [release and SHA-256 ledger](../xrd_robustness/manifests/cnrs_layered_v1_release.json) identifies **CNRS-534-layered-v1**, with measured scans from [opXRD v11, Zenodo 15298026](https://zenodo.org/records/15298026) (CC BY 4.0; underlying COD reference CIFs CC0 where applicable). Zenodo's latest-version endpoint resolved to that same release. The v10 and v11 CNRS ZIP indexes both have 1,052 named members; member bytes changed, while six independently read-back scan arrays are unchanged. This is not a proof of byte identity for the two releases. [CrystalDB B4](https://zenodo.org/records/24652819) enabled COD links only when the archived measured intensity trace matched; no outside spectrum was added. A COD CIF was used to recover a missing label only with a unique observation link, a compatible measured cell, explicit single-phase evidence, a strict source relation and multi-tolerance pymatgen/spglib agreement. Otherwise the reference is audit evidence, not a phase label. The explicit readback found 66 compatible reference CIF links for missing opXRD bases; 5 passed the source/phase precheck but 0 passed the full symmetry criteria. This release does not fill gaps using unit-cell metrics or a model.
 
 | Layer | Spectra | Structural parents | Intended meaning |
@@ -101,6 +103,26 @@ Reference screening uses the full 14,060 V9 and 154,975 V11 source records (all 
 3. Use `cnrs_historical_rruff_scope.py` for the archived historical RRUFF identity links, and `cnrs_cod_reference_bridge.py` for the verified CrystalDB B4 pass. The full published B4 file remains private locally; only stable trace links and aggregate results are reported.
 4. Run `audit_opxrd_cnrs_expansion.py --help` to see the required raw, reference, bridge and release-provenance inputs, then `verify_cnrs_expansion.py --audit <new-output> --raw <extracted-CNRS> --legacy-members xrd_robustness/manifests/cnrs_318_parent_manifest_v2.csv` to read back every raw and manifest hash and verify each Tier A input through the 3,501-bin float32 grid without extrapolation.
 5. Fast fixtures: `python -m pytest -q xrd_robustness/scripts/test_cnrs_expansion_audit.py`. Large inputs, per-scan manifests and evidence stay in the ignored local data area; Git tracks the executable audit and compact release ledger only.
+
+### CNRS experimental-domain zero-shot candidate
+
+[CNRS-experimental-zeroshot-v1 release ledger](../xrd_robustness/manifests/cnrs_experimental_zeroshot_v1_release.json) is the unified source-only candidate under the current definition. It reuses the pinned opXRD v11 CNRS 1,052-scan archive and the historical source audit, independently established seven-system labels, wavelength evidence, and exact/normalized measured-spectrum duplicate checks. No new structural matching or parent-based selection/stratification is performed. Simulated database structure overlap and uncertainty about structural overlap are no longer exclusions. Distinct real observations of the same structure are eligible; a repeated measured spectrum or conflicting labels for a repeated spectrum is not. Previously confirmed approximate structure associations are not treated as proof that independently stable labels are invalid.
+
+* 843 eligible real scans (194 restored from old Tier C); 461 pass direct V11 readback, including 112 restored scans; 382 are adaptation-needed, including 82 restored scans; 209 are excluded. Owner-confirmed closure (2026-12-05): freeze the 461 direct members for any later separately authorized supplementary CNRS evaluation. Retain the 382 adaptation-needed scans as inactive source evidence only; do not expand, adapt, or revise this frozen cohort.
+* The direct input is exactly the existing 10–80 degree Cu-equivalent, 3,501-bin float32 grid; no fabricated endpoints, padding, extrapolation or gaps greater than 0.100001 degrees. Partial range, coarse sampling, unresolved wavelength and unreliable phase/label are not bypassed. Adaptation-needed scans are listed but never passed to V11.
+* Historical CNRS-318 membership is retained for provenance (302 of the direct cohort were previously evaluated); it is neither overwritten nor used as a parent stratum. This candidate is not an entirely fresh test cohort. The older layered release remains frozen.
+* Neither predictions nor held-out scores were used in construction. No formal real-domain scoring, model selection, training or changes to 380+200 are authorized. RRUFF-Cu1011 remains primary. Bin Cao's published metrics are cross-dataset literature comparisons, not a direct leaderboard.
+
+Reproduction: run the following with the existing validated Python environment containing numpy, pymatgen and spglib. Choose a fresh output path on first build, and repeat with `--verify` for deterministic byte-for-byte replay. The script verifies the historical freeze against its tracked SHA-256, all 12 historical artifacts, and all 1,052 raw source SHA-256 values.
+
+```bash
+python xrd_robustness/scripts/build_cnrs_experimental_zeroshot.py --audit <frozen_cnrs_534_v1> --raw <raw_opxrd_v11_cnrs> --output <new-output>
+python xrd_robustness/scripts/build_cnrs_experimental_zeroshot.py --audit <frozen_cnrs_534_v1> --raw <raw_opxrd_v11_cnrs> --output <new-output> --verify
+python -m pytest -q xrd_robustness/scripts/test_cnrs_experimental_zeroshot.py
+```
+
+The local freeze contains eligibility.csv (all measured records with reasons), direct_manifest.csv (array indices), adaptation_manifest.csv, direct_inputs.npy and release.json (counts, seven-class distributions and SHA-256). Large arrays and per-scan evidence remain local; the compact release ledger and executable reproduction code are tracked. No parent-level metrics are produced.
+
 
 Any Validation/Test assignment, model prediction or score requires a separately defined research protocol. The source release changes no aspect of the V11 HPO-Lite 380+200 design.
 
