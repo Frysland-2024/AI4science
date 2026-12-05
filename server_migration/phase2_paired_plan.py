@@ -1,4 +1,4 @@
-"""Read-only configuration and safeguards for the V11 380+200 plan.
+"""Read-only configuration and safeguards for the V11 380-only plan.
 
 This module does not train, authorize, open held-out data, or create a GPU job.
 """
@@ -19,8 +19,8 @@ LEGACY_BLOCK = (
 
 def load_plan():
     p = json.loads(PLAN.read_text(encoding="utf8"))
-    expected = dict(hpo=180, js=100, erm=100, base=380, reserve=200, max_with_reserve=580)
-    if (p.get("schema") != "ai4science-v11-hpo-lite-paired-plan-v1"
+    expected = dict(hpo=180, js=100, erm=100, total_cap=380)
+    if (p.get("schema") != "ai4science-v11-hpo-lite-380-only-plan-v2"
             or p.get("formal_launch_enabled") is not False or p.get("epochs") != expected
             or p["hpo"]["rungs"] != [[10, 8], [20, 4], [50, 2]]
             or p["hpo"]["architectures"] != ["A0", "A1", "A2", "A3"]
@@ -32,26 +32,27 @@ def load_plan():
             or p["pair"]["same_ce_supervision_on_both_views"] is not True
             or p["pair"]["early_stop"]["both_arms_required"] is not True
             or len(set(p["pair"]["validation_profiles"])) != 6
-            or p["reserve"]["default"] != "off"
-            or p["reserve"]["owner_approval_required"] is not True
+            or p.get("follow_on_training") != {
+                "planned": False,
+                "reconsideration": "requires a new owner decision and a separately revised plan"
+            }
             or p["heldout"] != {"test": "locked", "rruff_cu1011": "locked", "decisions_before_opening": True}
             or p["runtime"]["cloud_authorized"] is not False):
-        raise ValueError("V11 paired policy differs from the frozen 380+200 design or lost a gate")
+        raise ValueError("V11 paired policy differs from the frozen 380-only plan or lost a gate")
     return p
 
 
-def budget_hours(train_rate, validation_rate, *, include_reserve_scenario=False):
-    """Uniform-rate planning only; ERM rate is a proxy until measured."""
+def budget_hours(train_rate, validation_rate):
+    """Uniform-rate planning for the 380-epoch cap; ERM rate is a proxy until measured."""
     if any(type(x) not in (float, int) or not math.isfinite(x) or x <= 0
            for x in (train_rate, validation_rate)):
         raise ValueError("finite positive rates required")
     p = load_plan()
     pair, e = p["pair"], p["epochs"]
-    n = e["max_with_reserve" if include_reserve_scenario else "base"]
+    n = e["total_cap"]
     passes = n // pair["early_stop"]["validation_interval_epochs"]
-    return dict(epochs=n, validation_passes=passes,
-                includes_reserve_epochs=include_reserve_scenario,
-                estimated_hours_with_30pct_reserve=1.30/3600*(
+    return dict(total_epoch_cap=n, validation_passes=passes,
+                estimated_hours_with_30pct_headroom=1.30/3600*(
                     n*pair["train_parents"]/train_rate +
                     passes*len(pair["validation_profiles"])*pair["validation_parents"]/validation_rate))
 
@@ -120,51 +121,15 @@ def paired_should_stop(js_history, erm_history):
     return all(plateau_at(h) for h in histories)
 
 
-def reserve_recommendation(report):
-    """Never schedule/approve training. Do not accept Test/RRUFF input."""
-    fields = {"domain", "matched_exposure", "stable", "js_only_instability",
-              "augmentation_evidence_gap", "profile_deltas", "recent_means"}
-    if not isinstance(report, dict) or set(report) != fields or report["domain"] != "synthetic_validation":
-        raise ValueError("reserve accepts only the predeclared synthetic Validation record")
-    if any(type(report[k]) is not bool for k in
-           ("matched_exposure", "stable", "js_only_instability", "augmentation_evidence_gap")):
-        raise ValueError("explicit integrity flags required")
-    p = load_plan()["reserve"]
-    deltas, recent = report["profile_deltas"], report["recent_means"]
-    if (not isinstance(deltas, list) or len(deltas) != 6
-            or not isinstance(recent, list) or len(recent) != 3
-            or any(type(x) not in (int, float) or not math.isfinite(x) or not -1 <= x <= 1
-                   for x in deltas + recent)):
-        raise ValueError("six profile deltas and three common-rung mean deltas required")
-    mean = math.fsum(deltas)/6
-    eps = p["practical_delta"]
-    decisive_mixed = any(d >= eps for d in deltas) and any(d <= -eps for d in deltas)
-    recent_reversal = any(d > 0 for d in recent) and any(d < 0 for d in recent)
-    if not report["matched_exposure"] or not report["stable"]:
-        proposal = "stop_audit"
-    elif report["augmentation_evidence_gap"]:
-        proposal = "aug_only"
-    elif (abs(mean) <= eps or math.isclose(abs(mean),eps,rel_tol=0,abs_tol=1e-12)
-          or decisive_mixed or recent_reversal):
-        proposal = "paired_seed"
-    elif report["js_only_instability"]:
-        proposal = "js_repeat"
-    else:
-        proposal = "none"
-    return dict(proposal=proposal, epochs_upper_bound=p["epochs_caps"].get(proposal, 0),
-                authorized=False, domain="synthetic_validation")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-rate", type=float)
     parser.add_argument("--val-rate", type=float)
-    parser.add_argument("--reserve-scenario", action="store_true")
-    a = parser.parse_args()
-    if a.train_rate is None and a.val_rate is None and not a.reserve_scenario:
+    args = parser.parse_args()
+    if args.train_rate is None and args.val_rate is None:
         value = load_plan()
-    elif a.train_rate is not None and a.val_rate is not None:
-        value = budget_hours(a.train_rate, a.val_rate, include_reserve_scenario=a.reserve_scenario)
+    elif args.train_rate is not None and args.val_rate is not None:
+        value = budget_hours(args.train_rate, args.val_rate)
     else:
         parser.error("budget estimate requires both throughput rates")
     print(json.dumps(value, indent=2, ensure_ascii=False))
