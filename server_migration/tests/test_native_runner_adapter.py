@@ -114,3 +114,26 @@ def test_native_trial_pending_validation_resume(tmp_path,monkeypatch):
     saved=torch.load(checkpoint,weights_only=False)
     assert saved["pending_validation"] is None and saved["history"][0]["step"]==50
     assert pools[-1].closed
+
+def test_gen2_engineering_gate():
+    args=SimpleNamespace(train_backend="gpu-native-gen2",mode="stage0",batch_size=16,microbatch_size=16,sampling_mode="epoch_shuffle")
+    require_engineering_only(args,trial_name="gpu_micro_smoke",max_steps=6780)
+    for mode in ("run","final","hpo","plan","smoke"):
+        args.mode=mode
+        with pytest.raises(RuntimeError,match="LOCKED"):
+            require_engineering_only(args,trial_name="gpu_micro_smoke",max_steps=1)
+        with pytest.raises(RuntimeError,match="LOCKED"):
+            r.run_pipeline(args)
+    args.mode="stage0"
+    for n in (0,6781,None):
+        with pytest.raises(RuntimeError,match="bounded"):
+            require_engineering_only(args,trial_name="gpu_micro_smoke",max_steps=n)
+    for key,value in (("batch_size",32),("microbatch_size",8),("sampling_mode","random")):
+        old=getattr(args,key);setattr(args,key,value)
+        with pytest.raises(RuntimeError,match="batch16"):
+            require_engineering_only(args,trial_name="gpu_micro_smoke",max_steps=1)
+        setattr(args,key,old)
+    with pytest.raises(RuntimeError,match="LOCKED"):
+        r.run_pipeline(args)
+    with pytest.raises(RuntimeError,match="isolated"):
+        r.trial_run("gpu_micro_smoke",{},1,1,r.ROOT/"server_runs",[],[],{}, {}, (None,)*11,args)

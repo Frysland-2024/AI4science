@@ -69,7 +69,7 @@ def v11_model_config(params, config_type):
         residual_kernel_size=settings["kernel_size"])
 
 def v11_architecture_trial_params(architecture,weight):
-    """Named A0–A3 presets are scientific controls; Optuna optimizes knobs."""
+    """Named A0鈥揂3 presets are scientific controls; Optuna optimizes knobs."""
     strides,kernel=V11_ARCHITECTURES[architecture]
     return {"lambda_js":float(weight),"middle_stride":strides[1],
             "kernel_size":kernel}
@@ -301,7 +301,7 @@ def event(kind,**kwargs):
 
 def contract(args):
     records=XRD/"data/merged_154975_v11/training_records.v1.jsonl"
-    if getattr(args,"train_backend","cpu")=="gpu-native":
+    if getattr(args,"train_backend","cpu") in ("gpu-native","gpu-native-gen2"):
         manifest=getattr(args,"native_source_manifest",None)
         if manifest is not None:records=Path(manifest).resolve()
 
@@ -379,10 +379,12 @@ def contract(args):
         "max_gpu_hours":args.max_gpu_hours,
         "caveat":"New data/simulator protocol, not directly comparable to 14060 V10 scores; not final RRUFF ranking"
     }
-    if getattr(args,"train_backend","cpu")=="gpu-native":
+    if getattr(args,"train_backend","cpu") in ("gpu-native","gpu-native-gen2"):
         from native_runner_adapter import native_contract
-        result["native_train_backend"]=native_contract(args.native_train_pack,expected_records)
-        result["pipeline"]="Experimental native FP64 bounded rendering, packed Train mmap, ordered prefetch, paired BF16 graph; formal locked"
+        gen2=args.train_backend=="gpu-native-gen2"
+        result["native_train_backend"]=native_contract(args.native_train_pack,expected_records,gen2=gen2)
+        result["pipeline"]=("Gen2 two-lane FP64 bounded rendering, packed Train mmap, ordered prefetch, paired BF16 graph"
+                            if gen2 else "Experimental native FP64 bounded rendering, packed Train mmap, ordered prefetch, paired BF16 graph; formal locked")
     return result
 
 
@@ -1418,7 +1420,8 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
               validation_panels=None,validation_panel_index_sha256=None,
               session_deadline=None):
     np,torch,F,_,_,render_pair_batch,build_online_view_factory,ML4PXRDResNet1D,ML4PXRDResNet1DConfig,PhysicsParameterSampler,metrics=libs
-    native=getattr(argv,"train_backend","cpu")=="gpu-native"
+    native=getattr(argv,"train_backend","cpu") in ("gpu-native","gpu-native-gen2")
+    gen2=getattr(argv,"train_backend","cpu")=="gpu-native-gen2"
     if native:
         from native_runner_adapter import require_engineering_only,make_native_pool,NativePairedRunner
         require_engineering_only(argv,trial_name=name,max_steps=max_steps)
@@ -1498,8 +1501,9 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     # simulator, stable SHA256 worker sharding and bounded CPU workers.
     # Prefetching starts at the restored optimizer step (never at step zero).
     if native:
+        lane_args={"lane_factory":lambda:factory(sim,seed,PhysicsParameterSampler,build_online_view_factory)} if gen2 else {}
         pool=make_native_pool(train_fac,argv.native_train_pack,sim,train_records,
-                              contract(argv)["native_train_backend"],device=device)
+                              contract(argv)["native_train_backend"],device=device,**lane_args)
         try:
             native_step=NativePairedRunner(model,optimizer,pool,lambda_js=resolved["lambda_js"],
                                            loss_fn=loss_js,F=F,amp=torch.cuda.is_bf16_supported())
@@ -1546,13 +1550,11 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 # otherwise skip parents and change scientific sampling trajectories.
                 committed_rng_state=future_rng.pop(step)
                 last_committed_rng_state=committed_rng_state
-                x1=torch.from_numpy(batch_first)
-                x2=torch.from_numpy(batch_second)
-                targets=torch.from_numpy(batch_labels)
+                x1,x2,targets=(a if torch.is_tensor(a) else torch.from_numpy(a)
+                               for a in (batch_first,batch_second,batch_labels))
                 if device.type=="cuda":
-                    x1=x1.pin_memory().to(device,non_blocking=True)
-                    x2=x2.pin_memory().to(device,non_blocking=True)
-                    targets=targets.pin_memory().to(device,non_blocking=True)
+                    x1,x2,targets=((a if a.is_pinned() else a.pin_memory()).to(device,non_blocking=True)
+                                   for a in (x1,x2,targets))
                 else:
                     x1=x1.to(device);x2=x2.to(device);targets=targets.to(device)
                 for group in optimizer.param_groups:
@@ -1644,7 +1646,8 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     result={"status":"completed","name":name,"seed":seed,"architecture":resolve_v11_trial_params(params)["architecture"]+" ResNet-18-GN",
             "parameters":params,"completed_steps":step,"planned_max_steps":max_steps,
             "stopped_early":stopped_early,"best_step":best_step,
-            "best_validation_ood_macro_f1":best,"best_checkpoint_sha256":digest(root/"best.pt"),
+            "best_validation_ood_macro_f1":best,
+            "best_checkpoint_sha256":None if gen2 and argv.mode=="stage0" and not (root/"best.pt").exists() else digest(root/"best.pt"),
             "last_checkpoint_sha256":digest(root/"last.pt"),
             "validation_unique_parents":len(val_records),"profiles":list(profiles),
             "gpu_seconds":time.monotonic()-started,
@@ -1973,7 +1976,7 @@ def verify_final_approval(approval_file, receipt_file, recommendation_file, cont
 
 
 def run_pipeline(args):
-    if getattr(args,"train_backend","cpu")=="gpu-native":
+    if getattr(args,"train_backend","cpu") in ("gpu-native","gpu-native-gen2"):
         from native_runner_adapter import require_engineering_only
         require_engineering_only(args)
         if args.mode!="plan":
