@@ -37,7 +37,7 @@
 ## 未解决问题与恢复入口
 
 1. **正式 V11-HPO-Lite runner 未实现**（`Implementation pending`）：旧 TPE runner、10/20/50 晋级、equal-exposure 架构屏、campaign/handoff 门、source-bound Stage 0 收据等仍需落地。这是正式执行的前置，非本次工程恢复验收范围。
-2. **正式 Stage 0 仍未跑**：Gen2 已接受为工程候选，但正式 Stage 0（含多小时热验收、完整正式 runner；Validation 各架构速率已在 Gen2 验收 receipt 测毕）仍 NOT_RUN。
+2. **正式 Stage 0 仍未跑**：Gen2 已接受为工程候选，但正式 Stage 0 的剩余项**只剩「完整正式 runner」一项**（多小时热验收已有 98.5 分钟稳态证据 46–65°C、Validation 各架构速率已测毕，均不再缺）。
 3. **恢复入口**：新 Agent 执行 `docs/RECOVERY_ACCEPTANCE_HANDOFF.md` §5 的 resume_command 即可接管；本次验收证据已在 `_local/` 落盘，无需重跑。
 
 ## 边界声明
