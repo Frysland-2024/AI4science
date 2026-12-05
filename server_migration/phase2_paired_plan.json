@@ -1,29 +1,69 @@
 {
-  "schema": "ai4science-v11-hpo-lite-paired-plan-v1",
+  "schema": "ai4science-v11-hpo-lite-380-only-plan-v2",
   "decision_date": "2026-12-05",
   "formal_launch_enabled": false,
-  "epochs": {"hpo": 180, "js": 100, "erm": 100, "base": 380, "reserve": 200, "max_with_reserve": 580},
+  "epochs": {
+    "hpo": 180,
+    "js": 100,
+    "erm": 100,
+    "total_cap": 380
+  },
   "hpo": {
-    "architectures": ["A0", "A1", "A2", "A3"],
-    "lambda_values": [25.7305, 12.0],
-    "frozen_train_only_lambda_interval": [3.0, 29.33728156],
+    "architectures": [
+      "A0",
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "lambda_values": [
+      25.7305,
+      12.0
+    ],
+    "frozen_train_only_lambda_interval": [
+      3.0,
+      29.33728156
+    ],
     "seed": 20260711,
-    "rungs": [[10, 8], [20, 4], [50, 2]],
+    "rungs": [
+      [
+        10,
+        8
+      ],
+      [
+        20,
+        4
+      ],
+      [
+        50,
+        2
+      ]
+    ],
     "rank": "unrounded mean six-profile simulated Validation Macro-F1 at the same exact rung, then fixed candidate ID",
     "independent_erm_hpo": false,
     "pilot_epoch_credit": 0
   },
   "pair": {
     "seed": 20261106,
-    "reserve_pair_seed_if_approved": 20261107,
-    "js_only_repeat_seed_if_approved": 20261108,
     "erm_js_weight": 0.0,
     "same_two_perturbed_views": true,
     "same_ce_supervision_on_both_views": true,
-    "early_stop": {"earliest_epoch": 50, "validation_interval_epochs": 10, "patience_checks": 3, "min_improvement": 0.002, "both_arms_required": true},
+    "early_stop": {
+      "earliest_epoch": 50,
+      "validation_interval_epochs": 10,
+      "patience_checks": 3,
+      "min_improvement": 0.002,
+      "both_arms_required": true
+    },
     "train_parents": 108478,
     "validation_parents": 23245,
-    "validation_profiles": ["ood_shift_negative", "ood_shift_positive", "ood_broadening", "ood_noise", "ood_background", "ood_texture"],
+    "validation_profiles": [
+      "ood_shift_negative",
+      "ood_shift_positive",
+      "ood_broadening",
+      "ood_noise",
+      "ood_background",
+      "ood_texture"
+    ],
     "batch": 16,
     "microbatch": 16,
     "sampling": "epoch_shuffle",
@@ -32,14 +72,23 @@
     "lr_horizon_epochs": 100,
     "lr_floor_fraction": 0.05
   },
-  "reserve": {
-    "default": "off",
-    "owner_approval_required": true,
-    "decision_domain": "synthetic_validation",
-    "practical_delta": 0.01,
-    "candidates": ["none", "aug_only", "paired_seed", "js_repeat"],
-    "epochs_caps": {"none": 0, "aug_only": 100, "paired_seed": 200, "js_repeat": 100}
+  "heldout": {
+    "test": "locked",
+    "rruff_cu1011": "locked",
+    "decisions_before_opening": true
   },
-  "heldout": {"test": "locked", "rruff_cu1011": "locked", "decisions_before_opening": true},
-  "runtime": {"target": "local_rtx_4060", "window_local": ["01:00", "11:00"], "begin_safe_pause_local": "10:58", "clock_budget": "active_session_time_only", "cloud_authorized": false}
+  "runtime": {
+    "target": "local_rtx_4060",
+    "window_local": [
+      "01:00",
+      "11:00"
+    ],
+    "begin_safe_pause_local": "10:58",
+    "clock_budget": "active_session_time_only",
+    "cloud_authorized": false
+  },
+  "follow_on_training": {
+    "planned": false,
+    "reconsideration": "requires a new owner decision and a separately revised plan"
+  }
 }

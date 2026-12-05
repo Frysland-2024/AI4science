@@ -202,9 +202,7 @@ def verify_gate(approval, stage0, *, source, target, backend, source_commit=None
         "js_conservative_parents_per_second":js_rate,
         "erm_measured_parents_per_second":throughput["parents_per_second"],
         "validation_profile_parent_pairs_per_second":val_rate,
-        "base_380":budget_hours(js_rate,throughput["parents_per_second"],val_rate),
-        "reserve_scenario_580":budget_hours(js_rate,throughput["parents_per_second"],val_rate,include_reserve_scenario=True),
-        "reserve_authorized":False,
+        "base_380":budget_hours(js_rate,val_rate,erm_rate=throughput["parents_per_second"]),
     }
     if stage.get("runtime_estimate")!=runtime_estimate:
         raise ValueError("Stage 0 runtime estimate is missing or inconsistent with measured rates")
@@ -218,7 +216,7 @@ def verify_gate(approval, stage0, *, source, target, backend, source_commit=None
         raise ValueError("explicit owner authorization for this exact 380 local campaign is required")
     owner=request["approved_by"]
     hours=request["approved_gpu_hours"]
-    required_hours=runtime_estimate["base_380"]["estimated_hours_with_30pct_reserve"]
+    required_hours=runtime_estimate["base_380"]["estimated_hours_with_30pct_headroom"]
     if (not isinstance(owner,str) or not owner.strip() or type(hours) not in (int,float)
             or not math.isfinite(hours) or not 0<hours<=168 or hours<required_hours):
         raise ValueError("owner identity or GPU-hour cap is invalid or below the conservative 380-epoch estimate")
