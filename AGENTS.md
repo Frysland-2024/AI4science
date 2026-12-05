@@ -65,6 +65,8 @@ This standing principle complements UNDERSTAND → PLAN → EXECUTE in `docs/RES
 
 ## Minimal operating protocol
 
+- Before pushing changes to main, run the dependency-free public-report preflight against the exact commit: `python scripts/check_public_report_preflight.py --ref HEAD`. The local pre-push hook (`.githooks/pre-push`) enforces this for main when installed; remote/API writers must perform equivalent commit validation. Never automatically add unreviewed reports to the allowlist. Retain all normal CI checks and run affected offline tests before pushing.
+
 1. Read `docs/CURRENT_STATE.md`, current issues #61/#55, relevant code, and machine-readable evidence; check for newer conflicting execution decisions.
 2. Execute only the specifically authorized, smallest necessary change. Protect frozen results, dataset splits, checkpoints and local worktrees.
 3. Verify tests/logs before claiming completion. Distinguish code merged, data collected, data ready, model trained and benchmark validated.
@@ -84,6 +86,7 @@ This standing principle complements UNDERSTAND → PLAN → EXECUTE in `docs/RES
 ## Change delivery policy (ACTIVE)
 
 - **Default for small, explicitly authorized maintenance:** edit `main` directly and verify the narrow change. This covers routine CI/config tidying, documentation corrections, minor tests, housekeeping and other low-risk repairs. Do not create a new branch, PR, handoff issue or narrative document merely to carry out these tasks. Record the change with a concise Git commit.
+- **Code review delivery:** automatic Codex review is disabled for this repository to avoid repeated credit-exhaustion notifications. For material-risk PRs, arrange one deliberate independent review of the ready diff after CI passes; request Codex review only when useful and quota is available. This does not waive review or any CI gate.
 - **Reserve PRs for material risk or review:** substantial research/model code changes, new or changed experimental protocols, dataset/split or benchmark contracts, changes to frozen artifacts, security-sensitive changes, or any modification that requires independent review. A PR is not a substitute for scientific evidence or owner approval.
 - **Verification and transparency:** read the latest repository authority before changing anything; make only the requested diff, run applicable automated checks, verify the resulting commit and report any test/permission limits honestly. Do not claim an Action or local task was stopped without checking its actual runtime state.
 - **Preserve history without clutter:** Git commits and existing issues/PRs provide the engineering audit trail. Keep genuine scientific changes and negative findings in existing canonical evidence; do not generate a new PR or Markdown history record for mundane maintenance.

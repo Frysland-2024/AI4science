@@ -1,0 +1,13 @@
+#!/bin/sh
+# Mandatory lightweight preflight for main pushes. No data or GPU work.
+set -eu
+while read -r local_ref local_oid remote_ref remote_oid
+do
+    [ "$remote_ref" = "refs/heads/main" ] || continue
+    case "$local_oid" in *[!0]*) ;; *) continue ;; esac
+    if ! git cat-file -e "$local_oid:scripts/check_public_report_preflight.py"; then
+        echo "Cannot verify main: pushed commit lacks public-report preflight." >&2
+        exit 1
+    fi
+    git show "$local_oid:scripts/check_public_report_preflight.py" | python -B - --ref "$local_oid"
+done

@@ -10,6 +10,11 @@ on:
       - "server_migration/**"
       - ".github/workflows/v11-server-pipeline-tests.yml"
 
+# Supersede redundant in-flight runs without replacing PR or branch checks.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
