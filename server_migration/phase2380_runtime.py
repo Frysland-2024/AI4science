@@ -195,13 +195,20 @@ def verify_gate(approval, stage0, *, source, target, backend, source_commit=None
     from phase2_paired_plan import budget_hours
     checks=historical["checks"]
     js_rate=min(checks[f"full_epoch_A{i}"]["train_rate_conservative"] for i in range(4))
-    val_rate=min(checks[f"full_epoch_A{i}"]["validation_rate"] for i in range(4))
+    historic_val_rate=min(checks[f"full_epoch_A{i}"]["validation_rate"] for i in range(4))
+    seconds=full["elapsed_seconds_by_arm"]
+    if (set(seconds)!={"js","erm"} or any(type(x) not in (int,float) or not math.isfinite(x) or x<=0 for x in seconds.values())):
+        raise ValueError("current-code complete Validation runtime is missing")
+    current_val_rate=full["parents_per_profile"]*len(full["profiles"])/max(seconds.values())
+    val_rate=min(historic_val_rate,current_val_rate)
     runtime_estimate={
         "schema":"v11-paired380-runtime-estimate-v1",
         "historical_gen2_receipt_sha256":digest(historical_path),
         "js_conservative_parents_per_second":js_rate,
         "erm_measured_parents_per_second":throughput["parents_per_second"],
         "validation_profile_parent_pairs_per_second":val_rate,
+        "historical_validation_profile_parent_pairs_per_second":historic_val_rate,
+        "current_validation_profile_parent_pairs_per_second":current_val_rate,
         "base_380":budget_hours(js_rate,val_rate,erm_rate=throughput["parents_per_second"]),
     }
     if stage.get("runtime_estimate")!=runtime_estimate:
