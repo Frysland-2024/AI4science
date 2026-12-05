@@ -11,8 +11,8 @@ from phase2380_campaign import HISTORICAL_RECEIPT, source_commit, source_identit
 from phase2_paired_plan import budget_hours
 from phase2380_runtime import BACKENDS, ENGINEERING, HERE, SOURCE, STAGE0_SCHEMA, digest, publish, read
 
-def check(arguments, log, *, accept_error=None):
-    process=subprocess.run([sys.executable,*arguments],cwd=SOURCE,
+def check(arguments, log, *, accept_error=None, executable=None):
+    process=subprocess.run([executable or sys.executable,*arguments],cwd=SOURCE,
         stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace",timeout=900)
     with log.open("x",encoding="utf8") as f:
         f.write(process.stdout)
@@ -68,12 +68,12 @@ def seal(backend, probe_path=None):
               accept_error="BLOCKED: the legacy V11 launcher")
     check(["scripts/sync_docs.py","--check"],logs["docs_sync"])
     check(["scripts/check_docs_consistency.py","--root","."],logs["docs_consistency"])
-    schedule=check(["powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",
-                    "server_migration/register_v11_paired380_daily.ps1","-Mode","Status"],logs["daily_schedule"])
+    schedule=check(["-NoProfile","-ExecutionPolicy","Bypass","-File",
+                    "server_migration/register_v11_paired380_daily.ps1","-Mode","Status"],logs["daily_schedule"], executable="powershell.exe")
     if "NOT_INSTALLED: AI4science-V11-Paired380" not in schedule:
         raise RuntimeError("formal daily schedule must remain uninstalled before owner start approval")
-    preview=check(["powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",
-                   "server_migration/register_v11_paired380_daily.ps1","-Mode","Preview"],logs["schedule_preview"])
+    preview=check(["-NoProfile","-ExecutionPolicy","Bypass","-File",
+                   "server_migration/register_v11_paired380_daily.ps1","-Mode","Preview"],logs["schedule_preview"], executable="powershell.exe")
     if "PREVIEW_ONLY_NOT_INSTALLED" not in preview:
         raise RuntimeError("daily task construction was not verified without registration")
     if source_identity(backend)!=source or source_commit()!=commit:
