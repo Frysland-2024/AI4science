@@ -1,0 +1,73 @@
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+
+import phase2380_heldout as heldout
+from phase2380_runtime import canonical, digest, publish
+
+
+def approval(contract,evidence):
+    return dict(schema="v11-paired380-heldout-approval-v1",approved=True,domain=contract["domain"],
+                evaluation_contract_sha256=canonical(contract),evidence_sha256=evidence,
+                owner="FIXTURE_ONLY",date="2026-12-05")
+
+
+def test_train_approval_is_never_a_scoring_approval():
+    identity={"domain":"synthetic_test","frozen":"fixture"}
+    for invalid in ({"schema":"v11-paired380-local-owner-launch-v1","heldout_scoring":False},
+                    approval({"domain":"rruff_cu1011"},{})):
+        with pytest.raises(RuntimeError,match="separate owner approval"):
+            heldout.authorize(identity,invalid,{})
+    heldout.authorize(identity,approval(identity,{}),{})
+
+
+def test_missing_or_invalid_approval_cannot_touch_evaluators(tmp_path,monkeypatch):
+    gate={"domain":"synthetic_test","evaluation_commit":"fixture-only"}
+    monkeypatch.setattr(heldout,"pair_contract",lambda study,domain:gate)
+    fail=lambda *a:pytest.fail("held-out evaluator must never be entered")
+    monkeypatch.setattr(heldout,"synthetic",fail)
+    a=tmp_path/"approval.json"; a.write_text('{"approved":true}')
+    with pytest.raises(RuntimeError,match="separate owner approval"):
+        heldout.run(tmp_path,SimpleNamespace(domain="synthetic_test",approval=a))
+    assert not (tmp_path/"heldout_paired380").exists()
+
+
+def test_same_pair_required_before_rruff(tmp_path):
+    c=dict(training_source="a"*64,training_identity_sha256="b"*64,validation_export_sha256="c"*64,
+           arms={"js":{"checkpoint_sha256":"d"*64},"erm":{"checkpoint_sha256":"e"*64}})
+    out=tmp_path/"heldout_paired380"/"synthetic_test"
+    out.mkdir(parents=True)
+    p=out/"score.json"
+    row=dict(c,schema=heldout.SCORE_SCHEMA,status="complete",domain="synthetic_test",n=23245,
+             approval_sha256="f"*64,contract_sha256="0"*64,scores={"js":{},"erm":{}})
+    publish(p,row)
+    assert heldout.rruff_prerequisite(tmp_path,c)==digest(p)
+    with pytest.raises(RuntimeError,match="same-pair"):
+        heldout.rruff_prerequisite(tmp_path,dict(c,training_source="2"*64))
+
+
+def test_score_exports_two_fixture_arms_and_refuses_replay(tmp_path,monkeypatch):
+    import one_click_v11
+    import numpy
+    import torch
+    c={"domain":"synthetic_test","n":7,"fixture":True}
+    monkeypatch.setattr(heldout,"pair_contract",lambda study,domain:c)
+    monkeypatch.setattr(one_click_v11,"ctx_libraries",lambda:(numpy,torch))
+    def fixture_only(study,contract,args,libs,device):
+        assert contract["fixture"] and study==tmp_path
+        return {"js":{"macro_f1":0.8},"erm":{"macro_f1":0.7}},{"macro_f1":0.1},None
+    monkeypatch.setattr(heldout,"synthetic",fixture_only)
+    a=tmp_path/"fixture_approval.json"
+    a.write_text(json.dumps(approval(c,{})))
+    args=SimpleNamespace(domain="synthetic_test",approval=a)
+    result=heldout.run(tmp_path,args)
+    score=tmp_path/"heldout_paired380"/"synthetic_test"/"score.json"
+    assert result==json.loads(score.read_text())
+    assert result["scores"]["js"]["macro_f1"]==0.8 and result["paired_js_minus_erm"]["macro_f1"]==0.1
+    with pytest.raises(FileExistsError):
+        heldout.run(tmp_path,args)
