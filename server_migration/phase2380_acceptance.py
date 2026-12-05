@@ -1,6 +1,7 @@
 """Seal current-code Stage 0 from bounded GPU and CPU evidence only."""
 from pathlib import Path
 import re
+import math
 import subprocess
 import sys
 import shutil
@@ -90,7 +91,12 @@ def seal(backend, probe_path=None):
     historical=read(HISTORICAL_RECEIPT)
     checks=historical["checks"]
     js_rate=min(checks[f"full_epoch_A{i}"]["train_rate_conservative"] for i in range(4))
-    val_rate=min(checks[f"full_epoch_A{i}"]["validation_rate"] for i in range(4))
+    historic_val_rate=min(checks[f"full_epoch_A{i}"]["validation_rate"] for i in range(4))
+    seconds=full["elapsed_seconds_by_arm"]
+    if (set(seconds)!={"js","erm"} or any(type(x) not in (int,float) or not math.isfinite(x) or x<=0 for x in seconds.values())):
+        raise ValueError("current-code complete Validation runtime is missing")
+    current_val_rate=full["parents_per_profile"]*len(full["profiles"])/max(seconds.values())
+    val_rate=min(historic_val_rate,current_val_rate)
     measured_erm=read(rate_file)
     runtime_estimate={
         "schema":"v11-paired380-runtime-estimate-v1",
@@ -98,6 +104,8 @@ def seal(backend, probe_path=None):
         "js_conservative_parents_per_second":js_rate,
         "erm_measured_parents_per_second":measured_erm["parents_per_second"],
         "validation_profile_parent_pairs_per_second":val_rate,
+        "historical_validation_profile_parent_pairs_per_second":historic_val_rate,
+        "current_validation_profile_parent_pairs_per_second":current_val_rate,
         "base_380":budget_hours(js_rate,val_rate,erm_rate=measured_erm["parents_per_second"]),
     }
     checkpoint_files={
@@ -112,7 +120,7 @@ def seal(backend, probe_path=None):
         "target":target,"backend":backend,"heldout_accessed":False,"formal_epochs":0,
         "scope":"local bounded engineering only, not launch authorization",
         "runtime_estimate":runtime_estimate,
-        "evidence":{n:{"name":p.resolve().relative_to(root.resolve()).as_posix(),"sha256":digest(p)
+        "evidence":{n:{"name":p.resolve().relative_to(root.resolve()).as_posix(),"sha256":digest(p)}
             for n,p in receipt_files.items()}}
     publish(root/"stage0.json",stage)
     print(str(root/"stage0.json"))
