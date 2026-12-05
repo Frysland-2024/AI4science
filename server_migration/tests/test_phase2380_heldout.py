@@ -94,7 +94,7 @@ def test_real_model_config_and_two_frozen_torch_checkpoints(tmp_path):
         dest=tmp_path/"trials"/("paired_"+arm)/"best.pt"
         dest.parent.mkdir(parents=True)
         torch.save({"model":model.state_dict(),"step":50*heldout.STEPS,
-                    "contract":{"paired_arm":arm}},dest)
+                    "contract":{"paired_arm":arm,"params":params}},dest)
         contract["arms"][arm]={"architecture":"A0","lambda_js":weight,"selected_epoch":50,
                               "checkpoint_sha256":digest(dest)}
         import gc
@@ -102,6 +102,9 @@ def test_real_model_config_and_two_frozen_torch_checkpoints(tmp_path):
         gc.collect()
         loaded=heldout.load_model(tmp_path,arm,contract,libs)
         assert type(loaded) is Model
+        contract["arms"][arm]["architecture"]="A1"
+        with pytest.raises(RuntimeError,match="recipe"):
+            heldout.load_model(tmp_path,arm,contract,libs)
 
 
 def test_repository_home_agrees_for_canonical_and_linked_worktree():

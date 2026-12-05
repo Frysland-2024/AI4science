@@ -439,3 +439,7 @@ default for direct runner CLI and existing Linux cloud launcher. No fake prices,
 no synthetic Stage 0 receipts, no implicit owner approval. Held-out scores may
 only be produced after frozen model selection and evidence gates. No formal
 execution is authorized by this documentation.
+
+## Separately authorized V11 paired scoring
+
+Training cannot open either held-out dataset. Once the paired Validation export and both selected checkpoints are frozen, `python server_migration/phase2380_heldout.py contract synthetic_test` prints the hash-bound scoring contract without reading Test inputs. With a distinct owner-approved contract, run `score synthetic_test --approval <approved-json>`. For RRUFF-Cu1011, use `contract rruff_cu1011` after verifying that same pair's completed Synthetic Test, then `score rruff_cu1011 --approval <approved-json> --manifest <frozen-manifest> --inputs <frozen-arrays> --provenance <owner-disposition> --labels <owner-disposition>`. Both arms use the same cohort and fixed evaluation settings. Private outputs are under the study's `heldout_paired380/` directory. No scoring is scheduled by training.
