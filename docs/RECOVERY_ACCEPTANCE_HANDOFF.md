@@ -1,7 +1,7 @@
 # 断点恢复验收 — 跨 Agent 接管文档（HANDOFF）
 
 > 任何新 Agent 仅凭本仓库 + 本文件 + 下列状态文件即可继续，无需原 Agent 聊天记录。
-> 最后更新：2026-12-05（Stage A–E 已完成）。
+> 最后更新：2026-12-05（**全部阶段 A–F 完成**，七项判定已出，已同步 GitHub）。
 
 ## 1. 任务身份
 
@@ -9,9 +9,9 @@
 | --- | --- |
 | task_id | `recovery-acceptance-20261205` |
 | task_type | `pxrd-breakpoint-recovery-acceptance`（工程恢复验收，非科研训练） |
-| status | Stage A–E 完成；Stage F + 交付 待续 |
-| source_commit | `a43c27b8ef5e6d4e1c3d0eaf9e93d6f0b51b3c17`（V11-HPO-Lite 计划批准） |
-| updated_at | 2026-12-05T12:45+08:00 |
+| status | **完成**（Stage A–F + 交付全部完成，七项判定已出） |
+| source_commit | `352766b550e16c01088fe7610d17008ebed10c2a`（本验收交付提交；V11-HPO-Lite 计划锚点 `a43c27b`） |
+| updated_at | 2026-12-05T12:58+08:00 |
 
 ## 2. 环境锚点
 
@@ -30,13 +30,13 @@
 | checkpoint_sha256 | `pilot/pilot.json` → `trials[*].epochs[*].checkpoint_sha256`（Stage A 已验证 22/22 一致） |
 | completed_steps | 五组优先候选：A0=4 / A1=2 / A2=2 / A3=4 / A3_lambda6=4 epoch（合计 16） |
 | committed_exposure | `pilot/pilot.json` → `committed_train_parents`=2,386,516；`committed_validation_profile_parents`=3,068,340 |
-| remaining_budget | 本次验收剩余：Stage F + 交付（无正式训练预算，execution DEFERRED） |
-| current_stage | `stage_f`（正式继承资格判断） |
+| remaining_budget | 本次验收：**无剩余（全部完成）**。正式训练预算 480 epoch 保持未动，execution DEFERRED |
+| current_stage | 无（全部阶段完成） |
 | pending_validation | 各 checkpoint `pending_validation`=null（pilot 每 epoch 全量 validation，无遗留） |
 | last_error | 已修复：`task.py`/`task_status.py` 相对路径 cwd 依赖（见 scripts/test_task_cwd.py） |
-| next_action | 完成 Stage F 判断 + 七项判定汇总 + GitHub 同步 |
+| next_action | 无（全部完成，已提交 `352766b` 并 push） |
 
-## 4. 已完成阶段结论（证据在 `_local/`）
+## 4. 全部阶段结论（证据在 `_local/`）
 
 | 阶段 | 结论 | 报告 |
 | --- | --- | --- |
@@ -44,7 +44,10 @@
 | B 断点恢复 | PASS（bitwise） | `_local/stage_b1_restore_report.json` + `_local/stage_b2_compare_report.json` |
 | C 故障注入 | PASS（10/10） | `_local/stage_c_fault_matrix.json` |
 | D HPO 任务级恢复 | PASS | `_local/stage_d_hpo_recovery_report.json` |
-| E 跨 Agent 接管 | PASS（见下） | 本文件 + `scripts/test_task_cwd.py` |
+| E 跨 Agent 接管 | PASS | 本文件 + `scripts/test_task_cwd.py` |
+| F 正式继承资格 | **不继承（0 epoch）** | `_local/stage_f_inheritance_report.json` |
+
+七项判定汇总见 `docs/RECOVERY_ACCEPTANCE_REPORT_20261205.md`。
 
 ## 5. resume_command（新 Agent 接管第一步）
 
@@ -54,7 +57,7 @@ cd E:\AI4science
 .venvs\xrd_test\Scripts\python.exe scripts\task.py status _local/tasks/gen2_integration   # 查看任务
 ```
 
-剩余工作 = 完成 **Stage F**（历史 16 epoch 正式继承资格判断）并汇总七项判定，见任务规范 §五 Stage F 与 §八 交付。恢复入口无需重跑 Stage A–E（证据已落盘）。
+**本次验收已全部完成，无剩余工作。** 本文件同时是跨 Agent 接管的字段清单模板，未来正式 V11-HPO-Lite 执行时可复用此结构。
 
 ## 6. 硬边界（任何新 Agent 必须遵守）
 
