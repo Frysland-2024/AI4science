@@ -74,6 +74,8 @@ For authorized research, coding, debugging, testing and local computation:
 - If platform or tool limits prevent continuation, preserve completed steps, current state, remaining steps and a concrete recovery entry point; report the actual blocker and never represent unfinished work as complete. Do not claim unattended background monitoring unless an actual supported execution mechanism has been started.
 - Preserve scientific integrity, budget and formal experiment authorization boundaries; do not expand scope or bypass gates.
 
+For bounded deterministic local workflows, use `scripts/task_runner.py` with an explicitly reviewed manifest SHA256 and ignored `_local/tasks/<task>/` state. Query with `scripts/task_status.py`; inspect failures or stale locks before recovery. This is not an authorization or sandbox mechanism, and does not replace scientific gates or AI judgment.
+
 ## Minimal operating protocol
 
 - Before pushing changes to main, run the dependency-free public-report preflight against the exact commit: `python scripts/check_public_report_preflight.py --ref HEAD`. The local pre-push hook (`.githooks/pre-push`) enforces this for main when installed; remote/API writers must perform equivalent commit validation. Never automatically add unreviewed reports to the allowlist. Retain all normal CI checks and run affected offline tests before pushing.
