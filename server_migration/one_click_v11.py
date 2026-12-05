@@ -41,7 +41,7 @@ V11_ARCHITECTURES={
     "A3":((4,4,4),5),  # Missing kernel-only control for clean interpretation.
 }
 
-def resolve_v11_trial_params(params):
+def resolve_v11_trial_params(params, *, allow_matched_erm=False):
     """Three explicit HPO dimensions: JS lambda, middle stride and kernel."""
     if set(params)!={"lambda_js","middle_stride","kernel_size"}:
         raise ValueError("V11 trials must contain only lambda_js, middle_stride, kernel_size")
@@ -57,19 +57,19 @@ def resolve_v11_trial_params(params):
     if architecture is None:
         raise ValueError("Unregistered PXRD architecture")
     weight=float(params["lambda_js"])
-    if not math.isfinite(weight) or not 3.0<=weight<=120.0:
+    if not math.isfinite(weight) or not (3.0<=weight<=120.0 or (allow_matched_erm and weight==0.0)):
         raise ValueError("V11 lambda_js must be finite and within safety range 3..120")
     return {**V11_FIXED_OPTIMIZER,"lambda_js":weight,"architecture":architecture,
             "middle_stride":middle_stride,"kernel_size":kernel}
 
-def v11_model_config(params, config_type):
-    settings=resolve_v11_trial_params(params)
+def v11_model_config(params, config_type, *, allow_matched_erm=False):
+    settings=resolve_v11_trial_params(params,allow_matched_erm=allow_matched_erm)
     return config_type(model_id="18",
         stage_transition_strides=(4,settings["middle_stride"],4),
         residual_kernel_size=settings["kernel_size"])
 
 def v11_architecture_trial_params(architecture,weight):
-    """Named A0–A3 presets are scientific controls; Optuna optimizes knobs."""
+    """Named A0鈥揂3 presets are scientific controls; Optuna optimizes knobs."""
     strides,kernel=V11_ARCHITECTURES[architecture]
     return {"lambda_js":float(weight),"middle_stride":strides[1],
             "kernel_size":kernel}
@@ -159,7 +159,10 @@ def gradient_science_identity(contract_obj):
     missing=[k for k in keys if k not in contract_obj]
     if missing:
         raise RuntimeError("Gradient science identity missing: "+str(missing))
-    return canonical_digest({k:contract_obj[k] for k in keys})
+    identity={k:contract_obj[k] for k in keys}
+    if "native_train_backend" in contract_obj:
+        identity["native_train_backend"]=contract_obj["native_train_backend"]
+    return canonical_digest(identity)
 
 _ACTIVE_LOCKS=set()
 _ACTIVE_LOCKS_GUARD=threading.Lock()
@@ -298,6 +301,10 @@ def event(kind,**kwargs):
 
 def contract(args):
     records=XRD/"data/merged_154975_v11/training_records.v1.jsonl"
+    if getattr(args,"train_backend","cpu") in ("gpu-native","gpu-native-gen2"):
+        manifest=getattr(args,"native_source_manifest",None)
+        if manifest is not None:records=Path(manifest).resolve()
+
     sim=XRD/"configs/simulation.v11_tch_pseudo_voigt.json"
     expected_records="7f169d555de18b4dd811e18a67196acee317733864a1232fa719a861104333dd"
     if not records.is_file() or digest(records)!=expected_records:
@@ -310,7 +317,7 @@ def contract(args):
     needed=("train","in_range","ood_shift_negative","ood_shift_positive","ood_broadening","ood_noise","ood_background","ood_texture")
     if not all(p in obj["profiles"] for p in needed):
         raise RuntimeError("Required V11 profiles missing")
-    return {
+    result={
         "schema":"v11_154975_gradient_informed_three_parameter_v3",
         "payload_contract_version":PAYLOAD_CONTRACT_VERSION,
         "implementation_sha256":implementation_fingerprints(),
@@ -372,6 +379,14 @@ def contract(args):
         "max_gpu_hours":args.max_gpu_hours,
         "caveat":"New data/simulator protocol, not directly comparable to 14060 V10 scores; not final RRUFF ranking"
     }
+    if getattr(args,"train_backend","cpu") in ("gpu-native","gpu-native-gen2"):
+        from native_runner_adapter import native_contract
+        gen2=args.train_backend=="gpu-native-gen2"
+        result["native_train_backend"]=native_contract(args.native_train_pack,expected_records,gen2=gen2)
+        result["pipeline"]=("Gen2 two-lane FP64 bounded rendering, packed Train mmap, ordered prefetch, paired BF16 graph"
+                            if gen2 else "Experimental native FP64 bounded rendering, packed Train mmap, ordered prefetch, paired BF16 graph; formal locked")
+    return result
+
 
 def ctx_libraries():
     import numpy as np
@@ -468,6 +483,8 @@ def loss_js(logit1,logit2,targets,weight,torch,F):
     # All objective arithmetic in FP32; preserve same-parent JS mathematics.
     l1=logit1.float();l2=logit2.float()
     ce=0.5*(F.cross_entropy(l1,targets)+F.cross_entropy(l2,targets))
+    if weight == 0.0:
+        return ce, ce, ce.detach().new_zeros(())
     p=F.log_softmax(l1,dim=-1)
     q=F.log_softmax(l2,dim=-1)
     m=torch.logaddexp(p,q)-math.log(2.0)
@@ -1012,6 +1029,8 @@ def make_r_reference_gate_from_frozen_reports(contract_obj):
     the later 704-parent safety check is supplemental and does not expand it.
     Requires no GPU and does not access Validation, Test, or RRUFF.
     """
+    if "native_train_backend" in contract_obj:
+        raise RuntimeError("Native gradient identity requires independent compatibility review; frozen reports unchanged")
     original_file=ROOT/"server_migration/gradient_gate_v11_train_108478.json"
     supplementary_file=ROOT/"server_migration/gradient_gate_v11_v9style_train_108478.json"
     if digest_crlf_normalized(original_file)!=V11_ORIGINAL_WHOLE_TRAIN_REPORT_SHA:
@@ -1401,9 +1420,48 @@ def validation_pending(step, max_steps, eval_every, history):
 
 def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,peaks,sim,libs,argv,
               validation_panels=None,validation_panel_index_sha256=None,
-              session_deadline=None):
+              session_deadline=None, rung_stop_step=None):
     np,torch,F,_,_,render_pair_batch,build_online_view_factory,ML4PXRDResNet1D,ML4PXRDResNet1DConfig,PhysicsParameterSampler,metrics=libs
+    native=getattr(argv,"train_backend","cpu") in ("gpu-native","gpu-native-gen2")
+    gen2=getattr(argv,"train_backend","cpu")=="gpu-native-gen2"
+    if native:
+        from native_runner_adapter import require_engineering_only,make_native_pool,NativePairedRunner
+        require_engineering_only(argv,trial_name=name,max_steps=max_steps)
+        if Path(study_dir).resolve().is_relative_to((ROOT/"server_runs").resolve()):
+            raise RuntimeError("Native engineering trial must use isolated disposable study directory")
     root=study_dir/"trials"/name
+    phased = rung_stop_step is not None
+    limit = rung_stop_step if phased else max_steps
+    trial_mode = getattr(argv, "mode", None)
+    lite_hpo = trial_mode == "paired380_hpo"
+    lite_final = trial_mode == "paired380_final"
+    engineering = trial_mode == "paired380_engineering"
+    rate_probe = trial_mode == "paired380_rate_probe"
+    stage0 = trial_mode == "stage0"
+    paired = lite_final or engineering or rate_probe
+    allow_erm = paired and getattr(argv,"paired_arm",None)=="erm"
+    if (lite_hpo or lite_final or engineering or rate_probe) and (not phased or not native):
+        raise RuntimeError("V11 paired 380 requires a scoped native segment")
+    if phased:
+        if rate_probe:
+            unit=getattr(argv,"stage0_rung_unit_steps",None)
+            if type(unit) is not int or unit!=256 or name!="gpu_micro_smoke":
+                raise RuntimeError("Invalid bounded ERM throughput probe")
+            horizons=unit
+            limits=(unit,)
+        elif stage0 or engineering:
+            unit = getattr(argv, "stage0_rung_unit_steps", None)
+            if type(unit) is not int or not 4 <= unit <= 16 or name != "gpu_micro_smoke":
+                raise RuntimeError("Invalid disposable Stage 0 rung unit")
+            horizons = (10 if engineering else 5) * unit
+            limits = (unit, 2*unit) if engineering else (unit, 2*unit, 5*unit)
+        else:
+            unit = 10 * ((len(train_records)+argv.batch_size-1)//argv.batch_size)
+            horizons = (10 if lite_final else 5) * unit
+            limits = tuple(range(unit,11*unit,unit)) if lite_final else (unit, 2*unit, 5*unit)
+        if not (lite_hpo or lite_final or engineering or rate_probe or stage0) or ((max_steps, argv.eval_every) != (horizons,unit)
+                or type(limit) is not int or limit not in limits):
+            raise RuntimeError("Invalid fixed segment identity")
     cfg={"params":params,"seed":seed,"max_steps":max_steps,"batch_size":argv.batch_size,
          "microbatch_size":argv.microbatch_size,"sampling_mode":argv.sampling_mode,
          "eval_every":argv.eval_every,"sim_config_sha256":digest(XRD/"configs/simulation.v11_tch_pseudo_voigt.json"),
@@ -1417,13 +1475,25 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
             raise RuntimeError("Formal HPO requires all unique TRAIN/Validation parents")
         if validation_panels is None or not validation_panel_index_sha256:
             raise RuntimeError("Formal HPO requires frozen full Validation panel cache")
+    if phased:
+        cfg["phase_policy"] = {"scope":argv.mode, "unit_steps":unit}
+    if paired:
+        cfg["paired_arm"]=argv.paired_arm
+    if allow_erm != (params.get("lambda_js")==0.0):
+        raise ValueError("CE-only loss is reserved for the matched ERM arm")
     if root.joinpath("contract.json").exists():
         if json.loads((root/"contract.json").read_text(encoding="utf-8"))!=cfg:
             raise RuntimeError("Refusing to overwrite modified trial contract")
     else:write_json(root/"contract.json",cfg)
-    final=root/"result.json"
+    final=root/(f"result_step_{limit}.json" if phased else "result.json")
     if final.is_file():
         row=json.loads(final.read_text(encoding="utf-8"))
+        if phased:
+            if (row.get("status") != "completed" or row.get("completed_steps") != limit
+                    or row.get("contract_sha256") != canonical_digest(cfg)
+                    or row.get("last_checkpoint_sha256") != digest(root/"last.pt")):
+                raise RuntimeError("Rung artifact differs from latest committed checkpoint")
+            return row
         if (row.get("status")=="completed"
             and (row["completed_steps"]==max_steps or row.get("stopped_early") is True)):
             validate_completed_trial_artifacts(
@@ -1437,8 +1507,11 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     device=torch.device("cuda")
     # Seed BEFORE model initialization; otherwise multi-seed comparisons are invalid.
     random.seed(seed); torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
-    resolved=resolve_v11_trial_params(params)
-    model=ML4PXRDResNet1D(v11_model_config(params,ML4PXRDResNet1DConfig)).to(device)
+    resolved=resolve_v11_trial_params(params,allow_matched_erm=allow_erm)
+    model=ML4PXRDResNet1D(v11_model_config(params,ML4PXRDResNet1DConfig,allow_matched_erm=allow_erm)).to(device)
+    if paired:
+        from phase2380_runtime import record_pair_identity,tensor_digest
+        record_pair_identity(root/"paired_initialization.json", tensor_digest(model.state_dict().values()))
     optimizer=torch.optim.AdamW(model.parameters(),lr=resolved["learning_rate"],
                                 weight_decay=resolved["weight_decay"])
     if model.parameter_count<5000000 or model.parameter_count>20000000:
@@ -1453,11 +1526,14 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
             resume,model=model,optimizer=optimizer,rng=rng,
             expected_contract=cfg,device=device,torch=torch,include_pending=True,
         )
+        if phased and step > limit:
+            raise RuntimeError("Checkpoint is ahead of requested rung")
         event("resumed",name=name,step=step)
     n=len(train_records)
     # Count *complete parent epochs*, never absolute tiny-step proxies.
     steps_per_parent_epoch=(n+argv.batch_size-1)//argv.batch_size
-    min_training_steps=50*steps_per_parent_epoch
+    min_training_steps=(unit if ((stage0 or rate_probe) and phased) else 2*unit if engineering else
+                        (10 if lite_hpo else 50)*steps_per_parent_epoch)
     meaningful_best=-math.inf
     stagnant_checks=0
     for item in history:
@@ -1468,27 +1544,39 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 stagnant_checks=0
             else:
                 stagnant_checks+=1
-    if validation_pending(step,max_steps,argv.eval_every,history) != (pending is not None):
+    if validation_pending(step,limit,argv.eval_every,history) != (pending is not None):
         raise RuntimeError("Checkpoint pending Validation state is missing or inconsistent; do not skip a scheduled check")
-    stopped_early=(step<max_steps and step>=min_training_steps and stagnant_checks>=3)
+    stopped_early=(not phased and not lite_final and step<max_steps and step>=min_training_steps and stagnant_checks>=3)
     profiles=VALIDATION_OOD_PROFILES
     started=time.monotonic()
     # This pool is SHARED in design with full-Validation: the exact same V11
     # simulator, stable SHA256 worker sharding and bounded CPU workers.
     # Prefetching starts at the restored optimizer step (never at step zero).
-    pool=V11PairPrefetchPool(
-        sim,run_seed=seed,workers=argv.prefetch_workers,
-        prefetch_batches=argv.prefetch_batches,
-        native_threads=argv.native_threads,
-        max_cached_peaks=argv.worker_peak_cache,
-    )
+    if native:
+        lane_args={"lane_factory":lambda:factory(sim,seed,PhysicsParameterSampler,build_online_view_factory)} if gen2 else {}
+        pool=make_native_pool(train_fac,argv.native_train_pack,sim,train_records,
+                              contract(argv)["native_train_backend"],device=device,**lane_args)
+        try:
+            native_step=NativePairedRunner(model,optimizer,pool,lambda_js=resolved["lambda_js"],
+                                           loss_fn=loss_js,F=F,amp=torch.cuda.is_bf16_supported())
+        except BaseException:
+            pool.close()
+            raise
+    else:
+        pool=V11PairPrefetchPool(
+            sim,run_seed=seed,workers=argv.prefetch_workers,
+            prefetch_batches=argv.prefetch_batches,
+            native_threads=argv.native_threads,
+            max_cached_peaks=argv.worker_peak_cache,
+        )
     future_rng={}
     permutation_cache={}
     next_submit=step
     last_saved_step=step
     last_committed_rng_state=rng.bit_generator.state
+    training_seconds=0.0
     try:
-        while not stopped_early and (step<max_steps or pending is not None):
+        while not stopped_early and (step<limit or pending is not None):
             def _save_budget_resume():
                 save_trial_checkpoint(
                     resume,model=model,optimizer=optimizer,step=step,
@@ -1500,28 +1588,31 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 session_deadline,step,last_saved_step,_save_budget_resume,
                 cloud_budget=getattr(argv,"_cloud_budget",None), stage=name)
             if pending is None:
+                update_started=time.monotonic()
                 # CPU prepares upcoming spectra while GPU trains on the first
                 # submitted step. Only the MAIN process advances the sampling RNG.
                 next_submit=enqueue_train_lookahead(
                     pool,rng,train_records,batch_size=argv.batch_size,
-                    start_step=step,next_submit=next_submit,max_steps=max_steps,
+                    start_step=step,next_submit=next_submit,max_steps=limit,
                     committed_states=future_rng,
                     sampling_mode=argv.sampling_mode, sampling_seed=seed,
                     permutation_cache=permutation_cache,
                 )
                 batch_first,batch_second,batch_labels=pool.get(step)
+                if paired and (step == 0 or step == 4 or (not engineering and step%unit==0)):
+                    from phase2380_runtime import record_pair_identity,tensor_digest
+                    record_pair_identity(root/f"paired_view_step_{step}.json",
+                                         tensor_digest((batch_first,batch_second,batch_labels)))
                 # DO NOT checkpoint the look-ahead RNG. It includes future batches
                 # whose optimizer steps have not committed; resumed studies would
                 # otherwise skip parents and change scientific sampling trajectories.
                 committed_rng_state=future_rng.pop(step)
                 last_committed_rng_state=committed_rng_state
-                x1=torch.from_numpy(batch_first)
-                x2=torch.from_numpy(batch_second)
-                targets=torch.from_numpy(batch_labels)
+                x1,x2,targets=(a if torch.is_tensor(a) else torch.from_numpy(a)
+                               for a in (batch_first,batch_second,batch_labels))
                 if device.type=="cuda":
-                    x1=x1.pin_memory().to(device,non_blocking=True)
-                    x2=x2.pin_memory().to(device,non_blocking=True)
-                    targets=targets.pin_memory().to(device,non_blocking=True)
+                    x1,x2,targets=((a if a.is_pinned() else a.pin_memory()).to(device,non_blocking=True)
+                                   for a in (x1,x2,targets))
                 else:
                     x1=x1.to(device);x2=x2.to(device);targets=targets.to(device)
                 for group in optimizer.param_groups:
@@ -1532,14 +1623,24 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                         .05+.95*.5*(1+math.cos(math.pi*step/fixed_lr_horizon))
                     )
                 use_amp=torch.cuda.is_bf16_supported()
-                loss,ce,js,norm=paired_optimizer_step(
-                    model,optimizer,x1,x2,targets,
-                    lambda_js=resolved["lambda_js"],
-                    microbatch_size=argv.microbatch_size,
-                    loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
-                )
+                if native:
+                    loss,ce,js,norm=native_step.step(x1,x2,targets)
+                else:
+                    loss,ce,js,norm=paired_optimizer_step(
+                        model,optimizer,x1,x2,targets,
+                        lambda_js=resolved["lambda_js"],
+                        microbatch_size=argv.microbatch_size,
+                        loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
+                    )
                 step+=1
-                if validation_pending(step,max_steps,argv.eval_every,history):
+                training_seconds+=time.monotonic()-update_started
+                if step%steps_per_parent_epoch==0 and not validation_pending(step,limit,argv.eval_every,history):
+                    save_trial_checkpoint(resume,model=model,optimizer=optimizer,step=step,best=best,
+                        best_step=best_step,numpy_rng_state=last_committed_rng_state,
+                        history=history,contract=cfg,device=device,torch=torch,pending_validation=None)
+                    last_saved_step=step
+                    event("epoch_recovery_checkpoint",name=name,step=step)
+                if validation_pending(step,limit,argv.eval_every,history):
                     pending={"step":step,"train_last_loss":float(loss),"last_ce":float(ce),
                              "last_js":float(js),"lr":optimizer.param_groups[0]["lr"],
                              "last_parent_batch_count":int(targets.shape[0])}
@@ -1548,6 +1649,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 session_deadline,step,last_saved_step,_save_budget_resume,
                 cloud_budget=getattr(argv,"_cloud_budget",None),stage=name)
             if pending is not None:
+                if native:pool.suspend()
                 if pending.get("step")!=step: raise RuntimeError("Pending Validation step mismatch")
                 row=validate(
                     model,val_records,peaks,val_fac,device,libs,argv.batch_size,
@@ -1564,7 +1666,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                         stagnant_checks=0
                     else:
                         stagnant_checks+=1
-                stopped_early=(step<max_steps and step>=min_training_steps
+                stopped_early=(not phased and not lite_final and step<max_steps and step>=min_training_steps
                                and stagnant_checks>=3)
                 history.append({
                     "step":step,"mean_ood_macro_f1":score,"profiles":row,
@@ -1579,6 +1681,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                     "last_parent_batch_count":pending["last_parent_batch_count"],
                 })
                 pending=None
+                if native:pool.resume()
                 # Never rank a 10/20/30/40-epoch transient as an HPO winner.
                 if step>=min_training_steps and score>best:
                     best=score;best_step=step
@@ -1597,7 +1700,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                     "trial_validation",name=name,step=step,
                     score=round(score,6),best=round(best,6),
                     stagnant_checks=stagnant_checks,stopped_early=stopped_early,
-                    gpu_seconds=round(time.monotonic()-started,1),
+                    gpu_seconds=round(time.monotonic()-started,1),training_seconds=round(training_seconds,3),
                 )
                 pause_v11_at_safe_boundary(
                     session_deadline,step,last_saved_step,_save_budget_resume,
@@ -1606,14 +1709,22 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                     break
     finally:
         pool.close()
-    result={"status":"completed","name":name,"seed":seed,"architecture":resolve_v11_trial_params(params)["architecture"]+" ResNet-18-GN",
+    result={"status":"completed","name":name,"seed":seed,"architecture":resolve_v11_trial_params(params,allow_matched_erm=allow_erm)["architecture"]+" ResNet-18-GN",
             "parameters":params,"completed_steps":step,"planned_max_steps":max_steps,
             "stopped_early":stopped_early,"best_step":best_step,
-            "best_validation_ood_macro_f1":best,"best_checkpoint_sha256":digest(root/"best.pt"),
+            "best_validation_ood_macro_f1":best,
+            "best_checkpoint_sha256":None if (phased or stage0) and not (root/"best.pt").exists() else digest(root/"best.pt"),
             "last_checkpoint_sha256":digest(root/"last.pt"),
             "validation_unique_parents":len(val_records),"profiles":list(profiles),
-            "gpu_seconds":time.monotonic()-started,
+            "gpu_seconds":time.monotonic()-started,"training_seconds":training_seconds,
             "scope":"fixed simulated Validation only; no Test/RRUFF"}
+    if phased:
+        from hpo_lite_evidence import exact_rung_score
+        if step != limit or pending is not None:
+            raise RuntimeError("Rung was not completely committed")
+        # Current profile names are the frozen IDs consumed by validate().
+        result.update(rung_score=exact_rung_score(history,limit,tuple(profiles)),
+                      contract_sha256=canonical_digest(cfg))
     write_json(final,result)
     return result
 
@@ -1813,6 +1924,8 @@ def estimate_cuifa_hpo_gpu_hours(train_parents_per_second, val_profile_parents_p
 
 def verify_target_stage0_receipt(receipt_file, science_contract, *, expected_host=None, expected_gpu=None):
     """Verify fresh host-specific evidence before any formal GPU stage."""
+    if "native_train_backend" in science_contract:
+        raise RuntimeError("GPU-native Stage0 verification LOCKED pending reviewed evidence schema")
     if not receipt_file:
         raise RuntimeError("HPO BLOCKED: --stage0-receipt required")
     stage_path=Path(receipt_file).expanduser().resolve()
@@ -1936,6 +2049,13 @@ def verify_final_approval(approval_file, receipt_file, recommendation_file, cont
 
 
 def run_pipeline(args):
+    if getattr(args,"train_backend","cpu") in ("gpu-native","gpu-native-gen2"):
+        from native_runner_adapter import require_engineering_only
+        require_engineering_only(args)
+        if args.mode!="plan":
+            raise RuntimeError("Native CLI smoke uses benchmark_gpu_matched.py; formal runner locked")
+        event("PLAN_ONLY",contract=contract(args),note="Native candidate only; no formal execution")
+        return
     if (args.trials<6 or args.trials>12 or args.hpo_steps<1
         or args.confirm_steps<args.hpo_steps or args.final_steps<args.confirm_steps):
         raise ValueError("bounded trials and training steps required")
@@ -2285,10 +2405,19 @@ def main():
                         help="Explicit human HPO approval tied to Stage0 SHA and measured GPU-hour budget")
     parser.add_argument("--final-approval",type=Path,default=None,
                         help="Independent final training approval bound to Stage0, frozen recommendation and contract SHA")
+    parser.add_argument("--train-backend",choices=["cpu","gpu-native"],default="cpu",
+                        help="Native candidate plan only; formal execution locked")
+    parser.add_argument("--native-train-pack",type=Path,default=None)
+    parser.add_argument("--native-source-manifest",type=Path,default=None,
+                        help="Read-only frozen manifest for an isolated engineering worktree")
     args=parser.parse_args()
     if args.mode in ("run", "final", "gradient"):
         from phase2_paired_plan import LEGACY_BLOCK
         parser.error(LEGACY_BLOCK)
+    if args.train_backend=="gpu-native" and args.mode!="plan":
+        parser.error("GPU-native formal runner LOCKED; use isolated engineering benchmark")
+    if args.train_backend=="cpu" and (args.native_train_pack is not None or args.native_source_manifest is not None):
+        parser.error("--native-train-pack requires --train-backend gpu-native")
     if args.execution_target=="local" and args.cloud_budget_config is not None:
         parser.error("Local execution does not accept cloud rental budget")
     if args.mode in ("run", "final") and args.execution_target=="cloud" and args.cloud_budget_config is None:
