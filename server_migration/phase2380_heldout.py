@@ -82,6 +82,7 @@ def rruff_prerequisite(study, contract):
         values = [items[k].get("macro_f1") for k in profiles]
         if (any(type(x) not in (float,int) or not 0<=x<=1 for x in values)
                 or type(score.get("mean_ood_macro_f1")) not in (float,int)
+                or not 0<=score["mean_ood_macro_f1"]<=1
                 or abs(score["mean_ood_macro_f1"] - sum(values)/len(values)) > 1e-12):
             raise RuntimeError("invalid frozen Synthetic Test score summary")
     return digest(path)
@@ -105,9 +106,10 @@ def load_model(study, arm, contract, libs):
     if hashlib.sha256(data).hexdigest() != row["checkpoint_sha256"]:
         raise RuntimeError("checkpoint changed after contract freeze")
     ckpt = torch.load(io.BytesIO(data), map_location="cpu", weights_only=True)
-    if ckpt["step"] != STEPS*row["selected_epoch"] or ckpt["contract"]["paired_arm"] != arm:
-        raise RuntimeError("checkpoint epoch or arm differs from the frozen selection")
     params = runner.v11_architecture_trial_params(row["architecture"],row["lambda_js"])
+    if (ckpt["step"] != STEPS*row["selected_epoch"] or ckpt["contract"]["paired_arm"] != arm
+            or ckpt["contract"].get("params") != params):
+        raise RuntimeError("checkpoint epoch, arm or recipe differs from the frozen selection")
     model = model_cls(runner.v11_model_config(params,config_cls,allow_matched_erm=(arm == "erm")))
     model.load_state_dict(ckpt["model"],strict=True)
     return model
