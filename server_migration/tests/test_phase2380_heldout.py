@@ -71,3 +71,24 @@ def test_score_exports_two_fixture_arms_and_refuses_replay(tmp_path,monkeypatch)
     assert result["scores"]["js"]["macro_f1"]==0.8 and result["paired_js_minus_erm"]["macro_f1"]==0.1
     with pytest.raises(FileExistsError):
         heldout.run(tmp_path,args)
+
+
+def test_real_model_config_and_two_frozen_torch_checkpoints(tmp_path):
+    import one_click_v11 as runner
+    libs=runner.ctx_libraries()
+    _,torch,_,_,_,_,_,Model,Config,_,_=libs
+    contract={"arms":{}}
+    for arm,weight in (("js",12.0),("erm",0.0)):
+        params=runner.v11_architecture_trial_params("A0",weight)
+        model=Model(runner.v11_model_config(params,Config,allow_matched_erm=(arm=="erm")))
+        dest=tmp_path/"trials"/("paired_"+arm)/"best.pt"
+        dest.parent.mkdir(parents=True)
+        torch.save({"model":model.state_dict(),"step":50*heldout.STEPS,
+                    "contract":{"paired_arm":arm}},dest)
+        contract["arms"][arm]={"architecture":"A0","lambda_js":weight,"selected_epoch":50,
+                              "checkpoint_sha256":digest(dest)}
+        import gc
+        del model
+        gc.collect()
+        loaded=heldout.load_model(tmp_path,arm,contract,libs)
+        assert type(loaded) is Model
