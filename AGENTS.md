@@ -63,6 +63,17 @@ This standing principle complements UNDERSTAND → PLAN → EXECUTE in `docs/RES
 - Infer discussion versus bounded execution from the owner request. Complete authorized implementation, debugging and verification without asking about routine substeps; retain all scientific, evidence, budget and execution gates. Report material exceptions and results, not repetitive waiting notices. A completed discussion or deferred task need not create another experiment.
 - Keep one main working directory; store completed collaboration material and historical local receipts inside the ignored local area, not in additional sibling folders or the public repository. Preserve existing historical commits and files rather than merging obsolete research plans or confidential collaboration data into main. Do not create new persistent worktrees by default.
 
+## Long-horizon autonomous execution and termination (2026-12-05, owner-confirmed)
+
+For authorized research, coding, debugging, testing and local computation:
+
+- Default to continuous execution rather than progress-only reporting. After each successful tool call, determine and execute the next authorized step.
+- Monitor long-running processes using process state, logs and result files. Fix independently resolvable errors and revalidate.
+- Intermediate success, a running process, or a single tool wait timeout is not task completion. Progress updates do not end execution; continue when the runtime permits.
+- End only when the task is complete, a genuine unresolved blocker exists, an explicit resource limit is reached, or a material owner decision is required. Do not require repeated continue or take-over prompts for routine steps.
+- If platform or tool limits prevent continuation, preserve completed steps, current state, remaining steps and a concrete recovery entry point; report the actual blocker and never represent unfinished work as complete. Do not claim unattended background monitoring unless an actual supported execution mechanism has been started.
+- Preserve scientific integrity, budget and formal experiment authorization boundaries; do not expand scope or bypass gates.
+
 ## Minimal operating protocol
 
 - Before pushing changes to main, run the dependency-free public-report preflight against the exact commit: `python scripts/check_public_report_preflight.py --ref HEAD`. The local pre-push hook (`.githooks/pre-push`) enforces this for main when installed; remote/API writers must perform equivalent commit validation. Never automatically add unreviewed reports to the allowlist. Retain all normal CI checks and run affected offline tests before pushing.
