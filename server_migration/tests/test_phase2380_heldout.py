@@ -43,12 +43,22 @@ def test_same_pair_required_before_rruff(tmp_path):
     out=tmp_path/"heldout_paired380"/"synthetic_test"
     out.mkdir(parents=True)
     p=out/"score.json"
+    profiles=heldout.load_plan()["pair"]["validation_profiles"]
+    cc=dict(c,domain="synthetic_test",n=23245,profiles=profiles)
+    auth=out/"approval.json"
+    auth.write_text(json.dumps(approval(cc,{})))
+    publish(out/"contract.json",cc)
+    score=dict(profiles={k:{"macro_f1":0.5} for k in profiles},mean_ood_macro_f1=0.5)
     row=dict(c,schema=heldout.SCORE_SCHEMA,status="complete",domain="synthetic_test",n=23245,
-             approval_sha256="f"*64,contract_sha256="0"*64,scores={"js":{},"erm":{}})
+             approval_sha256=digest(auth),contract_sha256=canonical(cc),
+             scores={"js":score,"erm":score},heldout_accessed=True)
     publish(p,row)
     assert heldout.rruff_prerequisite(tmp_path,c)==digest(p)
     with pytest.raises(RuntimeError,match="same-pair"):
         heldout.rruff_prerequisite(tmp_path,dict(c,training_source="2"*64))
+    auth.write_text(auth.read_text()+" ")
+    with pytest.raises(RuntimeError,match="same-pair"):
+        heldout.rruff_prerequisite(tmp_path,c)
 
 
 def test_score_exports_two_fixture_arms_and_refuses_replay(tmp_path,monkeypatch):

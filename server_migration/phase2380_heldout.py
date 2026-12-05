@@ -59,14 +59,31 @@ def pair_contract(study, domain):
 def rruff_prerequisite(study, contract):
     path = study / "heldout_paired380" / "synthetic_test" / "score.json"
     row = read(path)
+    test_contract = read(path.parent/"contract.json")
+    raw_approval = (path.parent/"approval.json").read_bytes()
+    authorize(test_contract,json.loads(raw_approval),{})
     keys = ("training_source", "training_identity_sha256", "validation_export_sha256", "arms")
+    profiles = load_plan()["pair"]["validation_profiles"]
     if (row.get("schema") != SCORE_SCHEMA or row.get("status") != "complete"
             or row.get("domain") != "synthetic_test" or row.get("n") != 23245
-            or not SHA.fullmatch(row.get("approval_sha256", ""))
-            or not SHA.fullmatch(row.get("contract_sha256", ""))
+            or row.get("heldout_accessed") is not True
+            or test_contract.get("domain") != "synthetic_test" or test_contract.get("n") != 23245
+            or test_contract.get("profiles") != profiles
+            or row.get("approval_sha256") != hashlib.sha256(raw_approval).hexdigest()
+            or row.get("contract_sha256") != canonical(test_contract)
             or set(row.get("scores",{})) != set(ARMS)
-            or any(row.get(k) != contract[k] for k in keys)):
+            or any(row.get(k) != contract[k] or test_contract.get(k) != contract[k] for k in keys)):
         raise RuntimeError("same-pair authorized Synthetic Test must finish before RRUFF")
+    for arm in ARMS:
+        score = row["scores"][arm]
+        items = score.get("profiles",{})
+        if set(items) != set(profiles):
+            raise RuntimeError("complete six-profile Synthetic Test required for RRUFF")
+        values = [items[k].get("macro_f1") for k in profiles]
+        if (any(type(x) not in (float,int) or not 0<=x<=1 for x in values)
+                or type(score.get("mean_ood_macro_f1")) not in (float,int)
+                or abs(score["mean_ood_macro_f1"] - sum(values)/len(values)) > 1e-12):
+            raise RuntimeError("invalid frozen Synthetic Test score summary")
     return digest(path)
 
 
@@ -146,7 +163,7 @@ def run(study, args):
         raise RuntimeError("no completed training study; held-out remains locked")
     with process_lock(study/".paired380.lock"):
         contract = pair_contract(study,args.domain)
-        proof = {}
+        proof, proof_bytes = {},{}
         if args.domain == "rruff_cu1011":
             for key,path in (("measurement_provenance",args.provenance),("label_exceptions",args.labels)):
                 if path is None:
@@ -157,6 +174,7 @@ def run(study, args):
                         or not all(value.get(k) for k in ("owner","date","disposition"))):
                     raise ValueError("invalid RRUFF owner gate: "+key)
                 proof[key]=hashlib.sha256(raw_proof).hexdigest()
+                proof_bytes[key]=raw_proof
             if args.manifest is None or args.inputs is None:
                 raise ValueError("manifest and frozen inputs paths are required")
         raw_approval = args.approval.read_bytes()
@@ -166,6 +184,11 @@ def run(study, args):
         approval_sha = hashlib.sha256(raw_approval).hexdigest()
         publish(dest/"inference_started.json",dict(approval_sha256=approval_sha,contract_sha256=canonical(contract)))
         publish(dest/"contract.json",contract)
+        with (dest/"approval.json").open("xb") as stream:
+            stream.write(raw_approval)
+        for name,raw in proof_bytes.items():
+            with (dest/(name+".json")).open("xb") as stream:
+                stream.write(raw)
         libs = runner.ctx_libraries()
         np,torch,*_ = libs
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
