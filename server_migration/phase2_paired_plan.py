@@ -40,20 +40,40 @@ def load_plan():
     return p
 
 
-def budget_hours(train_rate, validation_rate, *, include_reserve_scenario=False):
-    """Uniform-rate planning only; ERM rate is a proxy until measured."""
+def budget_hours(js_rate, erm_rate, validation_rate, *, include_reserve_scenario=False):
+    """Conservative planning from separate measured JS/ERM and Validation rates."""
     if any(type(x) not in (float, int) or not math.isfinite(x) or x <= 0
-           for x in (train_rate, validation_rate)):
-        raise ValueError("finite positive rates required")
+           for x in (js_rate, erm_rate, validation_rate)):
+        raise ValueError("finite positive JS, ERM and Validation rates required")
     p = load_plan()
     pair, e = p["pair"], p["epochs"]
-    n = e["max_with_reserve" if include_reserve_scenario else "base"]
-    passes = n // pair["early_stop"]["validation_interval_epochs"]
-    return dict(epochs=n, validation_passes=passes,
+    val_interval = pair["early_stop"]["validation_interval_epochs"]
+    hpo_passes=0
+    previous=0
+    for target,candidates in p["hpo"]["rungs"]:
+        hpo_passes+=candidates*((target-previous)//val_interval)
+        previous=target
+    val_passes=hpo_passes+2*(e["js"]//val_interval)
+    hpo_epochs=e["hpo"]
+    training_seconds = (
+        (hpo_epochs + e["js"]) * pair["train_parents"] / js_rate
+        + e["erm"] * pair["train_parents"] / erm_rate
+    )
+    validation_passes = val_passes
+    epochs = e["base"]
+    if include_reserve_scenario:
+        reserve_epochs = e["reserve"]
+        epochs += reserve_epochs
+        reserve_pair_epochs = reserve_epochs
+        training_seconds += reserve_pair_epochs * pair["train_parents"] / min(js_rate, erm_rate)
+        validation_passes += reserve_epochs // val_interval
+    return dict(epochs=epochs, validation_passes=validation_passes,
                 includes_reserve_epochs=include_reserve_scenario,
+                train_rates_parents_per_second={"js_conservative":js_rate,"erm_measured":erm_rate},
+                validation_rate_profile_parent_pairs_per_second=validation_rate,
                 estimated_hours_with_30pct_reserve=1.30/3600*(
-                    n*pair["train_parents"]/train_rate +
-                    passes*len(pair["validation_profiles"])*pair["validation_parents"]/validation_rate))
+                    training_seconds +
+                    validation_passes*len(pair["validation_profiles"])*pair["validation_parents"]/validation_rate))
 
 
 def paired_receipt_is_matched(js, erm):
@@ -157,16 +177,18 @@ def reserve_recommendation(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--train-rate", type=float)
+    parser.add_argument("--js-rate", type=float)
+    parser.add_argument("--erm-rate", type=float)
     parser.add_argument("--val-rate", type=float)
     parser.add_argument("--reserve-scenario", action="store_true")
     a = parser.parse_args()
-    if a.train_rate is None and a.val_rate is None and not a.reserve_scenario:
+    supplied=(a.js_rate,a.erm_rate,a.val_rate)
+    if all(x is None for x in supplied) and not a.reserve_scenario:
         value = load_plan()
-    elif a.train_rate is not None and a.val_rate is not None:
-        value = budget_hours(a.train_rate, a.val_rate, include_reserve_scenario=a.reserve_scenario)
+    elif all(x is not None for x in supplied):
+        value = budget_hours(a.js_rate,a.erm_rate,a.val_rate,include_reserve_scenario=a.reserve_scenario)
     else:
-        parser.error("budget estimate requires both throughput rates")
+        parser.error("budget estimate requires JS, ERM, and Validation throughput rates")
     print(json.dumps(value, indent=2, ensure_ascii=False))
 
 

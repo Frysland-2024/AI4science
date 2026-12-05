@@ -12,7 +12,8 @@ import numpy as np
 import torch
 from xrd_robustness.gpu_renderer_v11 import finish_view_fast
 from xrd_robustness.gpu_renderer_v11_cuda import render_cuda_batch,VirtualGridLimitExceeded
-from xrd_robustness.packed_peak_store import prepare_packed_view,_load_source
+from xrd_robustness.packed_peak_store import prepare_packed_view
+from packed_cpu_fallback import render_packed_cpu_batch
 
 
 class GpuNativeTrainPipeline:
@@ -24,6 +25,19 @@ class GpuNativeTrainPipeline:
         self.stream=torch.cuda.Stream(device=self.device)
         self.lock=Lock()
         self.memory_bound_cpu_fallbacks=0
+
+    def render_cpu_fallback(self,rows,epoch,step):
+        """Replay the exact Train views from the hash-verified pack on CPU."""
+        rows=tuple(rows)
+        result=render_packed_cpu_batch(self.factory,self.store,rows,self.config,
+                                       epoch=epoch,step=step)
+        self.memory_bound_cpu_fallbacks+=1
+        print("NATIVE_MEMORY_BOUND_CPU_FALLBACK",json.dumps(
+            {"step":step,"epoch":epoch,"parents":len(rows),
+             "count":self.memory_bound_cpu_fallbacks,
+             "source_sha256":{r.material_id:self.store.index[r.material_id]["source_sha256"]
+                              for r in rows}}),flush=True)
+        return result
 
     def render(self,rows,epoch,step):
         rows=tuple(rows)
@@ -42,23 +56,10 @@ class GpuNativeTrainPipeline:
                     raw=render_cuda_batch(views,self.config,device=self.device,
                             precision="float64",max_elements=self.max_elements).cpu().numpy()
             except VirtualGridLimitExceeded:
-                # Rare valid large geometry: rerender the whole batch with the
-                # original reference path and exact same contexts. Do not catch
-                # malformed geometry, CUDA errors, or any other exceptions.
-                pairs=[]
-                for r in rows:
-                    table,source_sha=_load_source(r.peak_table_path)
-                    if source_sha!=self.store.index[r.material_id]["source_sha256"]:
-                        raise RuntimeError("CPU fallback source hash mismatch")
-                    pairs.append(self.factory.make_pair_from_peaks(table,material_id=r.material_id,
-                            split="train",epoch=epoch,global_step=step,profile="train"))
-                self.memory_bound_cpu_fallbacks+=1
-                print("NATIVE_MEMORY_BOUND_CPU_FALLBACK",json.dumps(
-                    {"step":step,"epoch":epoch,"parents":len(rows),
-                     "count":self.memory_bound_cpu_fallbacks}),flush=True)
-                return (np.stack([pair.first.xrd for pair in pairs]),
-                        np.stack([pair.second.xrd for pair in pairs]),
-                        np.asarray([r.label for r in rows],dtype=np.int64))
+                # A valid large geometry can exceed the bounded CUDA grid.
+                # Replay the exact packed views through the original CPU TCH
+                # renderer; do not catch malformed geometry or CUDA failures.
+                return self.render_cpu_fallback(rows,epoch,step)
             finished=np.stack([finish_view_fast(a,v) for a,v in zip(raw,views,strict=True)])
             n=len(rows)
             return finished[:n],finished[n:],np.asarray([r.label for r in rows],dtype=np.int64)

@@ -1,8 +1,8 @@
 """Replay and ledger driver; module has no executable training entry point."""
 from hashlib import sha256
 from pathlib import Path
-import os
 
+from cross_process_lock import process_lock
 from hpo_lite_4x2 import next_stage
 from hpo_lite_evidence import append_result, exact_rung_score, read_ledger
 
@@ -13,10 +13,8 @@ def replay(root, source_sha256, guarded_backend, *, max_new_receipts=None):
         raise ValueError("invalid receipt cap")
     lock=root/"study.lock"
     ledger=root/"ledger.json"
-    with lock.open("x",encoding="ascii") as stream:
-        stream.write(str(os.getpid()))
     new=0
-    try:
+    with process_lock(lock):
         while True:
             history=read_ledger(ledger,source_sha256)
             plan=next_stage(history)
@@ -28,8 +26,6 @@ def replay(root, source_sha256, guarded_backend, *, max_new_receipts=None):
                 raise ValueError("backend receipt does not match scheduled job")
             append_result(ledger,source_sha256,result)
             new+=1
-    finally:
-        lock.unlink()
 
 def run_cpu_fixture(root, *, max_new_receipts=None):
     root=Path(root)

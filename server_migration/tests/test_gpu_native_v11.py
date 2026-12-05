@@ -12,6 +12,7 @@ from xrd_robustness.gpu_renderer_v11 import (PreparedView,prepare_view,render_ra
     finish_view,finish_view_fast)
 from xrd_robustness.gpu_renderer_v11_cuda import render_cuda_batch
 from xrd_robustness.packed_peak_store import pack_train,PackedTrainStore,prepare_packed_view
+from packed_cpu_fallback import render_packed_cpu_batch
 from xrd_robustness.simulator_v11 import render_tch_pseudo_voigt_peaks
 from xrd_robustness.simulator import SimulationGrid
 from xrd_robustness.simulation_interfaces import PeakTable
@@ -68,6 +69,56 @@ def test_finish_and_packed_parameters(tmp_path):
     with (pack/"positions.bin").open("r+b") as f:f.write(b"bad")
     with pytest.raises(ValueError,match="Corrupt"):
         PackedTrainStore(pack)
+
+def test_packed_cpu_fallback_matches_original_pair(tmp_path):
+    cfg,factory,table=fixture()
+    manifest=tmp_path/"training_records.v1.jsonl"
+    manifest.write_text('{"split":"train"}\n')
+    source=tmp_path/"train"/"fixture.npz"
+    source.parent.mkdir()
+    np.savez(source,**{key:getattr(table,key) for key in
+        ("positions","intensities","hkls","multiplicities","reciprocal_vectors","reflection_peak_indices")})
+    record=PeakRecord("fixture",2,"train",source)
+    pack=tmp_path/"packed"
+    pack_train([record],pack,manifest)
+    store=PackedTrainStore(pack)
+    for step in (0,7):
+        first,second,labels=render_packed_cpu_batch(
+            factory,store,[record],cfg["line_profile"],epoch=0,step=step)
+        reference=factory.make_pair_from_peaks(table,material_id="fixture",split="train",
+            epoch=0,global_step=step,profile="train")
+        np.testing.assert_array_equal(labels,np.array([2],dtype=np.int64))
+        np.testing.assert_array_equal(first[0],reference.first.xrd)
+        np.testing.assert_array_equal(second[0],reference.second.xrd)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(),reason="CUDA required")
+def test_gen2_grid_overflow_uses_exact_packed_cpu_fallback(tmp_path):
+    cfg,factory,table=fixture()
+    manifest=tmp_path/"training_records.v1.jsonl"
+    manifest.write_text('{"split":"train"}\n')
+    source=tmp_path/"train"/"fixture.npz"
+    source.parent.mkdir()
+    np.savez(source,**{key:getattr(table,key) for key in
+        ("positions","intensities","hkls","multiplicities","reciprocal_vectors","reflection_peak_indices")})
+    record=PeakRecord("fixture",2,"train",source)
+    pack=tmp_path/"packed"
+    pack_train([record],pack,manifest)
+    store=PackedTrainStore(pack)
+    from gen2_physical import ParallelPhysicalPipeline
+    pipeline=ParallelPhysicalPipeline(factory,store,cfg["line_profile"],workers=1,
+                                      max_elements=4096,tail=True)
+    try:
+        actual=pipeline.render([record],0,7)
+    finally:
+        pipeline.close()
+    reference=factory.make_pair_from_peaks(table,material_id="fixture",split="train",
+        epoch=0,global_step=7,profile="train")
+    assert pipeline.memory_bound_cpu_fallbacks==1
+    np.testing.assert_array_equal(actual[0].cpu().numpy()[0],reference.first.xrd)
+    np.testing.assert_array_equal(actual[1].cpu().numpy()[0],reference.second.xrd)
+    np.testing.assert_array_equal(actual[2].cpu().numpy(),np.array([2],dtype=np.int64))
+
 
 def synthetic_views():
     return [PreparedView(np.array([9.99,25.01,35.437,79.98,80.01]),

@@ -10,7 +10,8 @@ import time as ticks
 
 OPEN,CLOSE=time(1),time(11)
 DRAIN=timedelta(minutes=2)
-POLICY="hpo-lite-local-01-11-with-drain-v1"
+POLICY="hpo-lite-local-01-11-with-drain-v2-heartbeat"
+HEARTBEAT_SECONDS=5.0
 
 class NoNightWindow(Exception):
     """Clean no-start: outside window, on battery, or no remaining budget."""
@@ -39,8 +40,9 @@ class OffPeakBudget:
     """Construct only while holding the one-writer campaign lock.
 
     Reserve at most the remaining active portion of the current night before
-    work begins. On clean exit refund the unused part. After a hard loss, charge
-    the unresolved reservation conservatively (never bill daytime) and log it.
+    work begins. Durable heartbeats record actual active time; after a hard
+    loss, add only the last measured interval plus a bounded heartbeat tail.
+    Offline time is never charged.
     """
     def __init__(self,path,hours,approval_sha,*,wall=local_now,mono=ticks.monotonic,ac=windows_ac):
         now=wall()
@@ -55,6 +57,7 @@ class OffPeakBudget:
         self.path=Path(path)
         self.wall,self.mono,self.ac=wall,mono,ac
         self.start_wall,self.start_mono=now,mono()
+        self._last_heartbeat=0.0
         self.reason=None
         cap=hours*3600
         if self.path.exists():
@@ -71,11 +74,19 @@ class OffPeakBudget:
             raise ValueError("invalid durable budget state")
         active=self.data["active"]
         if active is not None:
-            stale=active["reserved_seconds"]
-            if type(stale) not in (int,float) or not math.isfinite(stale) or not 0<stale<=cap-used:
-                raise ValueError("invalid surviving reservation")
-            self.data["used_seconds"]+=stale
-            self.data["history"].append(dict(active,charged_seconds=stale,reason="prior_exit_unverified"))
+            observed=active.get("elapsed_seconds")
+            tail=active.get("uncertain_tail_upper_bound_seconds")
+            reserved=active.get("reserved_seconds")
+            if (type(reserved) not in (int,float) or not math.isfinite(reserved) or not 0<reserved<=cap-used
+                    or type(observed) not in (int,float) or not math.isfinite(observed) or not 0<=observed<=reserved
+                    or type(tail) not in (int,float) or not math.isfinite(tail) or not 0<=tail<=HEARTBEAT_SECONDS
+                    or observed+tail>reserved+1e-6 or used+observed+tail>cap+1e-6):
+                raise ValueError("invalid surviving heartbeat reservation")
+            charged=observed+tail
+            self.data["used_seconds"]+=charged
+            self.data["history"].append(dict(active,observed_active_seconds=observed,
+                unverified_tail_upper_bound_seconds=tail,charged_seconds=charged,
+                reason="prior_exit_unverified"))
             self.data["active"]=None
             self._persist()
         remaining=cap-self.data["used_seconds"]
@@ -84,7 +95,9 @@ class OffPeakBudget:
         self.cutoff=bounds(now)[1]-DRAIN
         self.reserved=min(remaining,(self.cutoff-now).total_seconds())
         self.data["active"]=dict(start=now.isoformat(),window_cutoff=self.cutoff.isoformat(),
-                                 reserved_seconds=self.reserved)
+                                 reserved_seconds=self.reserved,elapsed_seconds=0.0,
+                                 uncertain_tail_upper_bound_seconds=min(HEARTBEAT_SECONDS,self.reserved),
+                                 heartbeat_wall=now.isoformat())
         self._persist()
         self._closed=False
 
@@ -116,6 +129,14 @@ class OffPeakBudget:
             self.reason="window_closed"
         elif elapsed>=self.reserved:
             self.reason="budget_exhausted"
+        if elapsed-self._last_heartbeat>=HEARTBEAT_SECONDS:
+            observed=min(elapsed,self.reserved)
+            tail=min(HEARTBEAT_SECONDS,max(0.0,self.reserved-observed))
+            active=self.data["active"]
+            active.update(elapsed_seconds=observed,uncertain_tail_upper_bound_seconds=tail,
+                          heartbeat_wall=now.isoformat())
+            self._persist()
+            self._last_heartbeat=elapsed
         return self.reason is not None
 
     def request_stop(self,stage):
@@ -129,7 +150,9 @@ class OffPeakBudget:
             elapsed=self.reserved
         charged=min(self.reserved,elapsed)
         self.data["used_seconds"]+=charged
-        self.data["history"].append(dict(self.data["active"],reason=reason,charged_seconds=charged))
+        self.data["history"].append(dict(self.data["active"],reason=reason,
+            observed_active_seconds=charged,unverified_tail_upper_bound_seconds=0.0,
+            charged_seconds=charged))
         self.data["active"]=None
         self._persist()
         self._closed=True

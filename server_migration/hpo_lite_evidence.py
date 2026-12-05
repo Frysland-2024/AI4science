@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
+from cross_process_lock import process_lock
 from hpo_lite_4x2 import next_stage
 
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -70,30 +71,27 @@ def read_ledger(path, source_sha256):
 def append_result(path, source_sha256, row):
     path = Path(path)
     lock = path.with_name(path.name + ".lock")
-    # Exclusive writer; orphan lock requires explicit inspection, never blind clearing.
-    with lock.open("x", encoding="ascii") as stream:
-        stream.write(str(os.getpid()))
     scratch = None
-    try:
-        rows = read_ledger(path, source_sha256)
-        for existing in rows:
-            if (existing["candidate"], existing["target"]) == (row["candidate"], row["target"]):
-                if existing != row:
-                    raise ValueError("conflicting completion")
-                return False
-        rows.append(row)
-        next_stage(rows)
-        _validate_checkpoint(path, row)
-        with NamedTemporaryFile(dir=path.parent, prefix=path.name+".", suffix=".partial",
-                                mode="w", encoding="utf-8", delete=False) as stream:
-            scratch = Path(stream.name)
-            json.dump(dict(schema=SCHEMA, source_sha256=source_sha256, rows=rows),
-                      stream, allow_nan=False, sort_keys=True)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(scratch,path)
-        return True
-    finally:
-        if scratch is not None:
-            scratch.unlink(missing_ok=True)
-        lock.unlink()
+    with process_lock(lock):
+        try:
+            rows = read_ledger(path, source_sha256)
+            for existing in rows:
+                if (existing["candidate"], existing["target"]) == (row["candidate"], row["target"]):
+                    if existing != row:
+                        raise ValueError("conflicting completion")
+                    return False
+            rows.append(row)
+            next_stage(rows)
+            _validate_checkpoint(path, row)
+            with NamedTemporaryFile(dir=path.parent, prefix=path.name+".", suffix=".partial",
+                                    mode="w", encoding="utf-8", delete=False) as stream:
+                scratch = Path(stream.name)
+                json.dump(dict(schema=SCHEMA, source_sha256=source_sha256, rows=rows),
+                          stream, allow_nan=False, sort_keys=True)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(scratch,path)
+            return True
+        finally:
+            if scratch is not None:
+                scratch.unlink(missing_ok=True)

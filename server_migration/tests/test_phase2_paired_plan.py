@@ -24,12 +24,14 @@ def test_380_is_the_only_base_and_reserve_is_disabled():
 
 
 def test_budget_does_not_include_disabled_reserve():
-    base = budget_hours(500, 2000)
+    base = budget_hours(500, 450, 2000)
     assert base["epochs"] == 380 and base["validation_passes"] == 38
     assert base["includes_reserve_epochs"] is False
-    assert budget_hours(500, 2000, include_reserve_scenario=True)["epochs"] == 580
+    reserve=budget_hours(500,450,2000,include_reserve_scenario=True)
+    assert reserve["epochs"] == 580 and reserve["validation_passes"]==58
+    assert reserve["estimated_hours_with_30pct_reserve"]>base["estimated_hours_with_30pct_reserve"]
     with pytest.raises(ValueError):
-        budget_hours(float("nan"), 2000)
+        budget_hours(float("nan"), 450, 2000)
 
 
 @pytest.mark.parametrize("diffs,expected", [

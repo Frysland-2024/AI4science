@@ -1436,13 +1436,20 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     lite_hpo = trial_mode == "paired380_hpo"
     lite_final = trial_mode == "paired380_final"
     engineering = trial_mode == "paired380_engineering"
+    rate_probe = trial_mode == "paired380_rate_probe"
     stage0 = trial_mode == "stage0"
-    paired = lite_final or engineering
+    paired = lite_final or engineering or rate_probe
     allow_erm = paired and getattr(argv,"paired_arm",None)=="erm"
-    if (lite_hpo or lite_final or engineering) and (not phased or not native):
+    if (lite_hpo or lite_final or engineering or rate_probe) and (not phased or not native):
         raise RuntimeError("V11 paired 380 requires a scoped native segment")
     if phased:
-        if stage0 or engineering:
+        if rate_probe:
+            unit=getattr(argv,"stage0_rung_unit_steps",None)
+            if type(unit) is not int or unit!=256 or name!="gpu_micro_smoke":
+                raise RuntimeError("Invalid bounded ERM throughput probe")
+            horizons=unit
+            limits=(unit,)
+        elif stage0 or engineering:
             unit = getattr(argv, "stage0_rung_unit_steps", None)
             if type(unit) is not int or not 4 <= unit <= 16 or name != "gpu_micro_smoke":
                 raise RuntimeError("Invalid disposable Stage 0 rung unit")
@@ -1452,7 +1459,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
             unit = 10 * ((len(train_records)+argv.batch_size-1)//argv.batch_size)
             horizons = (10 if lite_final else 5) * unit
             limits = tuple(range(unit,11*unit,unit)) if lite_final else (unit, 2*unit, 5*unit)
-        if not (lite_hpo or lite_final or engineering or stage0) or ((max_steps, argv.eval_every) != (horizons,unit)
+        if not (lite_hpo or lite_final or engineering or rate_probe or stage0) or ((max_steps, argv.eval_every) != (horizons,unit)
                 or type(limit) is not int or limit not in limits):
             raise RuntimeError("Invalid fixed segment identity")
     cfg={"params":params,"seed":seed,"max_steps":max_steps,"batch_size":argv.batch_size,
@@ -1525,7 +1532,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     n=len(train_records)
     # Count *complete parent epochs*, never absolute tiny-step proxies.
     steps_per_parent_epoch=(n+argv.batch_size-1)//argv.batch_size
-    min_training_steps=(unit if (stage0 and phased) else 2*unit if engineering else
+    min_training_steps=(unit if ((stage0 or rate_probe) and phased) else 2*unit if engineering else
                         (10 if lite_hpo else 50)*steps_per_parent_epoch)
     meaningful_best=-math.inf
     stagnant_checks=0
@@ -1567,6 +1574,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
     next_submit=step
     last_saved_step=step
     last_committed_rng_state=rng.bit_generator.state
+    training_seconds=0.0
     try:
         while not stopped_early and (step<limit or pending is not None):
             def _save_budget_resume():
@@ -1580,6 +1588,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                 session_deadline,step,last_saved_step,_save_budget_resume,
                 cloud_budget=getattr(argv,"_cloud_budget",None), stage=name)
             if pending is None:
+                update_started=time.monotonic()
                 # CPU prepares upcoming spectra while GPU trains on the first
                 # submitted step. Only the MAIN process advances the sampling RNG.
                 next_submit=enqueue_train_lookahead(
@@ -1624,6 +1633,13 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                         loss_fn=loss_js,torch=torch,F=F,amp=use_amp,
                     )
                 step+=1
+                training_seconds+=time.monotonic()-update_started
+                if step%steps_per_parent_epoch==0 and not validation_pending(step,limit,argv.eval_every,history):
+                    save_trial_checkpoint(resume,model=model,optimizer=optimizer,step=step,best=best,
+                        best_step=best_step,numpy_rng_state=last_committed_rng_state,
+                        history=history,contract=cfg,device=device,torch=torch,pending_validation=None)
+                    last_saved_step=step
+                    event("epoch_recovery_checkpoint",name=name,step=step)
                 if validation_pending(step,limit,argv.eval_every,history):
                     pending={"step":step,"train_last_loss":float(loss),"last_ce":float(ce),
                              "last_js":float(js),"lr":optimizer.param_groups[0]["lr"],
@@ -1684,7 +1700,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
                     "trial_validation",name=name,step=step,
                     score=round(score,6),best=round(best,6),
                     stagnant_checks=stagnant_checks,stopped_early=stopped_early,
-                    gpu_seconds=round(time.monotonic()-started,1),
+                    gpu_seconds=round(time.monotonic()-started,1),training_seconds=round(training_seconds,3),
                 )
                 pause_v11_at_safe_boundary(
                     session_deadline,step,last_saved_step,_save_budget_resume,
@@ -1700,7 +1716,7 @@ def trial_run(name,params,seed,max_steps,study_dir,train_records,val_records,pea
             "best_checkpoint_sha256":None if (phased or stage0) and not (root/"best.pt").exists() else digest(root/"best.pt"),
             "last_checkpoint_sha256":digest(root/"last.pt"),
             "validation_unique_parents":len(val_records),"profiles":list(profiles),
-            "gpu_seconds":time.monotonic()-started,
+            "gpu_seconds":time.monotonic()-started,"training_seconds":training_seconds,
             "scope":"fixed simulated Validation only; no Test/RRUFF"}
     if phased:
         from hpo_lite_evidence import exact_rung_score

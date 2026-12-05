@@ -43,5 +43,5 @@ class ParallelPhysicalPipeline(GpuNativeTrainPipeline):
                 return tuple(torch.from_numpy(x).pin_memory() for x in
                     (finished[:n],finished[n:],np.asarray([r.label for r in rows],dtype=np.int64)))
         except VirtualGridLimitExceeded:
-            pair=super().render(rows,epoch,step)
+            pair=self.render_cpu_fallback(rows,epoch,step)
             return tuple(torch.from_numpy(x).pin_memory() for x in pair)
