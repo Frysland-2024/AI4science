@@ -7,7 +7,7 @@
 
 **2026-11-03 presentation style + expanded model-variant library:** [RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md](RRUFF_ZERO_SHOT_MODEL_COMPARISON_LIBRARY_20261103.md) (user-approved AlphaDiffract Table-1 minimalist dark presentation reference; Vecsei 2019 Dense/CNN; Choudhary 2025 DGPT-formula; SimXRD Table-5 same-paper architectures). This comparison expansion does **not** change the grading tiers. Source SVG: [assets/alpha_diffract_2026_table1_style_reference.svg](assets/alpha_diffract_2026_table1_style_reference.svg).
 
-**2026-12-04 owner decision supersedes the multi-outcome execution scope below:** Phase 2 requires only the final scaled JS model versus published real-XRD methods. Top-1 zero-shot RRUFF Accuracy is the headline; Macro-F1/ECE from the same predictions are supporting diagnostics. No mandatory ERM, V9-vs-V11 comparison experiment, or independent data-efficiency sweep. V11 matched ERM is an optional internal supplement if surplus compute and separate approval permit before locked scoring; not a required literature competitor or completion gate. Historical tiers remain literature context, not matched-test rankings or automatic acceptance thresholds. See [current plan](CURRENT_STATE.md).
+**Current scope (2026-12-05):** the [380+200 paired plan](CURRENT_STATE.md) requires a matched V11 JS/ERM pair in addition to the real-PXRD literature comparison. Experimental zero-shot Accuracy remains the literature headline; Macro-F1 and ECE are supporting metrics. Reserve decisions use simulated Validation only and must be frozen before independent scoring. Historic tiers, splits and scores below remain reference evidence and not launch instructions.
 
 ## HISTORICAL ACCEPTANCE SCORECARD — owner decision, 2026-11-03
 

@@ -2,7 +2,7 @@
 """Portable V11/154975 PXRD ResNet + Dynamic JS focused science pipeline.
 
 No locked Test/RRUFF access; old-data V10 supervisor is deliberately not used.
-Use plan/smoke locally, and --mode run only on a CUDA Linux machine.
+Legacy runner diagnostic only. Current formal execution is locked; see phase2_campaign.py --plan.
 """
 from __future__ import annotations
 import argparse
@@ -1989,7 +1989,7 @@ def run_pipeline(args):
     elif args.mode=="run":
         write_json(contract_file,c)
     if args.mode=="plan":
-        event("PLAN_ONLY",contract=c,cache_root=str(XRD/"data/merged_154975_v11"),
+        event("PLAN_ONLY",contract=c,scope="historical_runner_diagnostic; current 380 plan: phase2_campaign.py --plan",cache_root=str(XRD/"data/merged_154975_v11"),
               note="No GPU training or trial created. Unzip full caches and verify hashes before run.")
         return
     final_context=None
@@ -2286,6 +2286,9 @@ def main():
     parser.add_argument("--final-approval",type=Path,default=None,
                         help="Independent final training approval bound to Stage0, frozen recommendation and contract SHA")
     args=parser.parse_args()
+    if args.mode in ("run", "final", "gradient"):
+        from phase2_paired_plan import LEGACY_BLOCK
+        parser.error(LEGACY_BLOCK)
     if args.execution_target=="local" and args.cloud_budget_config is not None:
         parser.error("Local execution does not accept cloud rental budget")
     if args.mode in ("run", "final") and args.execution_target=="cloud" and args.cloud_budget_config is None:

@@ -1,5 +1,13 @@
 # Project History — Public Research Timeline
 
+## 2026-12-05 — Phase 2 paired base and conditional reserve (owner-authorized plan change only)
+
+- Replace the historical mandatory 480 (180+3×100 JS) with 380 (180 JS HPO + 100 JS + 100 same-seed Dynamic ERM); a separate off-by-default 200 reserve has no preassigned queues and needs later authorization. 580 is an upper scenario only. Preserve 4×2 and the frozen HPO ladder; no ERM HPO. Keep early stop, independent test lock, and untouched Phase 1 evidence. See [current exact policy](CURRENT_STATE.md) and [machine plan](../server_migration/phase2_paired_plan.json).
+- Multi-seed statistics improve evidence, but are not a universal publication rule in PXRD deep learning. Cao et al., [SimXRD-4M v2](https://arxiv.org/html/2406.15469v2), [ICLR 2025 proceedings version](https://openreview.net/pdf?id=mkuB677eMM), does not explicitly report multi-seed statistics in the reviewed public main text or embedded appendix. Separate supplemental materials and full training source have **not** been fully audited: this is not evidence of exactly one seed.
+- With bounded compute, prioritize the direct matched contrast, robustness to physical measurement variation and genuine experimental-spectrum generalization. Move additional seeds to a conditional supplement, not a statement that they lack scientific value. Report a single pair as a single pair; no cross-seed claims.
+- The old 480 local Stage 0 remains a historical engineering receipt and does not authorize or certify the new paired workflow. No experiment, rental, expense or held-out score from this plan revision.
+
+
 This file is the **public, concise history** of how the PXRD project evolved. It preserves major corrections, negative results, and changes in problem definition without reproducing internal handoff notes or application material.
 
 For current scientific claims, use [CURRENT_STATE.md](CURRENT_STATE.md) and the tracked result reports. History explains *how the project changed*; it does not override the current state.

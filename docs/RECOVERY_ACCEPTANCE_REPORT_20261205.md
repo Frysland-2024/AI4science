@@ -1,5 +1,8 @@
 # 断点恢复能力验收报告（2026-12-05）
 
+> **Historical scope notice (2026-12-05):** Any training budget, launch instruction or receipt described below belongs to its original configuration. The active [380+200 paired plan](CURRENT_STATE.md) supersedes it; no reuse as authorization or Stage 0 for the paired schedule. Engineering and frozen historical evidence remain valid within their original scope.
+
+
 > 任务：AI4science 长周期科研任务的断点恢复与跨 Agent 接管验收。
 > 性质：工程恢复验收，非正式科研训练；未启动 HPO / Final Training，未访问 Test / RRUFF。
 > 权威证据：`_local/` 下各 stage 报告（本地、gitignore）；本文件为 git 可跟踪结论摘要。

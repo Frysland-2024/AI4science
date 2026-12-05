@@ -10,7 +10,7 @@ Different simulated measurements of the same parent crystal share the same cryst
 
 ![Method overview](xrd_robustness/figures/figure_1_method_overview.png)
 
-Phase 1 asks whether simulator-known parent provenance can provide extra supervision; Phase 2 asks how competitive the scaled classifier is on real diffraction data. See the [Phase 1 scientific narrative](docs/PXRD_SUPERVISION_FRAMING.md) for the literature context and evidence boundaries.
+Phase 1 asks whether simulator-known parent provenance can provide extra supervision; Phase 2 pairs scaled V11 Dynamic JS with matched Dynamic ERM and evaluates robustness and real-spectrum performance. See the [Phase 1 scientific narrative](docs/PXRD_SUPERVISION_FRAMING.md) for the literature context and evidence boundaries.
 
 ## Phase 1: completed interim evidence
 

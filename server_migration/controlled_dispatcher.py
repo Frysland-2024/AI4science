@@ -373,6 +373,9 @@ def main():
     parser.add_argument("--cloud-budget-config", type=Path)
     parser.add_argument("--max-gpu-hours", type=float)
     args = parser.parse_args()
+    if args.command == "approve-v11-hpo":
+        from phase2_paired_plan import LEGACY_BLOCK
+        parser.error(LEGACY_BLOCK)
     if args.repo_root is not None:
         configure_root(args.repo_root)
     if args.command == "status":

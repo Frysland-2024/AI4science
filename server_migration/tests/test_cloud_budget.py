@@ -69,12 +69,12 @@ def test_budget_pause_checkpoints_before_mock_instance_stop():
     assert events == [('check', 'final'), ('checkpoint', 4), ('stop', 'final')]
 
 
-def test_formal_cli_requires_cloud_budget_config():
+def test_legacy_formal_cloud_cli_rejects_before_budget_config():
     script = Path(__file__).resolve().parents[1] / 'one_click_v11.py'
     for stage in ('run', 'final'):
         result = subprocess.run([sys.executable, str(script), '--mode', stage], capture_output=True, text=True)
         assert result.returncode != 0
-        assert '--cloud-budget-config is required' in result.stderr
+        assert "active 380-epoch JS/ERM paired plan" in result.stderr
 
 
 def test_flush_interval_and_abrupt_process_exit_keep_billed_time(tmp_path):
@@ -209,10 +209,10 @@ def test_local_explicit_approval(tmp_path):
     assert load_local_time_approval(p)==3
 
 
-def test_local_formal_cli_requires_approval_not_cloud_config():
+def test_legacy_formal_local_cli_rejects_before_approval():
     script=Path(__file__).resolve().parents[1]/"one_click_v11.py"
     for stage in ("run","final"):
         result=subprocess.run([sys.executable,str(script),"--mode",stage,"--execution-target","local"],capture_output=True,text=True)
-        assert result.returncode!=0 and "Local execution requires independent owner approval" in result.stderr
+        assert result.returncode!=0 and "active 380-epoch JS/ERM paired plan" in result.stderr
         result=subprocess.run([sys.executable,str(script),"--mode",stage,"--execution-target","local","--cloud-budget-config","x"],capture_output=True,text=True)
-        assert result.returncode!=0 and "does not accept cloud rental budget" in result.stderr
+        assert result.returncode!=0 and "active 380-epoch JS/ERM paired plan" in result.stderr

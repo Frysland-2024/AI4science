@@ -7,6 +7,8 @@ PAYLOAD_REQUIRED_FILES = (
     "AI4science/server_migration/one_click_v11.py",
     "AI4science/server_migration/cloud_budget.py",
     "AI4science/server_migration/phase2_delivery.py",
+    "AI4science/server_migration/phase2_paired_plan.py",
+    "AI4science/server_migration/phase2_paired_plan.json",
     "AI4science/server_migration/phase2_campaign.py",
     "AI4science/server_migration/phase2_stage0.py",
     "AI4science/server_migration/research_status.py",

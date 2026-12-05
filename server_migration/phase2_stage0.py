@@ -151,4 +151,6 @@ def main():
     runner.verify_target_stage0_receipt(out/"stage0.json",science)
     print(json.dumps(receipt,indent=2))
 
-if __name__=="__main__": main()
+if __name__=="__main__":
+    from phase2_paired_plan import LEGACY_BLOCK
+    raise SystemExit(LEGACY_BLOCK)

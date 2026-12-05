@@ -1,5 +1,8 @@
 # PXRD 154,975-structure cloud-GPU training / hyperparameter optimization plan
 
+> **Historical scope notice (2026-12-05):** Any training budget, launch instruction or receipt described below belongs to its original configuration. The active [380+200 paired plan](CURRENT_STATE.md) supersedes it; no reuse as authorization or Stage 0 for the paired schedule. Engineering and frozen historical evidence remain valid within their original scope.
+
+
 **Decision date:** 2026-11-03  
 **Owner-approved status:** stop legacy-data Optuna HPO; **allow the already-running six-cell V10 A0/A1/A2 × R0/R1 campaign to finish naturally and archive**, then transfer **final hyperparameter selection** to the new ≈100k training-parent library and validated V11 simulation. **Planning document only: no cloud server purchased, no cloud training launched.**
 

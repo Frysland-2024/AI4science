@@ -1,5 +1,8 @@
 # PXRD V11 + 154,975 parent structures: one-command Linux GPU migration (2026-11-03)
 
+> **Historical scope notice (2026-12-05):** Any training budget, launch instruction or receipt described below belongs to its original configuration. The active [380+200 paired plan](CURRENT_STATE.md) supersedes it; no reuse as authorization or Stage 0 for the paired schedule. Engineering and frozen historical evidence remain valid within their original scope.
+
+
 STATUS: LOCAL PACKAGE BUILT / PACKAGE HASHES VERIFIED / LOCAL CPU AND CUDA SMOKES PASS / RENTED LINUX GPU FULL HPO NOT RUN.
 
 ## Motivation and model selection

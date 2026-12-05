@@ -1,5 +1,8 @@
 # 断点恢复验收 — 跨 Agent 接管文档（HANDOFF）
 
+> **Historical scope notice (2026-12-05):** Any training budget, launch instruction or receipt described below belongs to its original configuration. The active [380+200 paired plan](CURRENT_STATE.md) supersedes it; no reuse as authorization or Stage 0 for the paired schedule. Engineering and frozen historical evidence remain valid within their original scope.
+
+
 > 任何新 Agent 仅凭本仓库 + 本文件 + 下列状态文件即可继续，无需原 Agent 聊天记录。
 > 最后更新：2026-12-05（**全部阶段 A–F 完成**，七项判定已出，已同步 GitHub）。
 
