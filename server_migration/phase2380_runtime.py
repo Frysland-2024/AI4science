@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import socket
+import subprocess
 from tempfile import NamedTemporaryFile
 
 from phase2_paired_plan import load_plan, paired_should_stop
@@ -15,7 +16,16 @@ from hpo_lite_night_budget import POLICY
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent
-HOME = SOURCE.parent.parent
+def repository_home(source):
+    source = Path(source).resolve()
+    common = subprocess.check_output(
+        ["git", "-C", str(source), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        text=True, encoding="utf-8"
+    ).strip()
+    return Path(common).resolve(strict=True).parent
+
+
+HOME = repository_home(SOURCE)
 DATA = HOME / "xrd_robustness/data/merged_154975_v11/training_records.v1.jsonl"
 PACK = HOME / "_local/gpu_native_train_full_pack_20261205"
 PANEL = HOME / "server_runs/v11_a0_js_optuna/validation_panels_v11"

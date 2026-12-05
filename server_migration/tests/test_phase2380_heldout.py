@@ -92,3 +92,9 @@ def test_real_model_config_and_two_frozen_torch_checkpoints(tmp_path):
         gc.collect()
         loaded=heldout.load_model(tmp_path,arm,contract,libs)
         assert type(loaded) is Model
+
+
+def test_repository_home_agrees_for_canonical_and_linked_worktree():
+    from phase2380_runtime import HOME, SOURCE, repository_home
+    assert repository_home(SOURCE) == repository_home(HOME)
+    assert (HOME / ".git").exists()
