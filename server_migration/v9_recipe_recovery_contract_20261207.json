@@ -1,0 +1,32 @@
+{
+  "backend": "gpu-native-gen2",
+  "batch": 16,
+  "eval_every": 33900,
+  "heldout": "prohibited",
+  "launcher_sha256": "f44ae4638e42ce733510a8f1d36eb38a75a03e26aba63087310e776a7e099f63",
+  "max_steps": 135600,
+  "microbatch": 16,
+  "only_this_batch": true,
+  "panel": "e6c1d1b8e86b972736f962e82d17e6ba69d042f200de23f818fa4bf61d671675",
+  "recipe": {
+    "amsgrad": false,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "fused": true,
+    "gradient_clip": null,
+    "learning_rate": 0.0001,
+    "scheduler": "none",
+    "weight_decay": 0.0001
+  },
+  "reference_init": "b526235deaca943f4ae7431ff7b9bf8b99631f2aedec453e4e2c4bee14c845f3",
+  "sampler": "epoch_shuffle",
+  "schema": "v9_recipe_recovery_20",
+  "seed": 20261106,
+  "source_commit": "20a4d9789b0a49c2fa2abcad5ccb38423f3f3636",
+  "source_sha256": "cd239aa614a5eb80e30515b5ce87bf75b85aa2145e78fc625a12d5a45834bb51",
+  "validation": "fixed six profiles; FP32; 23245 unique parents",
+  "weight": 25.73
+}
