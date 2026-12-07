@@ -17,7 +17,7 @@ $First=[datetime]::ParseExact($j.first_window_beijing,'yyyy-MM-dd',[Globalizatio
 $Second=[datetime]::ParseExact($j.second_window_beijing,'yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture).AddHours(1)
 if($Second -ne $First.AddDays(1) -or $First -lt (Get-Date).AddMinutes(2)){throw 'Two unexpired, consecutive 01:00 windows are required'}
 $env:PYTHONPATH="$Root;E:\AI4science\xrd_robustness\src"
-$Guard='import sys;from pathlib import Path;from gen3_formal_driver import bind_run;bind_run(*(Path(q) for q in sys.argv[1:5]));print("GEN3_PINNED_STAGE0_BINDING_OK")'
+$Guard='import sys;from pathlib import Path;from gen3_formal_driver import bind_run;bind_run(*(Path(q) for q in sys.argv[1:5]))'
 & $Python -B -c $Guard $RunDir $Auth $Stage0 $Cache
 if($LASTEXITCODE -ne 0){throw 'Stage0/authorization/cache lock did not verify'}
 $TaskName="AI4science-Gen3-$($j.run_id)"
