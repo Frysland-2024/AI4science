@@ -36,6 +36,8 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(sync.changes(self.root), [])
         self.state["execution"] = "ACTIVE"
         self.state["issue55"] = "OPEN_ACTIVE"
+        if self.state["stages"]["final_training"] == "PARTIAL_PAUSED":
+            self.state["stages"]["final_training"] = "RUNNING"
         self.save()
         self.assertEqual(len(sync.changes(self.root)), len(sync.DOCS))
 

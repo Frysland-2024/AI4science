@@ -5,13 +5,13 @@
 **Repository scope (owner-confirmed 2026-12-04):** `main` is the sole active branch for the PXRD recognition/classification project and its two research phases. The YIXIN ceramic-XRD collaboration and its working materials belong to the separate completed collaboration branch; do not merge that branch into main or treat its work as PXRD phase progress. Keep existing closure references for provenance only. Routine PXRD documentation maintenance goes directly to main; no persistent auxiliary worktree or branch is needed by default. The GPU-native engineering candidates remain isolated on their own branches until formal Stage 0: Gen 1 pinned at 169e3f0 on perf/v11-gpu-native-20261205 (fallback), and Gen 2 (owner-accepted 2026-12-05 as the primary engineering backend candidate) on perf/v11-gen2-20261205. Do not merge them into main merely to record an execution preference.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **PAUSED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
-- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
+- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_PAUSED.
 - Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
 - **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
-- Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
+- Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_PAUSED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
