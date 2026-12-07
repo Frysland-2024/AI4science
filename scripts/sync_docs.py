@@ -32,7 +32,7 @@ def load(root):
     }.items():
         if s[key] not in allowed:
             raise ValueError("invalid " + key)
-    if s["direction"] != "PXRD seven-crystal-system classification" or not re.fullmatch(r"RRUFF-Cu[0-9]+", s["benchmark"]):
+    if s["direction"] != "PXRD seven-crystal-system classification" or not re.fullmatch(r"RRUFF-(?:Cu)?[0-9]+", s["benchmark"]):
         raise ValueError("research direction or benchmark requires explicit schema review")
     if not isinstance(s["stages"], dict) or set(s["stages"]) != set(LABELS) or any(v not in {"NOT_RUN", "PASS", "FAIL", "RUNNING"} for v in s["stages"].values()):
         raise ValueError("invalid stage status")

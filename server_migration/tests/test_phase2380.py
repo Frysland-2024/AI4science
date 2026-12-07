@@ -78,12 +78,12 @@ def test_pair_convergence_at_common_boundary():
 def test_heldout_only_mock_and_two_arms():
     d={"scope":"fixture","frozen":True,"reserve_decision":"none","source":"d"*64,
        "arms":{a:{"checkpoint_sha256":"a"*64,"selected_epoch":60} for a in rt.ARMS}}
-    for domain in ("synthetic_test","rruff_cu1011"):
+    for domain in ("synthetic_test","rruff_1033"):
         assert rt.scoring_contract(d,domain,fixture=True)["heldout_accessed"] is False
         with pytest.raises(ValueError,match="locked"):
             rt.scoring_contract(d,domain)
     with pytest.raises(ValueError):
-        rt.scoring_contract(d|{"reserve_decision":"approve"}, "rruff_cu1011", fixture=True)
+        rt.scoring_contract(d|{"reserve_decision":"approve"}, "rruff_1033", fixture=True)
 
 
 def test_immutable_receipts_and_old_gate_denied(tmp_path):
@@ -147,7 +147,7 @@ def test_simulated_scoring_export_and_literature_schema(tmp_path):
              "arms":{a:{"checkpoint_sha256":"c"*64,"selected_epoch":60} for a in rt.ARMS}}
     samples={"js":{"labels":[0,1,6,6],"predictions":[0,1,6,6]},
              "erm":{"labels":[0,1,6,6],"predictions":[0,1,6,1]}}
-    export=rt.simulated_score_export(fixture,"rruff_cu1011",samples)
+    export=rt.simulated_score_export(fixture,"rruff_1033",samples)
     assert export["heldout_accessed"] is False
     assert export["checkpoint_source"]=="paired_validation_export.arms.selected_checkpoint"
     assert export["scores"]["js"]["accuracy"]==1.0
