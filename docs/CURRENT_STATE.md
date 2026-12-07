@@ -81,6 +81,46 @@ The separately authorized Synthetic Test evaluated the **epoch-85 A0 Dynamic ERM
 
 For the same checkpoint, the six-profile mean Macro-F1 was 78.39% on Validation (-0.39 pp change on Synthetic Test). No JS or real-domain scoring was performed by this run. Raw receipts and weights remain local.
 
+### 2026-12-07 supplementary result: CNRS-461 external model comparison
+
+Identical frozen membership and labels (461 scans; 307 historical measurement groups). No model was trained, tuned, selected, or calibrated on CNRS. No RRUFF or GTIIT scoring was performed. The six [InformedXRD checkpoints](https://huggingface.co/informedxrd/informedxrd-checkpoints) are third-party XRDBench SimXRD train_1 space-group models, not the original SimXRD paper's direct seven-class checkpoints. Their 230 softmax probabilities were summed within the seven crystal systems before top-1 prediction. The [OpenAlphaDiffract](https://huggingface.co/linked-liszt/OpenAlphaDiffract) comparator is the public single MP-trained model, not the published ensemble.
+
+| Model | Training source | Top-1 ACC | Macro-F1 | Balanced ACC | ECE |
+|---|---|---:|---:|---:|---:|
+|Uniform random (theory)|None|14.29%|12.78%|14.29%|n/a|
+|Majority class (descriptive)|None|30.15%|6.62%|14.29%|0.698|
+|V11 ERM|V11 synthetic|29.07%|23.87%|27.66%|0.618|
+|CNN10|SimXRD train_1|18.44%|15.83%|21.25%|0.478|
+|CNN11|SimXRD train_1|29.28%|16.76%|21.87%|0.257|
+|PatchTST|SimXRD train_1|18.87%|11.07%|13.97%|0.411|
+|BiLSTM|SimXRD train_1|18.66%|13.12%|16.20%|0.474|
+|BiGRU|SimXRD train_1|18.87%|15.21%|20.84%|0.451|
+|Transformer (singleton)|SimXRD train_1|21.91%|8.22%|18.26%|0.138|
+|OpenAlphaDiffract (single)|MP synthetic / GSAS-II|35.36%|30.93%|29.16%|0.337|
+
+**Input fairness.** The frozen raw scans were hash-verified and mapped to 1.54184 ?, 10?80? 2?, 0.02? spacing, and max 100 for InformedXRD, without clipping. Eleven rows required nearest-value fill at the first grid point only. Native model-internal preprocessing is retained. ERM used the frozen V11 input; OpenAlphaDiffract used its native 5?20? window at 0.6199 ?, 8,192 bins, zero floor and [0,100] rescaling, without extrapolation. The test scans match; native model pipelines and information windows differ.
+
+**Transformer batch sensitivity.** Released code passes a batch-major tensor to attention configured without batch-first. Singleton inference (main table) yields 21.91% ACC and 8.22% Macro-F1. Publisher-style ordered batch-32 inference yields 13.02% ACC and 8.29% Macro-F1; 162 of 461 top-1 predictions change. No labels enter either forward pass. Batch-32 is therefore a separate protocol sensitivity, not an independent per-scan result.
+
+**Strict common subset (450 scans, 297 groups).** Same predictions on the prespecified fully measured subset; no score-driven exclusions.
+
+| Model | Top-1 ACC | Macro-F1 |
+|---|---:|---:|
+| V11 ERM | 28.89% | 23.59% |
+| CNN10 | 18.67% | 15.99% |
+| CNN11 | 29.56% | 16.93% |
+| PatchTST | 18.89% | 11.10% |
+| BiLSTM | 18.89% | 13.38% |
+| BiGRU | 19.11% | 15.56% |
+| Transformer (singleton) | 22.22% | 8.29% |
+| OpenAlphaDiffract (single) | 34.44% | 29.86% |
+
+**Interpretation.** All six SimXRD models fall below the descriptive majority-class Accuracy reference. CNN11 leads those six by ACC and Macro-F1; its ACC difference from ERM is +0.22 pp (paired grouped 95% interval ?9.94 to +10.04 pp), but its Macro-F1 is lower by 7.10 pp (?13.30 to ?1.63 pp). OpenAlphaDiffract leads the tested methods on both metrics. Its differences versus ERM are +6.29 pp ACC (?1.82 to +14.43 pp) and +7.06 pp Macro-F1 (+0.36 to +14.06 pp). Intervals are descriptive, not multiplicity-adjusted, and use 10,000 paired draws from historical measurement groups; point estimates remain scan-level. Group tags are imperfect.
+
+All six SimXRD checkpoints miss 236 scans in common; all eight actual models miss 155. All six SimXRD checkpoints have zero trigonal recall and a dominant predicted class of either triclinic or monoclinic. This is consistent with the [InformedXRD paper's](https://arxiv.org/abs/2611.01525) finding that evaluation choices and class priors matter, not a numeric reproduction of its RRUFF extinction-group results. No matched synthetic seven-class evaluation was conducted here; these results do not quantify a within-model simulated-to-real drop or isolate its cause.
+
+The [aggregate comparison CLI](../xrd_robustness/scripts/aggregate_cnrs_external_models.py) regenerates results from local hash-pinned prediction files. Raw spectra, per-scan records, and weights stay local. Uniform random Macro-F1 is a prevalence-aware population approximation. The majority baseline uses the cohort's observed prior and is descriptive only.
+
 ### Evidence reuse and evaluation integrity
 
 **Historical CNRS source-only infrastructure (2026-12-05; preserved):** [CNRS-534-layered-v1](../xrd_robustness/manifests/cnrs_layered_v1_release.json) is frozen separately from CNRS-318. It retains the original 318 historically evaluated rows as an immutable provenance overlay; updated tiers do not retroactively change those evaluations. The new gated source library includes **259 Tier A parents / 349 scans** (full V11 geometry) and **275 Tier B parents / 300 scans** (explicit compatibility limits); **103 other grouped parents** and unresolved records remain visible in Tier C. Among A/B, **266 parents are not linked to the original evaluated 318**. These are reference-screened counts, not a claim that all RRUFF physical specimens have complete atomic structures. The new library has **no assigned research use** and did not enter training, HPO, early stopping, checkpoint selection or scoring. The current 380-only plan, Phase 1 results and current authorization gates are unchanged. See the [reproduction and limits](DATA_AND_REPRODUCIBILITY.md#cnrs-layered-source-release).
