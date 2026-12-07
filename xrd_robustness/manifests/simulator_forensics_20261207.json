@@ -1,0 +1,1252 @@
+{
+  "scope": "aggregate simulator audit; no held-out tuning or new model inference",
+  "same_cifs": 14,
+  "v9_v11_views": 112,
+  "gen1_gen2_cpu_exact": 112,
+  "native_public_simxrd_outputs": 42,
+  "pinned_simxrd": "821f145ac3f04a1dfe91cc813a31216c14cd74a5",
+  "pinned_versions": {
+    "V9": "a23827327ee073d65e82b8b6054ee77085df7883",
+    "Gen1": "20a4d9789b0a49c2fa2abcad5ccb38423f3f3636",
+    "Gen2": "d00f4ff8332bfd967998cf8c1a7b7e3ff5e7640e"
+  },
+  "same_cif_paired_summary": {
+    "full_peaks_p01_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 13,
+      "n_equal": 1,
+      "median_of_cif_medians": -6.0
+    },
+    "full_width_half_prom_deg_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 14,
+      "n_negative": 0,
+      "n_equal": 0,
+      "median_of_cif_medians": 0.05245964220500754
+    },
+    "full_strong_match_rate_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 5,
+      "n_equal": 9,
+      "median_of_cif_medians": 0.0
+    },
+    "full_weak_match_rate_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 11,
+      "n_equal": 3,
+      "median_of_cif_medians": -0.10836161387631976
+    },
+    "line_only_width_half_prom_deg_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 14,
+      "n_negative": 0,
+      "n_equal": 0,
+      "median_of_cif_medians": 0.051453876291611814
+    },
+    "full_close_pair_match_rate_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 11,
+      "n_equal": 3,
+      "median_of_cif_medians": -0.1645047169811321
+    },
+    "line_only_close_pair_match_rate_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 11,
+      "n_equal": 3,
+      "median_of_cif_medians": -0.10661764705882353
+    },
+    "line_only_weak_match_rate_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 12,
+      "n_equal": 2,
+      "median_of_cif_medians": -0.1286764705882353
+    },
+    "line_only_strong_match_rate_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 6,
+      "n_equal": 8,
+      "median_of_cif_medians": 0.0
+    },
+    "line_only_peaks_p01_paired_median_delta": {
+      "n_cifs": 14,
+      "n_positive": 0,
+      "n_negative": 13,
+      "n_equal": 1,
+      "median_of_cif_medians": -5.25
+    }
+  },
+  "boundary_case": {
+    "scope": "Known-d cubic structure demonstrates omitted centres by ideal table; equal-area synthetic sticks demonstrate mathematical effect at edge. No measured asset, production change or model inference. Chosen for unit-test geometry, not frequency estimate.",
+    "grid": [
+      10,
+      80,
+      0.02
+    ],
+    "fwhm_baseline_deg": 0.14,
+    "params": {
+      "crystallite_size_nm": 100.0,
+      "microstrain": 0.0001,
+      "normalize": false
+    },
+    "first_in_range_deg": 14.10341706008492,
+    "padded_source_peaks_below_10deg": [
+      9.96
+    ],
+    "first_bin_added_signal_relative_to_20deg_peak": 0.8812350034713745,
+    "added_observed_window_integrated_area_from_omitted_unit_area_stick": 0.377597412224859,
+    "isolated_equal_area_high_to_low_peak_heights": {
+      "v9_gaussian": 1.0,
+      "v11_tch": 0.8483001487319894
+    },
+    "proposed_future_unit_fix": "Construct guard-band peak table before offsets and broadening, then crop final detector grid. Compare with matched existing method before changing recipe."
+  },
+  "train_draw_activation": {
+    "zero_shift_active": 0.500244140625,
+    "broadening_active": 1.0,
+    "background_active": 0.4970703125,
+    "noise_active": 1.0,
+    "preferred_orientation_active": 0.70361328125
+  },
+  "train_draw_line_quantiles": {
+    "total_fwhm_at_45": [
+      0.11971212164201302,
+      0.14031253793414966,
+      0.19661213698944494,
+      0.24696727743986624,
+      0.28983827821141134
+    ],
+    "lorentz_fraction_at_45": [
+      0.29742573078141793,
+      0.3637839120104147,
+      0.5180314623567794,
+      0.7150937823633752,
+      0.8311101647666369
+    ],
+    "size_nm": [
+      51.15516772239469,
+      64.32346722326187,
+      127.08116060069071,
+      186.80854409618632,
+      198.82004550433732
+    ],
+    "microstrain": [
+      1.1959808849842922e-05,
+      2.82559073372389e-05,
+      0.00010295499847550696,
+      0.00018074498274293525,
+      0.00019783302411743322
+    ]
+  },
+  "train_draw_tail_coupling": {
+    "with_at_least_2_tail_perturbations": 0.0830078125,
+    "with_at_least_3_tail_perturbations": 0.008544921875
+  },
+  "public_overlap": {
+    "scope": "Same CIF; profiles not pair-matched for physical parameter draws. Nominal CuKa window, interpolation for metrics only and no extrapolation. Thresholded peaks include nuisance; peak recall is proximity not a scattering match. Half-prominence width is not a fit FWHM.",
+    "grid": [
+      20.0,
+      79.91999999999872,
+      0.02
+    ],
+    "models": {
+      "SimXRD_Matgen": {
+        "n": 42,
+        "n_cif": 14,
+        "peaks_1pct": 330.0,
+        "strong_peaks": 62.5,
+        "width_deg": 0.07980391665067602,
+        "smoothed_peaks_5pct": 18.5,
+        "smoothed_width_deg": 0.5529257076072344,
+        "background_p10": 0.04930624249084001,
+        "roughness": 0.006652251725403787,
+        "relative_below_10pct": 0.8186973619807929,
+        "ideal_top8_recall_02deg": 0.625,
+        "ideal_top8_recall_05deg": 1.0
+      },
+      "V9": {
+        "n": 112,
+        "n_cif": 14,
+        "peaks_1pct": 47.0,
+        "strong_peaks": 14.0,
+        "width_deg": 0.1530516184387693,
+        "smoothed_peaks_5pct": 21.0,
+        "smoothed_width_deg": 0.15871776726213,
+        "background_p10": 0.0013412782328404132,
+        "roughness": 0.0011142420957946887,
+        "relative_below_10pct": 0.7021276595744681,
+        "ideal_top8_recall_02deg": 1.0,
+        "ideal_top8_recall_05deg": 1.0
+      },
+      "Gen1": {
+        "n": 112,
+        "n_cif": 14,
+        "peaks_1pct": 38.0,
+        "strong_peaks": 12.0,
+        "width_deg": 0.20273147073077424,
+        "smoothed_peaks_5pct": 19.0,
+        "smoothed_width_deg": 0.2157608221107853,
+        "background_p10": 0.002394982660188569,
+        "roughness": 0.001084650479525706,
+        "relative_below_10pct": 0.6626016260162602,
+        "ideal_top8_recall_02deg": 1.0,
+        "ideal_top8_recall_05deg": 1.0
+      },
+      "Gen2_CPU_fallback": {
+        "n": 112,
+        "n_cif": 14,
+        "peaks_1pct": 38.0,
+        "strong_peaks": 12.0,
+        "width_deg": 0.20273147073077424,
+        "smoothed_peaks_5pct": 19.0,
+        "smoothed_width_deg": 0.2157608221107853,
+        "background_p10": 0.002394982660188569,
+        "roughness": 0.001084650479525706,
+        "relative_below_10pct": 0.6626016260162602,
+        "ideal_top8_recall_02deg": 1.0,
+        "ideal_top8_recall_05deg": 1.0
+      }
+    }
+  },
+  "real_and_sim_features": {
+    "RRUFF-1036 all observed bins": {
+      "n": 1036,
+      "resolved_peak_count": {
+        "n": 1036,
+        "p10": 29.0,
+        "median": 175.0,
+        "p90": 280.0
+      },
+      "strong_peak_count": {
+        "n": 1036,
+        "p10": 5.0,
+        "median": 18.0,
+        "p90": 100.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 1036,
+        "p10": 0.06214215460378057,
+        "median": 0.09145718838654858,
+        "p90": 0.18640832470321925
+      },
+      "weak_detected_fraction": {
+        "n": 1036,
+        "p10": 0.1482790210705405,
+        "median": 0.6161564125208517,
+        "p90": 0.8311556083488885
+      },
+      "near_neighbour_fraction": {
+        "n": 1036,
+        "p10": 0.054804804804804805,
+        "median": 0.23046398046398048,
+        "p90": 0.40555426000356654
+      },
+      "baseline_q10": {
+        "n": 1036,
+        "p10": 0.0051183809991925955,
+        "median": 0.022002000361680984,
+        "p90": 0.1601366102695465
+      },
+      "hf_residual_proxy": {
+        "n": 1036,
+        "p10": 0.0019775829167909785,
+        "median": 0.007398249972419991,
+        "p90": 0.025806348969658652
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 1036,
+        "p10": 31.956548353031934,
+        "median": 131.34660846083995,
+        "p90": 501.1627262375591
+      }
+    },
+    "RRUFF-1036 FROZEN_CU1011_UNCHANGED": {
+      "n": 1011,
+      "resolved_peak_count": {
+        "n": 1011,
+        "p10": 31.0,
+        "median": 177.0,
+        "p90": 281.0
+      },
+      "strong_peak_count": {
+        "n": 1011,
+        "p10": 5.0,
+        "median": 18.0,
+        "p90": 101.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 1011,
+        "p10": 0.06181818111622306,
+        "median": 0.09027082954244292,
+        "p90": 0.17817461716711022
+      },
+      "weak_detected_fraction": {
+        "n": 1011,
+        "p10": 0.14814814814814814,
+        "median": 0.6233766233766234,
+        "p90": 0.8333333333333334
+      },
+      "near_neighbour_fraction": {
+        "n": 1011,
+        "p10": 0.06329113924050633,
+        "median": 0.2358490566037736,
+        "p90": 0.4059040590405904
+      },
+      "baseline_q10": {
+        "n": 1011,
+        "p10": 0.005063291173428297,
+        "median": 0.02107728272676468,
+        "p90": 0.1457194834947586
+      },
+      "hf_residual_proxy": {
+        "n": 1011,
+        "p10": 0.0022803459478553567,
+        "median": 0.007542292106079455,
+        "p90": 0.026244718636683997
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 1011,
+        "p10": 31.721446356379897,
+        "median": 127.62915179100793,
+        "p90": 436.4057492219358
+      }
+    },
+    "RRUFF-1036 MO_RADIATION_SEPARATE_PROTOCOL": {
+      "n": 19,
+      "resolved_peak_count": {
+        "n": 19,
+        "p10": 12.8,
+        "median": 22.0,
+        "p90": 34.599999999999994
+      },
+      "strong_peak_count": {
+        "n": 19,
+        "p10": 5.8,
+        "median": 10.0,
+        "p90": 13.799999999999997
+      },
+      "median_strong_peak_width_deg": {
+        "n": 19,
+        "p10": 0.680217213185646,
+        "median": 0.8712402560530518,
+        "p90": 1.092480325373292
+      },
+      "weak_detected_fraction": {
+        "n": 19,
+        "p10": 0.21661538461538463,
+        "median": 0.3125,
+        "p90": 0.5521531100478468
+      },
+      "near_neighbour_fraction": {
+        "n": 19,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "baseline_q10": {
+        "n": 19,
+        "p10": 0.06737182877957822,
+        "median": 0.19760896265506744,
+        "p90": 0.3664749765396118
+      },
+      "hf_residual_proxy": {
+        "n": 19,
+        "p10": 9.930600812243067e-06,
+        "median": 2.63360922498976e-05,
+        "p90": 0.00023134453199600113
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 19,
+        "p10": 3425.275911971039,
+        "median": 19583.14947527957,
+        "p90": 90925.74229437938
+      }
+    },
+    "CNRS-461": {
+      "n": 461,
+      "resolved_peak_count": {
+        "n": 461,
+        "p10": 13.0,
+        "median": 30.0,
+        "p90": 67.0
+      },
+      "strong_peak_count": {
+        "n": 461,
+        "p10": 5.0,
+        "median": 10.0,
+        "p90": 21.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 461,
+        "p10": 0.06347610846745226,
+        "median": 0.1553558053739198,
+        "p90": 0.35197866562679336
+      },
+      "weak_detected_fraction": {
+        "n": 461,
+        "p10": 0.2692307692307692,
+        "median": 0.45,
+        "p90": 0.5769230769230769
+      },
+      "near_neighbour_fraction": {
+        "n": 461,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.04938271604938271
+      },
+      "baseline_q10": {
+        "n": 461,
+        "p10": 0.003788334783166647,
+        "median": 0.0291421078145504,
+        "p90": 0.23787960410118103
+      },
+      "hf_residual_proxy": {
+        "n": 461,
+        "p10": 3.737282161989997e-05,
+        "median": 0.0004722965516176521,
+        "p90": 0.002168163890521193
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 461,
+        "p10": 423.7782364427,
+        "median": 1981.6654295649932,
+        "p90": 22934.331008440637
+      }
+    },
+    "RRUFF-473": {
+      "n": 473,
+      "resolved_peak_count": {
+        "n": 473,
+        "p10": 30.0,
+        "median": 86.0,
+        "p90": 270.0
+      },
+      "strong_peak_count": {
+        "n": 473,
+        "p10": 9.0,
+        "median": 19.0,
+        "p90": 54.60000000000002
+      },
+      "median_strong_peak_width_deg": {
+        "n": 473,
+        "p10": 0.0746614594530579,
+        "median": 0.12917107176547687,
+        "p90": 0.20056271961764424
+      },
+      "weak_detected_fraction": {
+        "n": 473,
+        "p10": 0.24787985865724382,
+        "median": 0.4523809523809524,
+        "p90": 0.748442682979365
+      },
+      "near_neighbour_fraction": {
+        "n": 473,
+        "p10": 0.0,
+        "median": 0.1590909090909091,
+        "p90": 0.3759824817518248
+      },
+      "baseline_q10": {
+        "n": 473,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.09041014471249147
+      },
+      "hf_residual_proxy": {
+        "n": 473,
+        "p10": 0.0,
+        "median": 0.00031680009836682315,
+        "p90": 0.019274042288173917
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 473,
+        "p10": 46.46969978586791,
+        "median": 3156.5646764481085,
+        "p90": 100000000.0
+      }
+    },
+    "RRUFF-473 explicit_calculated_powder": {
+      "n": 263,
+      "resolved_peak_count": {
+        "n": 263,
+        "p10": 23.0,
+        "median": 55.0,
+        "p90": 91.60000000000002
+      },
+      "strong_peak_count": {
+        "n": 263,
+        "p10": 8.0,
+        "median": 18.0,
+        "p90": 32.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 263,
+        "p10": 0.08937921554141395,
+        "median": 0.1458813497795427,
+        "p90": 0.20301674558540436
+      },
+      "weak_detected_fraction": {
+        "n": 263,
+        "p10": 0.28081140350877193,
+        "median": 0.40625,
+        "p90": 0.5384615384615384
+      },
+      "near_neighbour_fraction": {
+        "n": 263,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.19082251082251084
+      },
+      "baseline_q10": {
+        "n": 263,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "hf_residual_proxy": {
+        "n": 263,
+        "p10": 0.0,
+        "median": 7.868488396759981e-05,
+        "p90": 0.00031999404039788484
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 263,
+        "p10": 3125.1366231747056,
+        "median": 12708.921327402242,
+        "p90": 100000000.0
+      }
+    },
+    "RRUFF-473 powder_description_not_explicitly_calculated": {
+      "n": 210,
+      "resolved_peak_count": {
+        "n": 210,
+        "p10": 117.0,
+        "median": 236.0,
+        "p90": 284.0
+      },
+      "strong_peak_count": {
+        "n": 210,
+        "p10": 10.900000000000002,
+        "median": 24.0,
+        "p90": 98.49999999999997
+      },
+      "median_strong_peak_width_deg": {
+        "n": 210,
+        "p10": 0.06719428964114355,
+        "median": 0.09923809367259935,
+        "p90": 0.1900757483177149
+      },
+      "weak_detected_fraction": {
+        "n": 210,
+        "p10": 0.15257243195785777,
+        "median": 0.6467852257181943,
+        "p90": 0.815595238095238
+      },
+      "near_neighbour_fraction": {
+        "n": 210,
+        "p10": 0.1507016840417001,
+        "median": 0.32158605484359926,
+        "p90": 0.40638372228478237
+      },
+      "baseline_q10": {
+        "n": 210,
+        "p10": 0.010774315452575683,
+        "median": 0.03330102729797363,
+        "p90": 0.13280236023627387
+      },
+      "hf_residual_proxy": {
+        "n": 210,
+        "p10": 0.005674519983494172,
+        "median": 0.011729417807169108,
+        "p90": 0.02631032960734012
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 210,
+        "p10": 31.68840064410327,
+        "median": 81.79453786228063,
+        "p90": 174.05484267111288
+      }
+    },
+    "opXRD-98": {
+      "n": 98,
+      "resolved_peak_count": {
+        "n": 98,
+        "p10": 14.700000000000001,
+        "median": 24.5,
+        "p90": 47.0
+      },
+      "strong_peak_count": {
+        "n": 98,
+        "p10": 6.0,
+        "median": 9.0,
+        "p90": 16.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 98,
+        "p10": 0.12998116218382524,
+        "median": 0.16115888685373023,
+        "p90": 0.31215291126236977
+      },
+      "weak_detected_fraction": {
+        "n": 98,
+        "p10": 0.3,
+        "median": 0.41522988505747127,
+        "p90": 0.5529618768328445
+      },
+      "near_neighbour_fraction": {
+        "n": 98,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.053984962406015025
+      },
+      "baseline_q10": {
+        "n": 98,
+        "p10": 0.006218964979052544,
+        "median": 0.01995957363396883,
+        "p90": 0.063789722090248
+      },
+      "hf_residual_proxy": {
+        "n": 98,
+        "p10": 0.0002742794086208926,
+        "median": 0.0007578441662155947,
+        "p90": 0.0019682609435215897
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 98,
+        "p10": 504.5204060825472,
+        "median": 1295.6557776458549,
+        "p90": 3587.205718252248
+      }
+    },
+    "V11 synthetic ood_shift_negative": {
+      "n": 210,
+      "resolved_peak_count": {
+        "n": 210,
+        "p10": 11.0,
+        "median": 31.0,
+        "p90": 73.0
+      },
+      "strong_peak_count": {
+        "n": 210,
+        "p10": 6.0,
+        "median": 13.0,
+        "p90": 28.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 210,
+        "p10": 0.11683983172270473,
+        "median": 0.13723061890360327,
+        "p90": 0.19585465085240755
+      },
+      "weak_detected_fraction": {
+        "n": 210,
+        "p10": 0.14190476190476192,
+        "median": 0.3262931034482759,
+        "p90": 0.46181318681318684
+      },
+      "near_neighbour_fraction": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.02445121951219512
+      },
+      "baseline_q10": {
+        "n": 210,
+        "p10": 3.0245927746364034e-06,
+        "median": 0.00016152538591995835,
+        "p90": 0.0018063077237457036
+      },
+      "hf_residual_proxy": {
+        "n": 210,
+        "p10": 1.6164162210885283e-07,
+        "median": 6.719945370773984e-06,
+        "p90": 0.0001790693618320707
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 210,
+        "p10": 5582.931276471342,
+        "median": 149398.93910072296,
+        "p90": 6188329.094176639
+      }
+    },
+    "V11 synthetic ood_shift_positive": {
+      "n": 210,
+      "resolved_peak_count": {
+        "n": 210,
+        "p10": 11.0,
+        "median": 31.0,
+        "p90": 73.0
+      },
+      "strong_peak_count": {
+        "n": 210,
+        "p10": 6.0,
+        "median": 13.0,
+        "p90": 28.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 210,
+        "p10": 0.11712389361114128,
+        "median": 0.13754623921138773,
+        "p90": 0.19623720499041838
+      },
+      "weak_detected_fraction": {
+        "n": 210,
+        "p10": 0.14190476190476192,
+        "median": 0.32411616161616164,
+        "p90": 0.46018018018018014
+      },
+      "near_neighbour_fraction": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.02472222222222222
+      },
+      "baseline_q10": {
+        "n": 210,
+        "p10": 1.7173533024106296e-06,
+        "median": 0.0001532019377918914,
+        "p90": 0.0017254181904718278
+      },
+      "hf_residual_proxy": {
+        "n": 210,
+        "p10": 1.633893103082348e-07,
+        "median": 6.70125957651157e-06,
+        "p90": 0.00017460420478743717
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 210,
+        "p10": 5729.835328876997,
+        "median": 149248.05515764025,
+        "p90": 6137054.836182102
+      }
+    },
+    "V11 synthetic ood_broadening": {
+      "n": 210,
+      "resolved_peak_count": {
+        "n": 210,
+        "p10": 10.0,
+        "median": 27.0,
+        "p90": 54.0
+      },
+      "strong_peak_count": {
+        "n": 210,
+        "p10": 6.0,
+        "median": 13.0,
+        "p90": 25.099999999999994
+      },
+      "median_strong_peak_width_deg": {
+        "n": 210,
+        "p10": 0.26806721412315754,
+        "median": 0.3325713759129212,
+        "p90": 0.4117852996375061
+      },
+      "weak_detected_fraction": {
+        "n": 210,
+        "p10": 0.12426470588235296,
+        "median": 0.29006410256410253,
+        "p90": 0.4166666666666667
+      },
+      "near_neighbour_fraction": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "baseline_q10": {
+        "n": 210,
+        "p10": 3.8989718814264054e-05,
+        "median": 0.00048270184197463095,
+        "p90": 0.003894269792363046
+      },
+      "hf_residual_proxy": {
+        "n": 210,
+        "p10": 3.193410166486244e-07,
+        "median": 1.9869706457358998e-05,
+        "p90": 0.00015811816053337628
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 210,
+        "p10": 6299.638758700911,
+        "median": 50308.9368598212,
+        "p90": 3135821.2815890117
+      }
+    },
+    "V11 synthetic ood_noise": {
+      "n": 210,
+      "resolved_peak_count": {
+        "n": 210,
+        "p10": 17.0,
+        "median": 54.0,
+        "p90": 110.19999999999999
+      },
+      "strong_peak_count": {
+        "n": 210,
+        "p10": 6.0,
+        "median": 15.0,
+        "p90": 33.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 210,
+        "p10": 0.10231539635855007,
+        "median": 0.12769428435246027,
+        "p90": 0.17238726499332643
+      },
+      "weak_detected_fraction": {
+        "n": 210,
+        "p10": 0.20947368421052634,
+        "median": 0.4379029997196524,
+        "p90": 0.6666666666666666
+      },
+      "near_neighbour_fraction": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.034482758620689655,
+        "p90": 0.1571254715833029
+      },
+      "baseline_q10": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.00033359081426169706
+      },
+      "hf_residual_proxy": {
+        "n": 210,
+        "p10": 0.000997390095452883,
+        "median": 0.0034858366019472555,
+        "p90": 0.011884953398112474
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 210,
+        "p10": 84.14021964555452,
+        "median": 286.87817094095146,
+        "p90": 1002.6183904010965
+      }
+    },
+    "V11 synthetic ood_background": {
+      "n": 210,
+      "resolved_peak_count": {
+        "n": 210,
+        "p10": 11.0,
+        "median": 31.0,
+        "p90": 73.0
+      },
+      "strong_peak_count": {
+        "n": 210,
+        "p10": 6.0,
+        "median": 13.0,
+        "p90": 28.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 210,
+        "p10": 0.11805738817247242,
+        "median": 0.13749881343879056,
+        "p90": 0.19688673635779583
+      },
+      "weak_detected_fraction": {
+        "n": 210,
+        "p10": 0.14220779220779223,
+        "median": 0.3313008130081301,
+        "p90": 0.46924342105263156
+      },
+      "near_neighbour_fraction": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.021890798786653176
+      },
+      "baseline_q10": {
+        "n": 210,
+        "p10": 0.0072880147490650415,
+        "median": 0.012643597088754177,
+        "p90": 0.019734973646700384
+      },
+      "hf_residual_proxy": {
+        "n": 210,
+        "p10": 1.6040100705711396e-07,
+        "median": 6.67787921315094e-06,
+        "p90": 0.00017939191131805942
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 210,
+        "p10": 5421.136705306303,
+        "median": 147684.08233439684,
+        "p90": 6194743.120912208
+      }
+    },
+    "V11 synthetic ood_texture": {
+      "n": 210,
+      "resolved_peak_count": {
+        "n": 210,
+        "p10": 11.0,
+        "median": 28.0,
+        "p90": 61.0
+      },
+      "strong_peak_count": {
+        "n": 210,
+        "p10": 5.0,
+        "median": 11.0,
+        "p90": 26.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 210,
+        "p10": 0.14532840121385424,
+        "median": 0.20076203332441084,
+        "p90": 0.25140998807635495
+      },
+      "weak_detected_fraction": {
+        "n": 210,
+        "p10": 0.14285714285714285,
+        "median": 0.34580991313234544,
+        "p90": 0.5129411764705881
+      },
+      "near_neighbour_fraction": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "baseline_q10": {
+        "n": 210,
+        "p10": 0.0,
+        "median": 0.001209162233863026,
+        "p90": 0.0043452108744531865
+      },
+      "hf_residual_proxy": {
+        "n": 210,
+        "p10": 0.00025922488051100673,
+        "median": 0.0007183284719783526,
+        "p90": 0.0015031154132196143
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 210,
+        "p10": 660.8850766162282,
+        "median": 1386.9807785430264,
+        "p90": 3857.4245666998363
+      }
+    },
+    "Matched CIF V9": {
+      "n": 112,
+      "resolved_peak_count": {
+        "n": 112,
+        "p10": 15.0,
+        "median": 42.0,
+        "p90": 99.30000000000004
+      },
+      "strong_peak_count": {
+        "n": 112,
+        "p10": 10.0,
+        "median": 16.0,
+        "p90": 32.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 112,
+        "p10": 0.10334279117356017,
+        "median": 0.15514241427096864,
+        "p90": 0.19512375288075168
+      },
+      "weak_detected_fraction": {
+        "n": 112,
+        "p10": 0.17068733153638815,
+        "median": 0.3474955277280859,
+        "p90": 0.4898888888888889
+      },
+      "near_neighbour_fraction": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.024390243902439025
+      },
+      "baseline_q10": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 0.0007764680485706776,
+        "p90": 0.0048888290766626605
+      },
+      "hf_residual_proxy": {
+        "n": 112,
+        "p10": 7.097918747966088e-05,
+        "median": 0.0008481752503921568,
+        "p90": 0.0020418926016264544
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 112,
+        "p10": 489.59359682495386,
+        "median": 1176.853167268357,
+        "p90": 14090.485647775422
+      }
+    },
+    "Matched CIF Gen1": {
+      "n": 112,
+      "resolved_peak_count": {
+        "n": 112,
+        "p10": 15.0,
+        "median": 36.0,
+        "p90": 73.80000000000001
+      },
+      "strong_peak_count": {
+        "n": 112,
+        "p10": 9.0,
+        "median": 14.0,
+        "p90": 27.900000000000006
+      },
+      "median_strong_peak_width_deg": {
+        "n": 112,
+        "p10": 0.15234747414454888,
+        "median": 0.20959577575174365,
+        "p90": 0.25955986837150274
+      },
+      "weak_detected_fraction": {
+        "n": 112,
+        "p10": 0.134,
+        "median": 0.3125,
+        "p90": 0.4735380116959064
+      },
+      "near_neighbour_fraction": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "baseline_q10": {
+        "n": 112,
+        "p10": 5.508813410415317e-05,
+        "median": 0.001312444859649986,
+        "p90": 0.004185125604271889
+      },
+      "hf_residual_proxy": {
+        "n": 112,
+        "p10": 0.0003417898471444035,
+        "median": 0.0007358990550570144,
+        "p90": 0.0018249339909117788
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 112,
+        "p10": 545.85203641466,
+        "median": 1355.775846816274,
+        "p90": 2925.3520525361046
+      }
+    },
+    "Matched CIF Gen2_CPU_fallback": {
+      "n": 112,
+      "resolved_peak_count": {
+        "n": 112,
+        "p10": 15.0,
+        "median": 36.0,
+        "p90": 73.80000000000001
+      },
+      "strong_peak_count": {
+        "n": 112,
+        "p10": 9.0,
+        "median": 14.0,
+        "p90": 27.900000000000006
+      },
+      "median_strong_peak_width_deg": {
+        "n": 112,
+        "p10": 0.15234747414454888,
+        "median": 0.20959577575174365,
+        "p90": 0.25955986837150274
+      },
+      "weak_detected_fraction": {
+        "n": 112,
+        "p10": 0.134,
+        "median": 0.3125,
+        "p90": 0.4735380116959064
+      },
+      "near_neighbour_fraction": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "baseline_q10": {
+        "n": 112,
+        "p10": 5.508813410415317e-05,
+        "median": 0.001312444859649986,
+        "p90": 0.004185125604271889
+      },
+      "hf_residual_proxy": {
+        "n": 112,
+        "p10": 0.0003417898471444035,
+        "median": 0.0007358990550570144,
+        "p90": 0.0018249339909117788
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 112,
+        "p10": 545.85203641466,
+        "median": 1355.775846816274,
+        "p90": 2925.3520525361046
+      }
+    },
+    "Matched CIF V9_line_only": {
+      "n": 112,
+      "resolved_peak_count": {
+        "n": 112,
+        "p10": 15.0,
+        "median": 41.0,
+        "p90": 94.40000000000003
+      },
+      "strong_peak_count": {
+        "n": 112,
+        "p10": 10.0,
+        "median": 16.0,
+        "p90": 30.0
+      },
+      "median_strong_peak_width_deg": {
+        "n": 112,
+        "p10": 0.10259320521676159,
+        "median": 0.15480596692337828,
+        "p90": 0.19306473971113747
+      },
+      "weak_detected_fraction": {
+        "n": 112,
+        "p10": 0.14,
+        "median": 0.32529069767441865,
+        "p90": 0.4837061403508772
+      },
+      "near_neighbour_fraction": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.021254199328107504
+      },
+      "baseline_q10": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "hf_residual_proxy": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 4.455167831420048e-07,
+        "p90": 0.0003294469367163488
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 112,
+        "p10": 3036.0818482629115,
+        "median": 2495837.519827936,
+        "p90": 100000000.0
+      }
+    },
+    "Matched CIF Gen1_line_only": {
+      "n": 112,
+      "resolved_peak_count": {
+        "n": 112,
+        "p10": 15.0,
+        "median": 33.0,
+        "p90": 66.0
+      },
+      "strong_peak_count": {
+        "n": 112,
+        "p10": 9.0,
+        "median": 14.0,
+        "p90": 27.900000000000006
+      },
+      "median_strong_peak_width_deg": {
+        "n": 112,
+        "p10": 0.15584006021366645,
+        "median": 0.2085997879584653,
+        "p90": 0.26130669685770846
+      },
+      "weak_detected_fraction": {
+        "n": 112,
+        "p10": 0.13333333333333333,
+        "median": 0.29634146341463413,
+        "p90": 0.4480636604774536
+      },
+      "near_neighbour_fraction": {
+        "n": 112,
+        "p10": 0.0,
+        "median": 0.0,
+        "p90": 0.0
+      },
+      "baseline_q10": {
+        "n": 112,
+        "p10": 4.561660098261201e-05,
+        "median": 0.0003465565532678738,
+        "p90": 0.0014847558224573734
+      },
+      "hf_residual_proxy": {
+        "n": 112,
+        "p10": 3.807150209591504e-07,
+        "median": 1.1797126254406187e-05,
+        "p90": 0.00022424651262967912
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 112,
+        "p10": 4458.12505258395,
+        "median": 84741.37523834189,
+        "p90": 2626311.4715313143
+      }
+    },
+    "Matched CIF SimXRD native defaults": {
+      "n": 42,
+      "resolved_peak_count": {
+        "n": 42,
+        "p10": 79.0,
+        "median": 98.5,
+        "p90": 114.0
+      },
+      "strong_peak_count": {
+        "n": 42,
+        "p10": 8.100000000000001,
+        "median": 15.0,
+        "p90": 27.9
+      },
+      "median_strong_peak_width_deg": {
+        "n": 42,
+        "p10": 0.3498831339009273,
+        "median": 0.6022760936983331,
+        "p90": 0.9221694508068485
+      },
+      "weak_detected_fraction": {
+        "n": 42,
+        "p10": 0.4950549450549451,
+        "median": 0.7085401552755504,
+        "p90": 0.8598407079646018
+      },
+      "near_neighbour_fraction": {
+        "n": 42,
+        "p10": 0.03581258191349934,
+        "median": 0.07037037037037036,
+        "p90": 0.11095890410958903
+      },
+      "baseline_q10": {
+        "n": 42,
+        "p10": 0.012296352845756375,
+        "median": 0.032568037954509396,
+        "p90": 0.05002581938757256
+      },
+      "hf_residual_proxy": {
+        "n": 42,
+        "p10": 0.005926442599224805,
+        "median": 0.0061681328026515925,
+        "p90": 0.006332976101149313
+      },
+      "peak_contrast_to_hf_proxy": {
+        "n": 42,
+        "p10": 152.0257863724087,
+        "median": 157.39891784084767,
+        "p90": 163.17880243466107
+      }
+    }
+  },
+  "local_artifact_sha256": {
+    "cif_panel/RESULTS.json": "f4842cbe2c2d2e6275f343d39dcca3511ccd8d809617b48381f077cf2b92641b",
+    "cif_panel/paired_cif_summary.json": "9f9e892bf5b8691fde400d87dead864e5c87d95512b6d320025897df8d5500f9",
+    "REAL_SIM_FEATURE_SUMMARY.json": "3415d370ce1e1cc803ebd9c3ff1d56508f5622cd7fb365bff6b2884d1519372d",
+    "TRAIN_DRAW_JOINT_AUDIT.json": "cfd371294aab8d79245245251c72dd79baab4311ca4600cd61d4c8cba2131786",
+    "BOUNDARY_AND_INTENSITY_DIAGNOSTIC.json": "8907a98e289118731f324fe85fab4100812fcb3462e11efbeaa52b86442c4fff",
+    "public_execution/SIMXRD_SMOKE.json": "7361cc65f35076c4531ae697bd3ad94e9ae2475112f7907405f001f6538a81ec",
+    "public_execution/MATCHED_PUBLIC_OVERLAP.json": "d648d5846e6da06a89809a79992feb007dc4c256e186c5185348cebea59db653",
+    "history/SIMULATOR_GENEALOGY.md": "3c77f2df16d2953589c509f34e42d69f3c00eb89876f8ec1413e0ceead8a7fa8",
+    "literature/LITERATURE_FORENSICS.md": "437662b6872fc25d22a99207ea730b5e2e6fc3143d1f271c4848a5b52b488604",
+    "literature/SOURCE_FETCH_RECEIPTS.json": "6f67174971bdf5ceb3cb91ce77b4a0adfc90256251d8f246c539f15f67425dfa",
+    "public_execution/SIMXRD_BRANCH_CHECK.json": "8634c6b6ef101d48d4f32ef8441f6b0e69f5175ca65360aa93cce9ac9624f38d"
+  }
+}
