@@ -1,5 +1,9 @@
 # Project History — Public Research Timeline
 
+## 2026-12-08: Select AlphaDiffract as the next-generation simulator reference
+
+Research decision: rather than continue independently designing PXRD perturbation distributions, the owner selects the public AlphaDiffract/GSAS-II pipeline as the physical reference and prefers a GPU-native Gen3 port. The same-structure cross-simulator smoke motivates a different generator strategy but does not establish that AlphaDiffract alone will improve real-domain performance. Native reference execution and faithful acceleration parity must precede a new ERM HPO plan. No production switch or experiment execution is claimed; all frozen evidence and separate approval gates remain. [Current direction](CURRENT_STATE.md).
+
 ## 2026-12-08: Prioritize a competitive ERM baseline
 
 Research decision: the owner prioritizes high absolute ERM performance, rather than making thesis completion contingent on additional JS gains. Existing V9/V11 evidence and the terminated campaign stay preserved. The new fixed-checkpoint Validation probe shows clean narrow peaks alone fail to rescue the selected persistent-error samples, while large broadening substantially harms the model. This motivates independently justified ERM development, not another JS lambda search. No new training budget, benchmark modification, score-driven held-out tuning, publication-readiness claim, or cancellation of the separately authorized JS12 completion. [Evidence and scope](V11_ERM_REAL_DOMAIN_DIAGNOSIS_20261207.md#2026-12-08-owner-decision-erm-first-development).
