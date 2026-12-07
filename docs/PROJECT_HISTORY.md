@@ -2,7 +2,7 @@
 
 ## 2026-12-08: Select AlphaDiffract as the next-generation simulator reference
 
-Research decision: rather than continue independently designing PXRD perturbation distributions, the owner selects the public AlphaDiffract/GSAS-II pipeline as the physical reference and prefers a GPU-native Gen3 port. The same-structure cross-simulator smoke motivates a different generator strategy but does not establish that AlphaDiffract alone will improve real-domain performance. Native reference execution and faithful acceleration parity must precede a new ERM HPO plan. No production switch or experiment execution is claimed; all frozen evidence and separate approval gates remain. [Current direction](CURRENT_STATE.md).
+Research decision: rather than continue independently designing PXRD perturbation distributions, the owner selects the public AlphaDiffract/GSAS-II pipeline as the physical reference and prefers a GPU-native Gen3 port. The same-structure cross-simulator smoke motivates a different generator strategy but does not establish that AlphaDiffract alone will improve real-domain performance. The owner subsequently fixes Bin Cao's Cu K-alpha/3500-point input protocol and retains AlphaDiffract's broadening and noise mechanisms, requiring physically validated instrument adaptation and native reference parity. Keep the existing V11 ERM recipe for the first controlled Gen3 comparison; defer HPO unless new evidence warrants it. No production switch or experiment execution is claimed; all frozen evidence and separate approval gates remain. [Current direction](CURRENT_STATE.md).
 
 ## 2026-12-08: Prioritize a competitive ERM baseline
 
