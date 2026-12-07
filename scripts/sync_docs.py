@@ -31,10 +31,10 @@ def load(root):
         "phase1_results": {"FROZEN"},
         "phase2_status": {"INCOMPLETE", "COMPLETE"},
         "manuscript_status": {"BLOCKED_PENDING_PHASE2", "READY_FOR_WRITING"},
-        "execution": {"DEFERRED", "ACTIVE"},
+        "execution": {"DEFERRED", "ACTIVE", "PAUSED"},
         "local_preflight": {"PASS", "NOT_RUN", "FAIL"},
         "issue61": {"CLOSED_LOCAL_SCOPE", "OPEN"},
-        "issue55": {"OPEN_DEFERRED", "OPEN_ACTIVE", "CLOSED"},
+        "issue55": {"OPEN_DEFERRED", "OPEN_ACTIVE", "OPEN_PAUSED", "CLOSED"},
     }.items():
         if s[key] not in allowed:
             raise ValueError("invalid " + key)
@@ -64,14 +64,19 @@ def load(root):
         raise ValueError("legacy benchmark requires an RRUFF identifier")
     if s["direction"] != "PXRD seven-crystal-system classification":
         raise ValueError("research direction requires explicit schema review")
-    if not isinstance(s["stages"], dict) or set(s["stages"]) != set(labels) or any(v not in {"NOT_RUN", "PASS", "FAIL", "RUNNING"} for v in s["stages"].values()):
+    if not isinstance(s["stages"], dict) or set(s["stages"]) != set(labels) or any(v not in ({"NOT_RUN", "PASS", "FAIL", "RUNNING", "PARTIAL_PAUSED"} if k == "final_training" else {"NOT_RUN", "PASS", "FAIL", "RUNNING"}) for k, v in s["stages"].items()):
         raise ValueError("invalid stage status")
     if s["phase2_status"] == "COMPLETE" and (any(v != "PASS" for v in s["stages"].values()) or s["execution"] != "DEFERRED"):
         raise ValueError("Phase 2 completion requires all execution gates PASS and no active execution")
     if (s["phase2_status"] == "COMPLETE") != (s["manuscript_status"] == "READY_FOR_WRITING"):
         raise ValueError("Manuscript readiness requires completed Phase 2")
-    if s["execution"] == "DEFERRED" and "RUNNING" in s["stages"].values():
-        raise ValueError("deferred execution cannot contain running stages")
+    if s["execution"] != "ACTIVE" and "RUNNING" in s["stages"].values():
+        raise ValueError("inactive execution cannot contain running stages")
+    if s["stages"]["final_training"] == "PARTIAL_PAUSED" and (
+            s["execution"] != "PAUSED" or s["stages"]["hpo"] != "PASS"):
+        raise ValueError("partially completed paused training requires paused execution and completed HPO")
+    if s["issue55"] == "OPEN_PAUSED" and s["execution"] != "PAUSED":
+        raise ValueError("paused issue conflicts with execution status")
     if s["issue61"] == "CLOSED_LOCAL_SCOPE" and s["local_preflight"] != "PASS":
         raise ValueError("closed local scope requires preflight PASS")
     if s["issue55"] == "OPEN_ACTIVE" and s["execution"] != "ACTIVE":
