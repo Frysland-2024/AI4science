@@ -4,7 +4,7 @@
 
 ## Active project
 - [Current state](CURRENT_STATE.md) — authoritative scientific status and execution boundaries.
-- [Current 380-only paired machine plan](../server_migration/phase2_paired_plan.json) — read-only and execution-deferred.
+- [Current 380-only paired machine plan](../server_migration/phase2_paired_plan.json) — read-only plan (formal 380-epoch campaign currently paused).
 - [Historical V11 HPO plan](PXRD_154975_CLOUD_HPO_EXECUTION_PLAN_20261103.md) — technical reference.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
