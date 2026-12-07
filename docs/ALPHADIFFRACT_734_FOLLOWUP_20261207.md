@@ -1,5 +1,17 @@
 # AlphaDiffract RRUFF-734 source follow-up (2026-12-07)
 
+## Resolution: author-listed classification membership recovered
+
+[OpenAlphaDiffract Issue #4](https://github.com/AdvancedPhotonSource/OpenAlphaDiffract/issues/4) links the author's [ordered CSV](https://github.com/user-attachments/files/29009587/rruff.csv), with 734 unique RRUFF IDs and 734 exact DIF filenames (SHA-256 `f4284ff2d3e894cd95a2bc0801d26036c726328609e9c45a611fc5c6a0d873f9`). All 734 joined uniquely to the matching background-corrected RRUFF variant, and all 734 DIF-derived crystal systems agree with the profile metadata. No row was added, removed or substituted. Counts: 217 monoclinic, 198 orthorhombic, 142 cubic, 90 triclinic, 81 tetragonal, six hexagonal; 59 curator-calculated profiles. The historical investigation below is superseded for cohort membership.
+
+**Frozen V11 ERM epoch 85, author-listed RRUFF-734:** 208/734 correct, 28.34% Accuracy, 19.57% Macro-F1 and 22.44% balanced accuracy (macro metrics over six supported classes). Native Cu 10?80? 2?, 3,501 bins, using the existing linear interpolation/constant-endpoint adaptation with no added background subtraction. Six profiles required boundary fill; the 728 fully observed profiles scored 28.43% Accuracy. Full membership is the headline, not the subset. No retraining or test-based model selection.
+
+**Identity, not identical input tensors.** The authors' original model-ready arrays were not published in Issue #4. Applying its stated Cu-to-20-keV 5?20? / 8,192-point convention gives full nominal coverage. Four profile headers explicitly indicate Mo; peak-position checks against DIF d-spacings support Mo for all four. In particular, R060760-9 starts at 7.386? after its physically appropriate Mo-to-20-keV conversion, so it cannot supply the full AlphaDiffract window without a different source or boundary convention. Both interpretations are retained locally without selecting one by performance. V11 used the profile wavelengths and its own native input; no OpenAlphaDiffract score is represented as a replication of the paper's ten-model ensemble.
+
+Local evidence: author CSV, one-to-one hash manifest, replay scripts, score and predictions under the existing `alpha734/issue4_recovered` audit. Historical fallback RRUFF-1036 remains frozen and unchanged.
+
+---
+
 **D: Exact classification benchmark not recovered; request the author manifest.** A separately published regression-related list gives a verified partial identity lead, not a substitute classification panel. No scoring was run.
 
 ## Newly recovered public evidence
