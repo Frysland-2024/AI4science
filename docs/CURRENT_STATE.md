@@ -41,6 +41,24 @@
 
 The planned work ends with the single matched JS/ERM pair under the caps above. No additional 200-epoch allocation, reserve seed, training arm, or automated recommendation rule is active. If further training becomes useful, define its scientific purpose, scope and budget in a new owner-reviewed plan before launching it. The current plan does not preauthorize that work.
 
+### 2026-12-07 execution record: standalone V11 Dynamic ERM
+
+The owner-authorized two-view CE-only Dynamic ERM (A0, seed 20261106, lambda = 0) resumed from optimizer step 435,674 and completed 100 epochs (678,000 steps) without early stopping. The original paired checkpoint was preserved. This is a single-seed **Synthetic Validation** baseline, not a completed JS/ERM comparison or a held-out result. Each of the six frozen OOD profiles used 23,245 validation parents; the mean weights each profile equally.
+
+| Epoch | Mean OOD Macro-F1 | Change vs. epoch 60 (pp) |
+| ---: | ---: | ---: |
+| 60 | 77.86% | +0.00 |
+| 65 | 77.36% | -0.50 |
+| 70 | 78.09% | +0.23 |
+| 75 | 77.67% | -0.19 |
+| 80 | 78.07% | +0.21 |
+| 85 | 78.39% | +0.53 |
+| 90 | 78.26% | +0.40 |
+| 95 | 77.94% | +0.08 |
+| 100 | 78.37% | +0.51 |
+
+Best evaluated checkpoint: **epoch 85 (78.39%)**. Epoch 100: noise 77.86%, peak broadening 71.88%, background 79.48%, negative shift 81.39%, positive shift 81.33%, texture 78.29%. The continuation used 2.41 local GPU-session hours including validation. The best and final checkpoint hashes were verified locally; weights and detailed run artifacts remain local. This run did not train JS or score Synthetic Test, RRUFF, CNRS, or GTIIT.
+
 ### Evidence reuse and evaluation integrity
 
 **Historical CNRS source-only infrastructure (2026-12-05; preserved):** [CNRS-534-layered-v1](../xrd_robustness/manifests/cnrs_layered_v1_release.json) is frozen separately from CNRS-318. It retains the original 318 historically evaluated rows as an immutable provenance overlay; updated tiers do not retroactively change those evaluations. The new gated source library includes **259 Tier A parents / 349 scans** (full V11 geometry) and **275 Tier B parents / 300 scans** (explicit compatibility limits); **103 other grouped parents** and unresolved records remain visible in Tier C. Among A/B, **266 parents are not linked to the original evaluated 318**. These are reference-screened counts, not a claim that all RRUFF physical specimens have complete atomic structures. The new library has **no assigned research use** and did not enter training, HPO, early stopping, checkpoint selection or scoring. The current 380-only plan, Phase 1 results and current authorization gates are unchanged. See the [reproduction and limits](DATA_AND_REPRODUCIBILITY.md#cnrs-layered-source-release).
