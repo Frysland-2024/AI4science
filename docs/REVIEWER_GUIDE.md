@@ -9,9 +9,9 @@ This guide is a navigation layer—not a replacement for the frozen experiment f
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
-- Primary real-world benchmark: **InformedXRD** (seven-system protocol in preparation; scoring locked).
-- **RRUFF-1036**: extended benchmark, frozen and parked. **CNRS-461**: local experimental evaluation domain.
-- Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN; InformedXRD scoring: NOT_RUN.
+- Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
+- **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
+- Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 

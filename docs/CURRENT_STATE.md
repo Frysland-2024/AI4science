@@ -7,9 +7,9 @@
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
-- Primary real-world benchmark: **InformedXRD** (seven-system protocol in preparation; scoring locked).
-- **RRUFF-1036**: extended benchmark, frozen and parked. **CNRS-461**: local experimental evaluation domain.
-- Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN; InformedXRD scoring: NOT_RUN.
+- Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
+- **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
+- Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
@@ -124,7 +124,7 @@ The [aggregate comparison CLI](../xrd_robustness/scripts/aggregate_cnrs_external
 
 ### Primary real-world benchmark decision (2026-12-07)
 
-InformedXRD is the primary independent-team data source for a new unified **seven-crystal-system** comparison, not a claim of sample independence from previous work. The [pre-score protocol and eligibility audit](INFORMEDXRD_PRIMARY_REAL_WORLD_PROTOCOL_20261207.md) defines the two leaderboards, overlap handling, model compatibility and approval boundary. No official benchmark score exists or is authorized. CNRS-461 is local exploratory evidence and RRUFF-1036 is frozen and parked.
+InformedXRD is the primary independent-team data source for a new unified **seven-crystal-system** comparison, not a claim of sample independence from previous work. The [pre-score protocol and eligibility audit](INFORMEDXRD_PRIMARY_REAL_WORLD_PROTOCOL_20261207.md) defines the two comparison tables, overlap handling, model compatibility and approval boundary. The user-authorized, frozen epoch-85 ERM external score is recorded separately in the two-table report; this does not authorize any future rerun or JS scoring. CNRS-461 is local exploratory evidence and RRUFF-1036 is frozen for literature comparison only.
 
 ### Evidence reuse and evaluation integrity
 
@@ -669,3 +669,5 @@ python -m pytest -q
 The formerly proposed parent-budget experiment is complete: 4 budgets (984/2460/4921/9842) × 5 seeds × 2 methods = 40 scored models, 20 pairs. At each budget Dynamic JS outperformed matched Dynamic ERM on the simulated Test by +0.05607 / +0.05173 / +0.04261 / +0.05396 Macro-F1 respectively, with 5/5 paired seeds positive at every budget. The already-used Test makes this explicitly post-main supplementary evidence. No measured budget crossing supports a quantitative crystal-structure saving claim. Full frozen protocol, raw aggregates, audit limitations and figures: [PARENT_BUDGET_EFFICIENCY.md](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md).
 
 Research-role clarification (reported by project lead): Across the project, **Frysland-2024 has been the principal designer and planner of the scientific approach**, responsible for overall research direction, experimental design and changes in project strategy. This includes the main same-parent JS study, simulated OOD validation, the RRUFF and CNRS real-domain experiments, and the parent-budget/Data Efficiency design. **Cuifa01 participated primarily in executing these plans**, giving auxiliary ideas and feedback, helping collect/organize data, and contributing software implementation, GPU experiments, desktop transfer and other operational work. Supporting ideas and execution should not be presented as joint overall project design or leadership. This clarifies roles without changing original Git authorship, executed data, or independently determining formal manuscript authorship.
+
+Current competition reporting: see the [two-table reporting plan](REAL_DOMAIN_COMPETITION_TABLES_20261207.md).

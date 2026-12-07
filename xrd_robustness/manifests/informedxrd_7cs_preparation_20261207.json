@@ -56,13 +56,11 @@
       "strict_unambiguous_labels": 98
     }
   },
-  "status": "PREPARATION_ONLY",
-  "formal_model_and_cohort_freeze": "Pending model selection, overlap-evidence review, exact model-native support, and distinct owner approval.",
-  "extended_rruff_1036": "Frozen/parked; do not score or change under this preparation.",
+  "status": "FROZEN_REFERENCE_NO_AUTOMATIC_SCORING",
+  "formal_model_and_cohort_freeze": "Cohorts and seven-system ledger frozen; historical receipt tracks separately authorized ERM run. This preparation artifact does not authorize further scoring.",
   "cnrs_461": "Exploratory evaluation only; not untouched confirmation.",
   "label_policy": {
     "priority": "publisher SG, or publisher EG-unique system; mixed EG recovered by independent same-variant DIF/alias corroborated by official EG",
-    "unresolved": "One shared X-source alias has valid official EG but unresolved seven-system truth. Keep it in the official data and prediction queue; mask only in seven-system metrics with explicit denominators.",
     "publisher_only_counts": {
       "RRUFF-473": 450,
       "RRUFF-325": 306,
@@ -74,19 +72,21 @@
       "opXRD-98": 98
     },
     "measurement_support": "Not certified by numeric common grid; measured provenance and model-native window/wavelength eligibility must also be frozen.",
-    "verified_recovery_counts": {
-      "RRUFF-473": 472,
-      "RRUFF-325": 324,
-      "opXRD-98": 98
+    "official_alias_resolution": {
+      "case_id": "Magnesiotaaffeite2N2S__X090001.9__11416",
+      "source_case_id": "Magnesiotaaffeite2N2S__R090035-9__10055",
+      "crystal_system": "hexagonal",
+      "source_space_group": 186,
+      "authority": "Publisher reconstruction alias and RRUFF source record; retain original spectrum and EG label."
     },
-    "evaluation_denominators_if_still_unresolved": {
+    "evaluation_denominators": {
       "RRUFF-473": {
         "official": 473,
-        "seven_system": 472
+        "seven_system": 473
       },
       "RRUFF-325": {
         "official": 325,
-        "seven_system": 324
+        "seven_system": 325
       },
       "opXRD-98": {
         "official": 98,
@@ -332,10 +332,10 @@
     "measured_only_has_formal_status": false
   },
   "formal_membership_modified": false,
-  "verified_label_ledger_sha256": "60a9fd53c030ac0ef9f6974e566718cdb10a24b2e906ff957231d23318821221",
+  "verified_label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
   "main_scoring_blockers": [
-    "One shared unresolved RRUFF seven-system label has a predeclared metrics-mask policy; pin exact label ledger and matched cohort before later authorization.",
     "Verify model-native physical support and per-row wavelength where necessary; disclose limitations for each released payload.",
-    "Freeze model registry and receive separate, exact scoring approval."
-  ]
+    "For any additional model, freeze its identity and native adapter before scoring."
+  ],
+  "literature_rruff_1036": "Frozen literature-comparison dataset for this project; no formal score authorized."
 }
