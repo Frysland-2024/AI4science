@@ -55,11 +55,28 @@ The CPU verification probabilities of the frozen epoch-85 ERM cover the same 23,
 
 The 2,189 all-six-wrong parents (9.42% of the panel) account for 13,134 of 33,005 errors (39.79%). The two largest unordered class-pair counts are triclinic/monoclinic (9,205) and monoclinic/orthorhombic (9,162), together 55.65% of error decisions; counts are descriptive and are not class-normalized. Persistent error is not proof of physical non-identifiability, label errors or an irreducible accuracy ceiling.
 
-**Incomplete:** the structural symprec, pseudo-symmetry and low-angle information-loss audits have not completed; Spglib 2.7.0 native library crashes were documented. Failed calls must be distinguished from genuine label changes. Do not claim joint structural attribution until a valid audit is finished. No new training or scoring is implied.
+**Completed 2026-12-08:** isolated Spglib 2.5.0 audit recovered the 23,245 Validation structures after native Spglib 2.7.0 crashes. All 232,450 calls (five symprec levels, Niggli reduction and four lattice-only tolerances) completed successfully; regression/resume checks passed. At symprec 0.001 there were 1,573 label disagreements (224 persistent errors); at 0.1 all stored crystal-system labels agreed. This is tolerance sensitivity, not a proof of label errors. Structural flags are enriched among persistent errors: 1,786/2,189 (81.59%) versus 15,237/23,245 (65.55%) overall. Positive/negative mean six-profile error rates: symprec triplet disagreement 30.61/23.16%, approximate pseudo-metric candidate 27.21/21.89% (264 unknown), geometric low-angle candidate 28.63/18.89%, dense/large cell 30.77/21.21%, any flag 28.17/15.08%. Flags overlap; the geometric low-angle screen is not intensity or actual missing-peak evidence. Not a causal attribution fraction or model ceiling.
+
+### 2026-12-08 ERM input probe
+
+From the complete archived Validation probabilities, single-view mean OOD Macro-F1 is 76.21% / 76.39% (view 1 / 2), versus 78.40% for averaged views (CPU verification). The roughly 2 pp view difference cannot explain the much larger real-domain gap. A CPU-only exploratory fixed-weight probe regenerated ideal sticks from the verified stored structures (original per-parent cache files unavailable to this probe), using 20 randomly sampled parents per class and 20 *different* all-six-wrong parents per class, seed 20261208. All 280 succeeded. No noise/texture/shift/background added; same 10–80 degree grid.
+
+| Clean spectrum condition | Balanced random accuracy (140) | All-six-wrong recovered (140) |
+|---|---:|---:|
+| Gaussian FWHM 0.08 deg | 75.00% | 1 |
+| Gaussian FWHM 0.16 deg | 75.00% | 1 |
+| Gaussian FWHM 0.32 deg | 45.71% | 10 |
+| TCH base FWHM 0.14 deg, D=125 nm, strain=0.000105 | 74.29% | 0 |
+
+Wider Gaussian lines substantially degrade this checkpoint on the small random panel; narrow clean lines alone do not rescue the intentionally selected persistent-error panel. TCH changes both shape and width and is not a pure shape control. This is not a representative estimate of total Validation accuracy, a theoretical identifiability ceiling, or a proof of training/real-domain causation. It motivates independent ERM development rather than solely manipulating JS or narrowing simulated peaks. [Aggregate evidence](../xrd_robustness/manifests/erm85_validation_structure_and_input_probe_20261208.json).
 
 The [aggregate machine-readable evidence](../xrd_robustness/manifests/erm85_validation_prediction_error_audit_20261207.json) records the checkpoint, frozen panel and input hashes, class/profile confusion matrices, and exact counts. The original probability arrays and reproduction script remain in the ignored local audit directory.
 
-## Lowest-cost next step
+## 2026-12-08 owner decision: ERM-first development
+
+The immediate objective is a competitive pure-supervised PXRD classifier, independent of any additional JS gain; a strong ERM plus the existing V9 evidence may be sufficient for the undergraduate thesis deliverable, subject to the supervisor's requirements. This does not establish publication readiness or a numeric acceptance threshold. Preserve all frozen evidence and benchmark contracts. Prioritize ERM diagnosis and independently justified development: compare line-profile/intensity priors and representation/architecture/training choices with controlled Train/Validation experiments, evaluate single-view performance, and if real data are necessary establish an independent development domain (no frozen benchmark optimization). Compare with credible external methods under documented cohort/inputs/metrics. No new formal training budget or held-out scoring is authorized here; the separately approved JS12 completion is not cancelled or expanded by this priority decision.
+
+## Lowest-cost next step (2026-12-07 historical recommendations)
 
 1. Before the meeting: keep frozen epoch 85 and all published numbers as recorded; explain that the wider gap persists on matched input across pipelines. Show one raw/adapter/reference trace and a small class-confusion summary as extra evidence only if useful.
 2. If more diagnosis is needed, predeclare a small CPU-only synthetic Validation probe of the current checkpoints: report single-view and two-view metrics, per-class recall/confusion, peak width, background/peak contrast, count SNR and coupled perturbations. Preserve per-class statistics and checkpoint hashes. This can discriminate failure modes without reopening any formal test.

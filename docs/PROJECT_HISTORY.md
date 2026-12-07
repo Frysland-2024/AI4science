@@ -1,5 +1,9 @@
 # Project History — Public Research Timeline
 
+## 2026-12-08: Prioritize a competitive ERM baseline
+
+Research decision: the owner prioritizes high absolute ERM performance, rather than making thesis completion contingent on additional JS gains. Existing V9/V11 evidence and the terminated campaign stay preserved. The new fixed-checkpoint Validation probe shows clean narrow peaks alone fail to rescue the selected persistent-error samples, while large broadening substantially harms the model. This motivates independently justified ERM development, not another JS lambda search. No new training budget, benchmark modification, score-driven held-out tuning, publication-readiness claim, or cancellation of the separately authorized JS12 completion. [Evidence and scope](V11_ERM_REAL_DOMAIN_DIAGNOSIS_20261207.md#2026-12-08-owner-decision-erm-first-development).
+
 ## 2026-12-07: Termination of V11 380-epoch JS campaign for full JS redesign
 
 - **Date:** 2026-12-07
