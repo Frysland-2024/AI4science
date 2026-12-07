@@ -20,7 +20,7 @@ def approval(contract,evidence):
 def test_train_approval_is_never_a_scoring_approval():
     identity={"domain":"synthetic_test","frozen":"fixture"}
     for invalid in ({"schema":"v11-paired380-local-owner-launch-v1","heldout_scoring":False},
-                    approval({"domain":"rruff_cu1011"},{})):
+                    approval({"domain":"rruff_1033"},{})):
         with pytest.raises(RuntimeError,match="separate owner approval"):
             heldout.authorize(identity,invalid,{})
     heldout.authorize(identity,approval(identity,{}),{})
@@ -111,3 +111,18 @@ def test_repository_home_agrees_for_canonical_and_linked_worktree():
     from phase2380_runtime import HOME, SOURCE, repository_home
     assert repository_home(SOURCE) == repository_home(HOME)
     assert (HOME / ".git").exists()
+
+def test_rruff_1033_rejects_previous_cohort_gate(tmp_path,monkeypatch):
+    """A former Cu1011 decision cannot authorize the new cohort."""
+    study=tmp_path/"study";study.mkdir()
+    contract=dict(domain="rruff_1033",manifest_sha256="a"*64,inputs_sha256="b"*64)
+    monkeypatch.setattr(heldout,"pair_contract",lambda study,domain:contract)
+    proof=tmp_path/"proof.json"
+    proof.write_text(json.dumps(dict(gate="measurement_provenance",status="APPROVED",
+                       owner="FIXTURE",date="2026-12-07",disposition="fixture",
+                       manifest_sha256="c"*64,inputs_sha256="d"*64)))
+    a=tmp_path/"approval.json";a.write_text("{}")
+    with pytest.raises(ValueError,match="invalid RRUFF owner gate"):
+        heldout.run(study,SimpleNamespace(domain="rruff_1033",approval=a,provenance=proof,labels=proof,
+                                         manifest=None,inputs=None))
+    assert not (study/"heldout_paired380").exists()

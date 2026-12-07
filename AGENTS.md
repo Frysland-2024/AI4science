@@ -5,11 +5,11 @@
 **Repository scope (owner-confirmed 2026-12-04):** `main` is the sole active branch for the PXRD recognition/classification project and its two research phases. The YIXIN ceramic-XRD collaboration and its working materials belong to the separate completed collaboration branch; do not merge that branch into main or treat its work as PXRD phase progress. Keep existing closure references for provenance only. Routine PXRD documentation maintenance goes directly to main; no persistent auxiliary worktree or branch is needed by default. The GPU-native engineering candidates remain isolated on their own branches until formal Stage 0: Gen 1 pinned at 169e3f0 on perf/v11-gpu-native-20261205 (fallback), and Gen 2 (owner-accepted 2026-12-05 as the primary engineering backend candidate) on perf/v11-gen2-20261205. Do not merge them into main merely to record an execution preference.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-05):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
-- Prospective benchmark: **RRUFF-Cu1011**.
+- Prospective benchmark: **RRUFF-1033**.
 - Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
@@ -193,7 +193,7 @@ The current hierarchy is:
 - **Concrete realization:** JS consistency regularization.
 - **Completed Phase 1 evidence:** simulated OOD, RRUFF few-shot adaptation, CNRS zero-shot, and the supplementary parent-budget study, each described with its task-specific limits.
 - **Archived / inactive:** quantitative parameter inversion, Forward Loss, DONUT-related work, and automatic refinement.
-- **Phase 2 (deferred execution):** scale-up, simulator upgrade, training retuning, architecture comparison and competitive RRUFF-Cu1011 evaluation. Preserve completed preparation; resume only by explicit authorization.
+- **Phase 2 (deferred execution):** scale-up, simulator upgrade, training retuning, architecture comparison and competitive RRUFF-1033 evaluation. Preserve completed preparation; resume only by explicit authorization.
 
 Do not casually relabel the whole project as robustness research, representation learning, domain adaptation, computer vision, or physics-informed ML. See `docs/PXRD_SUPERVISION_FRAMING.md`.
 

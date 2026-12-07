@@ -1,3 +1,5 @@
+> Historical, superseded on 2026-12-07 by [RRUFF-1033](../xrd_robustness/manifests/rruff_1033_release.json). The original membership, hashes and rationale below are preserved unchanged; this no longer defines the active scoring cohort.
+
 # RRUFF-Cu1011 — final source-selection freeze and AlphaDiffract 2026 comparison
 
 Date: 2026-11-04. **Decision: source membership and preprocessing for the RRUFF-Cu1011 primary holdout are FROZEN BEFORE model inference or RRUFF scoring.** This does not freeze a future trained checkpoint. No sample can be selected or removed later based on prediction correctness.
