@@ -24,6 +24,14 @@ REQUIRED_GATES=('native_physics','owner14_nominal_and_three_views','packed_cache
                 'cuda_resume','full_synthetic_validation','physical_limits_and_thermal','budget_two_windows')
 HEX=re.compile(r'^[0-9a-f]{64}$')
 
+# One allowlist shared by engineering measurements and the formal bind.
+LAUNCH_SOURCES=frozenset((
+'gen3_stage0_accept.py','gen3_formal_driver.py','gen3_validation.py','gen3_panel_candidate.py',
+'gen3_cu_candidate_profiles.py','gen3_a0_step.py','gen3_time_gate.py','health_reports.py','adaptive_js.py',
+'alpha_dynamic_noise.py','gen3_keyed_noise.py','batch_cw_geometry.py','cuda_batched.py','fcj_cuda.cu',
+'fcj_nvrtc.py','fcj_torch.py','pack_gen3_reflection_store.py','run_pilot1000.py','verify_reflection_only.py',
+'gen3_night_supervisor.py','gen3_frozen_scoring.py','gen3_test_reflection_cache.py','gen3_synthetic_scorer.py','gen3_real_scorer.py','register_gen3_two_windows.ps1'))
+
 @contextmanager
 def run_lock(directory):
     """Windows kernel lock releases on crash; mutex file is non-authoritative."""
@@ -149,6 +157,7 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
             # Read only pinned Train/Validation metadata.
             inv=read_json(P/'receipts/PARENT_INVENTORY.json')['sources']
             cache=CachedRows(cache_dir,production=True,verified_inventory=inv)
+            if not cache.prepare(active):return
             model=A0Step('cuda:0')
             panel=Panel()
             sampler=ParentOrder()

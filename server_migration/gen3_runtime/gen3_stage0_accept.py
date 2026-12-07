@@ -5,7 +5,7 @@ import argparse,contextlib,hashlib,json,math,os,shutil,subprocess,time
 from datetime import datetime
 import numpy as np
 import torch
-from gen3_formal_driver import locked_stage0,GATE_TAG,REQUIRED_GATES
+from gen3_formal_driver import locked_stage0,GATE_TAG,REQUIRED_GATES,LAUNCH_SOURCES
 from gen3_panel_candidate import Panel,CachedRows
 from gen3_a0_step import A0Step,ParentOrder,state_hash,STEPS_PER_EPOCH
 from gen3_time_gate import budget_proof,ENGINEERING_GPU_CAP,BEIJING
@@ -15,12 +15,6 @@ from run_pilot1000 import P,sha,put,ensure
 from verify_reflection_only import OWNER14_SHA
 from alpha_dynamic_noise import standardize_0_100
 
-PRODUCTION_FILES=(
-'gen3_stage0_accept.py','gen3_formal_driver.py','gen3_validation.py','gen3_panel_candidate.py',
-'gen3_cu_candidate_profiles.py','gen3_a0_step.py','gen3_time_gate.py','health_reports.py','adaptive_js.py',
-'alpha_dynamic_noise.py','gen3_keyed_noise.py','batch_cw_geometry.py','cuda_batched.py','fcj_cuda.cu',
-'fcj_nvrtc.py','fcj_torch.py','pack_gen3_reflection_store.py','run_pilot1000.py','verify_reflection_only.py',
-'gen3_night_supervisor.py','gen3_frozen_scoring.py','gen3_test_reflection_cache.py','gen3_synthetic_scorer.py','gen3_real_scorer.py')
 
 def get_json(p):
     return json.loads(Path(p).read_text(encoding='utf-8'))
@@ -73,7 +67,7 @@ def stage0(cache_dir,scratch,metadata,ledger):
     stage=dict(schema=GATE_TAG,status='NOT_PASS',scope='train_and_synthetic_validation_only',plan_commit='fe03fd0',
       cache_counts=cache.receipt['counts'],cache_receipt_sha256=sha(cache_dir/'PACKED_RECEIPT.json'),
       independent_test_or_real_data_read=False,torch_version=str(torch.__version__),torch_cuda=torch.version.cuda,gates=gates,measured_from=datetime.now(BEIJING).isoformat(),
-      source_hashes={f:sha(P/f) for f in PRODUCTION_FILES},physics_evidence=first_evidence,protocol_md_sha256=sha(P/'CU_GEN3_CANDIDATE_PROTOCOL.md'),previous_engineering_gpu_s=prior)
+      source_hashes={f:sha(P/f) for f in sorted(LAUNCH_SOURCES)},physics_evidence=first_evidence,protocol_md_sha256=sha(P/'CU_GEN3_CANDIDATE_PROTOCOL.md'),previous_engineering_gpu_s=prior)
     def active():
         ensure()
         if time.monotonic()-started+prior>=ENGINEERING_GPU_CAP-20:return False
@@ -84,6 +78,9 @@ def stage0(cache_dir,scratch,metadata,ledger):
         return True
     try:
         if not active():raise RuntimeError('engineering budget nearly exhausted')
+        prep_started=time.monotonic()
+        if not cache.prepare(active):raise RuntimeError('engineering budget ended during sealed mmap preparation')
+        stage['cache_preparation_s']=time.monotonic()-prep_started
         model=A0Step('cuda:0'); panel=Panel()
         mf=P/'receipts/HEALTH_GATE_14_TRAIN_PARENT_MANIFEST.json'
         if sha(mf)!=OWNER14_SHA:raise ValueError('owner Train-14 changed')
@@ -129,7 +126,7 @@ def stage0(cache_dir,scratch,metadata,ledger):
         sampler=ParentOrder()
         torch.cuda.reset_peak_memory_stats()
         times=[]
-        passes=128
+        passes=512
         # Production-sealed mmap + exact parent order/sampler and actual forward/backward.
         for _ in range(passes):
             if not active():raise RuntimeError('Stage0 budget ended during train measurement')
@@ -163,7 +160,9 @@ def stage0(cache_dir,scratch,metadata,ledger):
         gates['physical_limits_and_thermal']=True
         stage['train_parent_rate']=r_train
         stage['val_profile_rate']=r_val
-        stage['budget']=budget_proof(r_train,r_val)
+        startup=2*(stage['cache_preparation_s']+15.)*1.3
+        stage['startup_allowance_s']=startup
+        stage['budget']=budget_proof(r_train,r_val,spent_gpu_s=startup,free_wall_s=2*(11*3600-120)-startup)
         gates['budget_two_windows']=bool(stage['budget']['passed'])
         if not gates['budget_two_windows']:raise RuntimeError('measured end-to-end Stage0 budget does not fit')
         if not all(gates[g] for g in REQUIRED_GATES):raise RuntimeError('required acceptance flags missing')
