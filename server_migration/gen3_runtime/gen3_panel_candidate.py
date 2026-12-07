@@ -72,8 +72,16 @@ class CachedRows:
         if x is None:x=open_shard(self.root,i)
         self.shards[i]=x
         # Returned row views keep their own mmap refs even after LRU eviction.
-        if len(self.shards)>32:self.shards.popitem(last=False)
+        # Keep these read-only mmap handles open; pages remain OS-demand-paged.
+        if len(self.shards)>128:self.shards.popitem(last=False)
         return x
+
+    def prepare(self, active):
+        """Verify and map every pinned shard once at launch, outside steady-state timing."""
+        for i in range(len(self.receipt["shards"])):
+            if not active():return False
+            self._shard(i)
+        return True
 
     def get(self,split,ids):
         if split not in self.rows:raise ValueError('held-out assets not available here')
