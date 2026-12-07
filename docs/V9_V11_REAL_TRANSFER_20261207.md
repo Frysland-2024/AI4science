@@ -38,6 +38,22 @@ Source strata are descriptive, confounded by materials and class composition. V1
 
 The separately verified V9 pairing ablation weights (same-class / same-parent, two training lengths) are reported in the per-run CSV, not pooled with the five independent seed pairs. Interrupted and real-label fine-tuned assets are not complete zero-shot models.
 
+
+## AlphaDiffract author-listed RRUFF-734 follow-up
+
+The [recovered author-listed panel](ALPHADIFFRACT_734_FOLLOWUP_20261207.md) is an additional exploratory historical comparison. All five V9 full-budget seed pairs were selected on synthetic Validation as before and evaluated on the 734 ordered profiles and **the same inputs and labels used by V11**. V11 epoch-85 predictions were reused. Macro metrics on this panel average the six systems present in the reference labels.
+
+| Model | Full-panel Accuracy | Macro-F1 | Balanced Accuracy | Fully covered 728 Accuracy |
+|---|---:|---:|---:|---:|
+| V9 ERM, 5 seeds (19.75%–29.70%) | 23.65% | 16.96% | 20.69% | 23.74% |
+| V9 JS, 5 seeds (20.57%–24.52%) | 22.62% | 16.50% | 20.61% | 22.66% |
+| V11 ERM, frozen epoch 85 | 28.34% | 19.57% | 22.44% | 28.43% |
+
+V11 ERM versus the V9 ERM mean is +4.69 pp Accuracy and +2.61 pp Macro-F1. V9 JS versus its paired ERM mean is -1.04 pp Accuracy. The test-cohort majority-class Accuracy (29.56%) is a descriptive reference, not a deployable baseline fit independently. The truth includes 90 triclinic profiles; V9 ERM predicted triclinic 295.0 times per seed on average and V11 ERM did so 264 times. This comparison does not isolate any one simulator, training or preprocessing cause. The literature ensemble score remains a published same-membership comparison with a different model-native input window, not a rerun.
+
+The historical V9 results are diagnostic only and do not replace the frozen V11 result or change model selection. Per-seed scores, predictions and independent verification are retained locally with hashes.
+
+
 ## What changed and what the evidence supports
 
 - The reused V11 ERM and V9 A0 model share the 1D ResNet-18-GN architecture, output taxonomy and angle grid. The prior 194 same-source RRUFF predictions agreed across existing input pipelines, and the current runs use identically ordered frozen inputs. These comparisons weaken an explanation based on the tested adapters or a backbone swap. They do not measure absolute wavelength truth for every pattern.
@@ -45,7 +61,7 @@ The separately verified V9 pairing ablation weights (same-class / same-parent, t
 - Actual parent census: 9,842 V9 training structures versus 108,478 V11 canonical parents (9,900 retained legacy, 98,578 from MP OpenData). Site-count medians are 19 vs 20, P90 62 vs 72; SG coverage 191 vs 226. V11 Train is imbalanced (monoclinic/hexagonal count ratio 3.42); neither transition isolates class priors, complexity or structural selection. Counts refer to stored cells, not normalized primitive-cell complexity. Historical V9 simulated test IDs overlap later V11 training and cannot serve as V11 independent confirmation.
 - On 8,192 paired synthetic contract draws, median V9 Gaussian FWHM was about 0.139 deg. V11 pseudo-Voigt was 0.187 / 0.195 / 0.212 deg at 20 / 45 / 75 deg; changes include nonzero Lorentzian tails, size/strain and angle dependence. The paired median width ratios are 1.31x / 1.37x / 1.50x. Peak merging and weak-peak contrast are testable hypotheses, not proof of overly broad real peaks. Generator noise is referenced to a different intensity scale; equal named profiles do not imply equal count SNR. Peak shift, preferred orientation, background, detector support and noise can interact in measured data, while the seven-system classifier gets no direct wavelength metadata.
 - V9 used AdamW and historical constant-LR recipes; V11 increased initial LR, applied cosine and grad-norm clipping, changed effective sample exposure through the larger training set and retained unweighted CE for ERM. Existing fixed-LR JS recovery changes a bundle and is not an ERM ablation; it does not establish that rolling back LR or restoring the entire V9 recipe helps.
-- [AlphaDiffract](https://arxiv.org/html/2603.23367v2) combines instrument-fitted profiles, finer grid, a structurally different cohort, cross-task supervision and ensembling; it is not a same-cohort estimate. [InformedXRD](https://arxiv.org/html/2611.01525v1) shows that several architectures trained on one SimXRD pipeline can remain weak on the same real panels, and Appendix J shows synthetic validation can decouple from experiment. [SimXRD](https://openreview.net/forum?id=mkuB677eMM) support for multiple physical perturbations does not identify which draw distributions transfer. [XQueryer](https://academic.oup.com/nsr/article/12/12/nwaf421/8268901) predicts reference-structure identities with a different training/label formulation; exact original NoElem weights and an equivalent assessment were not recovered, so its reported number is not used as evidence of a causal mechanism.
+- [AlphaDiffract](https://arxiv.org/html/2603.23367v2) combines instrument-fitted profiles, finer grid, cross-task supervision and ensembling. Its published RRUFF cohort now has a same-membership comparison above; the information window and model recipe still differ. [InformedXRD](https://arxiv.org/html/2611.01525v1) shows that several architectures trained on one SimXRD pipeline can remain weak on the same real panels, and Appendix J shows synthetic validation can decouple from experiment. [SimXRD](https://openreview.net/forum?id=mkuB677eMM) support for multiple physical perturbations does not identify which draw distributions transfer. [XQueryer](https://academic.oup.com/nsr/article/12/12/nwaf421/8268901) predicts reference-structure identities with a different training/label formulation; exact original NoElem weights and an equivalent assessment were not recovered, so its reported number is not used as evidence of a causal mechanism.
 
 ## Lowest-cost next experiments
 
