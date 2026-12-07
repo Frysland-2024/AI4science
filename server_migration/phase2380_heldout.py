@@ -11,7 +11,7 @@ from phase2_paired_plan import load_plan, paired_receipt_is_matched
 from phase2380_campaign import campaign_complete, require_clean_revision, SIM
 from phase2380_runtime import ARMS, DATA, HOME, SHA, STEPS, STUDY, canonical, digest, publish, read
 
-DOMAINS = ("synthetic_test", "rruff_1033")
+DOMAINS = ("synthetic_test", "rruff_1036")
 SCORE_SCHEMA = "v11-paired380-heldout-result-v1"
 
 
@@ -50,8 +50,8 @@ def pair_contract(study, domain):
                       profiles=plan["pair"]["validation_profiles"], render_seed=20260721,
                       precision="fp32", simulator_sha256=digest(SIM))
     else:
-        from xrd_robustness.evaluation.rruff_1033 import MANIFEST_SHA256, INPUTS_SHA256
-        result.update(n=1033, manifest_sha256=MANIFEST_SHA256, inputs_sha256=INPUTS_SHA256,
+        from xrd_robustness.evaluation.rruff_1036 import MANIFEST_SHA256, INPUTS_SHA256
+        result.update(n=1036, manifest_sha256=MANIFEST_SHA256, inputs_sha256=INPUTS_SHA256,
                       synthetic_test_score_sha256=rruff_prerequisite(study,result))
     return result
 
@@ -142,7 +142,7 @@ def synthetic(study, contract, args, libs, device):
 
 def rruff(study, contract, args, libs, device):
     from phase2_delivery import calculate_scores
-    from xrd_robustness.evaluation.rruff_1033 import load_frozen_inputs
+    from xrd_robustness.evaluation.rruff_1036 import load_frozen_inputs
     np,torch,*_ = libs
     ids,spectra,labels = load_frozen_inputs(args.manifest,args.inputs)
     scores,prob = {},{}
@@ -166,7 +166,7 @@ def run(study, args):
     with process_lock(study/".paired380.lock"):
         contract = pair_contract(study,args.domain)
         proof, proof_bytes = {},{}
-        if args.domain == "rruff_1033":
+        if args.domain == "rruff_1036":
             for key,path in (("measurement_provenance",args.provenance),("label_exceptions",args.labels)):
                 if path is None:
                     raise ValueError("RRUFF requires both owner gate dispositions")

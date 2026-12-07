@@ -298,7 +298,7 @@ def literature_comparison_record(record):
 
 def scoring_contract(result, domain, *, fixture=False):
     """Freeze a two-arm export request. Official held-outs are not callable here."""
-    if domain not in ("synthetic_test","rruff_1033"):
+    if domain not in ("synthetic_test","rruff_1036"):
         raise ValueError("unsupported independent measure")
     if not fixture:
         raise ValueError("official held-out remains locked; needs a separate frozen-pair evaluation authorization")

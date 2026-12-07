@@ -6,7 +6,7 @@
   "local_preflight": "PASS",
   "issue61": "CLOSED_LOCAL_SCOPE",
   "issue55": "OPEN_DEFERRED",
-  "benchmark": "RRUFF-1033",
+  "benchmark": "RRUFF-1036",
   "stages": {
     "target_stage0": "PASS",
     "hpo": "NOT_RUN",
