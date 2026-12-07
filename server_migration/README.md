@@ -11,11 +11,11 @@
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-## Current read-only plan (2026-12-05)
+## Current read-only plan (2026-12-05; updated 2026-12-07 status alignment)
 
-Use `python server_migration/phase2_campaign.py --plan` for the authoritative **380-epoch total cap (180 JS HPO + 100 JS + 100 matched two-view ERM)**. No follow-on allocation is included. For planning only, `python server_migration/phase2_paired_plan.py --train-rate 500 --val-rate 2000` estimates this 380-epoch plan. The numeric rates are illustrative; the local estimate uses measured Gen 2 Train/Validation rates with ERM explicitly unmeasured.
+Use `python server_migration/phase2_campaign.py --plan` for the authoritative **380-epoch total cap (180 JS HPO + 100 JS + 100 matched two-view ERM)**. No follow-on allocation is included. For planning only, `python server_migration/phase2_paired_plan.py --train-rate 500 --val-rate 2000` estimates this 380-epoch plan. The numeric CLI rates are illustrative; the current local estimate in [`docs/CURRENT_STATE.md`](../docs/CURRENT_STATE.md#budget-schedule-and-readiness) uses measured Gen 2 JS and ERM (526.41 Train parents/s) rates plus full Validation timings (31.12 active GPU hours at the 380-epoch cap).
 
-The previous TPE, separate confirmations and JS-only/three-seed final entry points are retired for formal execution. The legacy campaign, direct run/final, old Stage 0 and old freeze/score CLIs now reject formal use before device work. Internal implementations remain for regression and evidence provenance; diagnostics and the reference source kit do not launch the new protocol. A new paired backend and receipt format covering actual paired training and active-only night accounting must be verified before any separate owner approval. No formal scores or GPU work in this revision.
+The previous TPE, separate confirmations and JS-only/three-seed final entry points are retired for formal execution. The legacy campaign, direct run/final, old Stage 0 and old freeze/score CLIs now reject formal use before device work. Internal implementations remain for regression and evidence provenance; diagnostics and the reference source kit do not launch the new protocol. Local RTX 4060 / Gen 2 Target Stage 0 passed for commit `6ce37aee` (receipt SHA-256 `2ee7d752...`); standalone epoch-85 ERM synthetic and external baseline evaluations are archived in `docs/CURRENT_STATE.md` and `docs/REAL_DOMAIN_COMPETITION_TABLES_20261207.md`. Formal paired Phase 2 HPO/final training remains DEFERRED, and no new GPU work or scoring is authorized by this README.
 
 > Everything below is historical engineering reference; any command, timings, stage sequence or approval schema describes its original contract, **not** a current executable campaign.
 

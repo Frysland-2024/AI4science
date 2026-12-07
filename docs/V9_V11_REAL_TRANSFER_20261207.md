@@ -55,4 +55,4 @@ The separately verified V9 pairing ablation weights (same-class / same-parent, t
 
 ## Reproducibility
 
-Local archive contains pin-checked checkpoint inventory and digests; scored CPU script; all seed?panel scores, confusion matrices, class precision/recall/F1, prediction counts and probabilities; matched-case source stratification; the aggregate CSV/JSON and plots. Git records aggregate findings only. No model, data or per-case predictions are redistributed.
+Local archive contains pin-checked checkpoint inventory and digests; scored CPU script; all seed–panel scores, confusion matrices, class precision/recall/F1, prediction counts and probabilities; matched-case source stratification; the aggregate CSV/JSON and plots. Git records aggregate findings only. No model, data or per-case predictions are redistributed.
