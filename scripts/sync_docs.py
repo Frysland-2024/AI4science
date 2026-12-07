@@ -11,14 +11,20 @@ DOCS = ["README.md","docs/CURRENT_STATE.md","AGENTS.md","docs/README.md","docs/S
 BEGIN = "<!-- DOCS_SYNC:BEGIN research_status -->"
 END = "<!-- DOCS_SYNC:END research_status -->"
 LABELS = {"target_stage0":"Target Stage 0","hpo":"HPO","confirmation":"Confirmation","final_training":"Final training","synthetic_test":"Synthetic Test","rruff_scoring":"RRUFF scoring"}
+PRIMARY_REAL_DOMAIN_LABEL = {"informedxrd_scoring": "InformedXRD scoring"}
 SOURCE = "research_state.json"
 
 def load(root):
     s = json.loads((root / SOURCE).read_text(encoding="utf-8"))
     expected = {"schema", "date", "direction", "phase1_status", "phase1_results", "phase2_status", "manuscript_status",
                 "execution", "local_preflight", "issue61", "issue55", "benchmark", "stages"}
-    if not isinstance(s, dict) or set(s) != expected or type(s["schema"]) is not int or s["schema"] != 3:
+    if not isinstance(s, dict) or type(s.get("schema")) is not int or s["schema"] not in (3,4):
         raise ValueError("invalid state schema")
+    if s["schema"] == 4:
+        expected.add("real_domain_roles")
+    if set(s) != expected:
+        raise ValueError("invalid state schema")
+    labels = LABELS | (PRIMARY_REAL_DOMAIN_LABEL if s["schema"] == 4 else {})
     date.fromisoformat(s["date"])
     for key, allowed in {
         "phase1_status": {"COMPLETE"},
@@ -32,9 +38,20 @@ def load(root):
     }.items():
         if s[key] not in allowed:
             raise ValueError("invalid " + key)
-    if s["direction"] != "PXRD seven-crystal-system classification" or not re.fullmatch(r"RRUFF-(?:Cu)?[0-9]+", s["benchmark"]):
-        raise ValueError("research direction or benchmark requires explicit schema review")
-    if not isinstance(s["stages"], dict) or set(s["stages"]) != set(LABELS) or any(v not in {"NOT_RUN", "PASS", "FAIL", "RUNNING"} for v in s["stages"].values()):
+    if s["schema"] == 4:
+        if (s["benchmark"] != "InformedXRD"
+                or s["real_domain_roles"] != dict(primary="InformedXRD", extended_parked="RRUFF-1036",
+                                                experimental_local="CNRS-461", formal_scoring_authorized=False)
+                or s["real_domain_roles"]["formal_scoring_authorized"] is not False):
+            raise ValueError("InformedXRD preparation requires the locked, owner-defined roles")
+        if (not isinstance(s["stages"], dict) or s["stages"].get("informedxrd_scoring") != "NOT_RUN"
+                or s["stages"].get("rruff_scoring") != "NOT_RUN"):
+            raise ValueError("No formal real-domain scoring state is authorized during preparation")
+    elif not re.fullmatch(r"RRUFF-(?:Cu)?[0-9]+", s["benchmark"]):
+        raise ValueError("legacy benchmark requires an RRUFF identifier")
+    if s["direction"] != "PXRD seven-crystal-system classification":
+        raise ValueError("research direction requires explicit schema review")
+    if not isinstance(s["stages"], dict) or set(s["stages"]) != set(labels) or any(v not in {"NOT_RUN", "PASS", "FAIL", "RUNNING"} for v in s["stages"].values()):
         raise ValueError("invalid stage status")
     if s["phase2_status"] == "COMPLETE" and (any(v != "PASS" for v in s["stages"].values()) or s["execution"] != "DEFERRED"):
         raise ValueError("Phase 2 completion requires all execution gates PASS and no active execution")
@@ -46,16 +63,22 @@ def load(root):
         raise ValueError("closed local scope requires preflight PASS")
     if s["issue55"] == "OPEN_ACTIVE" and s["execution"] != "ACTIVE":
         raise ValueError("active issue conflicts with deferred execution")
-    if any(s["stages"][k] != "NOT_RUN" for k in LABELS if k != "target_stage0") and s["stages"]["target_stage0"] != "PASS":
+    if any(s["stages"][k] != "NOT_RUN" for k in labels if k != "target_stage0") and s["stages"]["target_stage0"] != "PASS":
         raise ValueError("downstream execution requires Stage 0 PASS")
     return s
 
 def render(s):
-    stages = "; ".join(f"{label}: {s['stages'][key]}" for key, label in LABELS.items())
+    labels = LABELS | (PRIMARY_REAL_DOMAIN_LABEL if s["schema"] == 4 else {})
+    stages = "; ".join(f"{label}: {s['stages'][key]}" for key, label in labels.items())
+    if s["schema"] == 4:
+        benchmark = ("- Primary real-world benchmark: **InformedXRD** (seven-system protocol in preparation; scoring locked)." + chr(10)
+                     + "- **RRUFF-1036**: extended benchmark, frozen and parked. **CNRS-461**: local experimental evaluation domain." + chr(10))
+    else:
+        benchmark = f"- Prospective benchmark: **{s['benchmark']}**." + chr(10)
     return (f"**Research status ({s['date']}):** {s['direction']}. Phase 1 (through V9): **{s['phase1_status']}**; Phase 1 evidence: **{s['phase1_results']}**. Phase 2 (V10-V11): **{s['phase2_status']}**; execution: **{s['execution']}**. Manuscript status: **{s['manuscript_status']}**.\n\n"
             "- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.\n"
             f"- Issue #61: {s['issue61']}; local preflight: {s['local_preflight']}. Issue #55: {s['issue55']}.\n"
-            f"- Prospective benchmark: **{s['benchmark']}**.\n"
+            f"{benchmark}"
             f"- {stages}.\n"
             "- This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.")
 

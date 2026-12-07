@@ -1,22 +1,29 @@
 {
-  "schema": 3,
+  "schema": 4,
   "date": "2026-12-07",
   "direction": "PXRD seven-crystal-system classification",
   "execution": "DEFERRED",
   "local_preflight": "PASS",
   "issue61": "CLOSED_LOCAL_SCOPE",
   "issue55": "OPEN_DEFERRED",
-  "benchmark": "RRUFF-1036",
+  "benchmark": "InformedXRD",
   "stages": {
     "target_stage0": "PASS",
     "hpo": "NOT_RUN",
     "confirmation": "NOT_RUN",
     "final_training": "NOT_RUN",
     "synthetic_test": "NOT_RUN",
-    "rruff_scoring": "NOT_RUN"
+    "rruff_scoring": "NOT_RUN",
+    "informedxrd_scoring": "NOT_RUN"
   },
   "phase1_status": "COMPLETE",
   "phase1_results": "FROZEN",
   "phase2_status": "INCOMPLETE",
-  "manuscript_status": "BLOCKED_PENDING_PHASE2"
+  "manuscript_status": "BLOCKED_PENDING_PHASE2",
+  "real_domain_roles": {
+    "primary": "InformedXRD",
+    "extended_parked": "RRUFF-1036",
+    "experimental_local": "CNRS-461",
+    "formal_scoring_authorized": false
+  }
 }
