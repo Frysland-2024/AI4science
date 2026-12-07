@@ -1,0 +1,61 @@
+{
+  "class_counts": {
+    "cubic": 121,
+    "hexagonal": 82,
+    "monoclinic": 340,
+    "orthorhombic": 217,
+    "tetragonal": 47,
+    "triclinic": 97,
+    "trigonal": 132
+  },
+  "cohort_name": "RRUFF-1036",
+  "excluded_pending": [],
+  "excludes_from_1034": "one irregular sparse profile",
+  "formal_scoring_authorized": false,
+  "frozen_date": "2026-12-07",
+  "grid": {
+    "bins": 3501,
+    "step_deg": 0.02,
+    "theta_max": 80,
+    "theta_min": 10
+  },
+  "group_counts": {
+    "cu_full_same_system_mixture": 3,
+    "cu_partial_adapted": 3,
+    "mo_wavelength_adapted": 19,
+    "unchanged_cu1011": 1011
+  },
+  "method": "Bragg wavelength coordinate remapping; linear interpolation within observations; constant measured endpoint outside; clip negative; max normalization; observation mask retained; no CIF-based filling.",
+  "missing_strongest_reference_peaks_n": 2,
+  "mixture_policy": "Two source-confirmed same-system mixtures and one source-supported trigonal carbonate; retain explicit mixed_phase_warning and uncertainty; no purity claim or spectral subtraction.",
+  "model_inference": false,
+  "model_input_file": {
+    "name": "inputs.npz",
+    "sha256": "b4082689af39baf5a74fa6b7590a8c67ddb09ecac1ae2d19b2a7747f93f0edd3",
+    "shape": [
+      1036,
+      3501
+    ]
+  },
+  "observed_full_n": 1017,
+  "original_1011_inputs_sha256": "19198cfd4b7e1825522658b1a32b0072557a8a1ed705725c838b9f424d9c9179",
+  "original_1011_manifest_sha256": "75c98cb7ff244121fddd79360ac853c1844661621baacc6cac36258b38f2ab37",
+  "owner_decision": "2026-12-07 owner approved three same-system mixture additions including one strongly supported trigonal carbonate with unresolved exact secondary identity; no scoring authorization",
+  "padded_n": 19,
+  "previous_1033_release_sha256": "5d484c395b8c7772d489246ed4d02cb3ec6a48faf2f00bd9b101a59bd1a13f17",
+  "previous_1035_release_sha256": "36b13d405ff01de5c972d83d0c28951948bb16273fe57098e2667b1abffcb344",
+  "references": [
+    "https://arxiv.org/html/2603.23367v1",
+    "https://github.com/Bin-Cao/XQueryer/blob/main/src/model/dataset.py#L246-L265"
+  ],
+  "sample_count": 1036,
+  "schema": "rruff-primary-release-v2",
+  "source_and_model_input_manifest": {
+    "name": "manifest.csv",
+    "sha256": "aaf5c8c05c74fcab050db5c2203ea2f4940cec9a492e40e0099c2b14d1d71804"
+  },
+  "source_bundle_release_sha256": "e7bd062cf5586e84bd4cfa5a8e1b4c48cc65fa362b72274f5470b30f00e76b82",
+  "source_review_sha256": "6ebff0580e66d2a54a48641c8483f23bf84235f5b3c6f12e5bac498e58ad0c3d",
+  "status": "FROZEN_SOURCE_ONLY_BEFORE_FORMAL_SCORING",
+  "supersedes": "RRUFF-1035"
+}
