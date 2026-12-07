@@ -13,6 +13,7 @@ from phase2380_runtime import ARMS, DATA, HOME, SHA, STEPS, STUDY, canonical, di
 
 DOMAINS = ("synthetic_test", "rruff_1036")
 SCORE_SCHEMA = "v11-paired380-heldout-result-v1"
+SYNTHETIC_RENDERER = "gen2_cuda_fp64_exact_single_parent_cpu_fallback"
 
 
 def pair_contract(study, domain):
@@ -48,7 +49,7 @@ def pair_contract(study, domain):
         result.update(n=23245, raw_rows=23246, test_shard_sha256=TEST_SHARD_SHA,
                       test_index_sha256=TEST_INDEX_SHA, trainval_sha256=TRAINVAL_SHA,
                       profiles=plan["pair"]["validation_profiles"], render_seed=20260721,
-                      precision="fp32", simulator_sha256=digest(SIM))
+                      precision="fp32", simulator_sha256=digest(SIM), renderer=SYNTHETIC_RENDERER)
     else:
         from xrd_robustness.evaluation.rruff_1036 import MANIFEST_SHA256, INPUTS_SHA256
         result.update(n=1036, manifest_sha256=MANIFEST_SHA256, inputs_sha256=INPUTS_SHA256,
@@ -122,18 +123,38 @@ def deltas(a, b, keys):
 def synthetic(study, contract, args, libs, device):
     import one_click_v11 as runner
     from phase2_delivery import load_test_records
-    records = load_test_records(HOME/"structure_library/merged_154975_parent_split_20261103/test_structures.jsonl.gz",
-                                DATA.parent, DATA)
+    from phase2380_synthetic_gen2 import Gen2Eval, parity_gate, validation_fixture
+
+    if device.type != "cuda" or contract.get("renderer") != SYNTHETIC_RENDERER:
+        raise RuntimeError("Synthetic Test requires the approved CUDA Gen2 renderer")
     if digest(SIM) != contract["simulator_sha256"]:
         raise RuntimeError("scoring simulator changed")
-    _,_,_,_,load_peaks,_,build_factory,_,_,sampler,_ = libs
-    peaks = load_peaks(records)
+    np,torch,_,_,load_peaks,reference,build_factory,_,_,sampler,_ = libs
+    sim = read(SIM)
+    factory = runner.factory(sim,contract["render_seed"],sampler,build_factory)
+    fixture = validation_fixture(DATA, HOME/"xrd_robustness/data/mp_processed/peak_tables_v7_reflection")
+    models = {arm:load_model(study,arm,contract,libs).to(device).eval() for arm in ARMS}
+    dest = study/"heldout_paired380"/"synthetic_test"
+    engine = Gen2Eval(factory,sim["line_profile"],np,torch,reference,contract["profiles"],device)
     scores = {}
-    for arm in ARMS:
-        model = load_model(study,arm,contract,libs).to(device)
-        factory = runner.factory(read(SIM),contract["render_seed"],sampler,build_factory)
-        profiles = runner.validate(model,records,peaks,factory,device,libs,64,contract["profiles"],use_bf16=False)
-        scores[arm] = dict(profiles=profiles,mean_ood_macro_f1=sum(x["macro_f1"] for x in profiles.values())/len(profiles))
+    try:
+        fixture_peaks = load_peaks(fixture)
+        parity = {arm:parity_gate(engine,fixture,fixture_peaks,models[arm]) for arm in ARMS}
+        publish(dest/"gen2_validation_parity.json",parity)
+        records = load_test_records(HOME/"structure_library/merged_154975_parent_split_20261103/test_structures.jsonl.gz",
+                                    DATA.parent, DATA)
+        peaks = load_peaks(records)
+        render_libs = (*libs[:5],engine.render,*libs[6:])
+        for arm,model in models.items():
+            engine.fallbacks = engine.gpu_parents = 0
+            profiles = runner.validate(model,records,peaks,factory,device,render_libs,16,contract["profiles"],use_bf16=False)
+            total = len(records)*len(contract["profiles"])
+            if not engine.gpu_parents or engine.gpu_parents+engine.fallbacks != total:
+                raise RuntimeError("Gen2 renderer did not account for every test parent/profile")
+            scores[arm] = dict(profiles=profiles,mean_ood_macro_f1=sum(x["macro_f1"] for x in profiles.values())/len(profiles),
+                               gen2_gpu_parents=engine.gpu_parents,capacity_fallback_parents=engine.fallbacks)
+    finally:
+        engine.close()
     delta = deltas(scores["js"],scores["erm"],("mean_ood_macro_f1",))
     delta["profile_macro_f1"] = {k:scores["js"]["profiles"][k]["macro_f1"]-scores["erm"]["profiles"][k]["macro_f1"]
                                   for k in contract["profiles"]}
