@@ -49,7 +49,11 @@ def thermal_info():
     q=subprocess.run(['nvidia-smi','--query-gpu=temperature.gpu,memory.used,memory.total,pstate',
                       '--format=csv,noheader,nounits'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=5,check=True,text=True)
     temp,used,total,state=map(str.strip,q.stdout.strip().split(','))
-    return dict(temp_c=int(temp),used_mib=int(used),total_mib=int(total),pstate=state)
+    values=tuple(float(v) for v in (temp,used,total))
+    if (not all(math.isfinite(v) for v in values) or not 0 <= values[0] <= 110
+      or not 0 <= values[1] <= values[2] or values[2] <= 0):
+        raise ValueError('invalid nvidia-smi thermal or memory telemetry')
+    return dict(temp_c=values[0],used_mib=values[1],total_mib=values[2],pstate=state)
 
 def stage0(cache_dir,scratch,metadata,ledger):
     if scratch.exists():raise FileExistsError('choose new Stage0 scratch; never overwrite acceptance attempts')
