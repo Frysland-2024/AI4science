@@ -36,7 +36,7 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(sync.changes(self.root), [])
         self.state["execution"] = "ACTIVE"
         self.state["issue55"] = "OPEN_ACTIVE"
-        if self.state["stages"]["final_training"] == "PARTIAL_PAUSED":
+        if self.state["stages"]["final_training"] in {"PARTIAL_PAUSED", "PARTIAL_TERMINATED"}:
             self.state["stages"]["final_training"] = "RUNNING"
         self.save()
         self.assertEqual(len(sync.changes(self.root)), len(sync.DOCS))
@@ -97,6 +97,18 @@ class SyncTests(unittest.TestCase):
             sync.load(self.root)
         self.state["real_domain_roles"]["formal_scoring_authorized"] = False
         self.state["stages"]["informedxrd_scoring"] = "PASS"
+        self.save()
+        with self.assertRaises(ValueError):
+            sync.load(self.root)
+
+    def test_terminated_campaign_invariants(self):
+        self.state["execution"] = "TERMINATED"
+        self.state["issue55"] = "OPEN_TERMINATED"
+        self.state["stages"]["hpo"] = "PASS"
+        self.state["stages"]["final_training"] = "PARTIAL_TERMINATED"
+        self.save()
+        self.assertEqual(sync.load(self.root)["execution"], "TERMINATED")
+        self.state["execution"] = "PAUSED"
         self.save()
         with self.assertRaises(ValueError):
             sync.load(self.root)

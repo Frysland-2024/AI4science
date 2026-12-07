@@ -1,5 +1,16 @@
 # Project History — Public Research Timeline
 
+## 2026-12-07: Termination of V11 380-epoch JS campaign for full JS redesign
+
+- **Date:** 2026-12-07
+- **Question / previous assumption:** Whether the partially executed V11 paired 380-epoch JS/ERM campaign (19.93 active GPU hours across Dec 6–7; 4×2 HPO-Lite 180 epochs complete selecting `A0 / λ=12`; paired final training at ERM epoch 60 / JS epoch 70) should remain paused for eventual continuation.
+- **New evidence or reasoning:** Standalone epoch-85 V11 ERM external evaluations (`InformedXRD`, `RRUFF-1036`, `CNRS-461`), V9-recipe JS recovery pilots (`λ=25.73` and `λ=40` below the earlier cosine run at epoch 20), the stopped V9 CUDA port, real-domain diagnosis, V9–V11 transfer analysis, and PXRD simulator forensics established major sim-to-real transfer limitations under the current V11 JS setup rather than a simple continuation gap.
+- **Decision:** **TERMINATE** the 380-epoch paired V11 JS/ERM campaign (not merely pause it) and redesign the entire Phase 2 JS plan from scratch before authorizing any new Phase 2 training.
+- **What changes now:** `research_state.json` moves to `execution: TERMINATED`, `issue55: OPEN_TERMINATED`, and `stages.final_training: PARTIAL_TERMINATED`; no continuation of the 380-epoch campaign or Stage C is authorized.
+- **What does NOT change:** Frozen Phase 1 (V9) results remain COMPLETE and FROZEN; Phase 2 remains INCOMPLETE and manuscript writing remains BLOCKED_PENDING_PHASE2; all partial 380-epoch receipts, standalone epoch-85 ERM synthetic/external scores, recovery pilots, benchmark freezes (`InformedXRD` primary, `RRUFF-1036` literature comparison, `CNRS-461` local experimental domain), and 2026-12-07 audits are preserved intact as historical evidence.
+- **Status:** ACTIVE (termination in effect; redesigned Phase 2 JS plan not yet proposed or authorized).
+- **Relevant files:** [CURRENT_STATE.md](CURRENT_STATE.md), [REAL_DOMAIN_COMPETITION_TABLES_20261207.md](REAL_DOMAIN_COMPETITION_TABLES_20261207.md), [V11_ERM_REAL_DOMAIN_DIAGNOSIS_20261207.md](V11_ERM_REAL_DOMAIN_DIAGNOSIS_20261207.md), [V9_V11_REAL_TRANSFER_20261207.md](V9_V11_REAL_TRANSFER_20261207.md), [SIMULATOR_FORENSICS_20261207.md](SIMULATOR_FORENSICS_20261207.md).
+
 ## 2026-12-07: RRUFF-1036 final source-only freeze
 
 The owner admitted three additional full-coverage spectra whose constituent phases share the seven-class target (two source-confirmed; one strongly supported trigonal carbonate with uncertain exact secondary phase). Retain mixture and uncertainty flags; do not describe them as single-phase or remove impurities. This supersedes RRUFF-1033 and intermediate local RRUFF-1035 without modifying the preceding 1,033 inputs, labels, training, CNRS, or scoring approval gates. [Current release](../xrd_robustness/manifests/rruff_1036_release.json).

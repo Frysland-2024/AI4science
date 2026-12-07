@@ -26,13 +26,13 @@ Read the [full results and caveats](xrd_robustness/reports/RESULTS.md), [calibra
 ## Current status
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **PAUSED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
-- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_PAUSED.
+- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_TERMINATED.
 - Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
 - **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
-- Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_PAUSED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
+- Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_TERMINATED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
@@ -47,7 +47,7 @@ See [current state](docs/CURRENT_STATE.md) for scientific context and evidence b
 - [Full research results](xrd_robustness/reports/RESULTS.md)
 - [Current project state](docs/CURRENT_STATE.md)
 - [Historical V11/cloud HPO execution plan](docs/PXRD_154975_CLOUD_HPO_EXECUTION_PLAN_20261103.md)
-- [Integrated V11 Linux migration and deterministic prefetch pipeline](server_migration/README.md) — code and offline CI validated; local Stage 0 PASS (RTX 4060 / Gen 2); HPO PASS; paired final training PARTIAL_PAUSED; execution paused
+- [Integrated V11 Linux migration and deterministic prefetch pipeline](server_migration/README.md) — code and offline CI validated; local Stage 0 PASS (RTX 4060 / Gen 2); HPO PASS; paired final training PARTIAL_TERMINATED; 380-epoch JS campaign terminated pending redesign
 - [Project history and archived directions](docs/PROJECT_HISTORY.md) · [Archive guide](archive/README.md)
 
 Experimental files and local datasets may not all be distributed in this repository; consult the data policy and evidence manifests before attempting reproduction.

@@ -5,13 +5,13 @@
 **Repository scope (owner-confirmed 2026-12-04):** `main` is the sole active branch for the PXRD recognition/classification project and its two research phases. The YIXIN ceramic-XRD collaboration and its working materials belong to the separate completed collaboration branch; do not merge that branch into main or treat its work as PXRD phase progress. Keep existing closure references for provenance only. Routine PXRD documentation maintenance goes directly to main; no persistent auxiliary worktree or branch is needed by default. The GPU-native engineering candidates remain isolated on their own branches until formal Stage 0: Gen 1 pinned at 169e3f0 on perf/v11-gpu-native-20261205 (fallback), and Gen 2 (owner-accepted 2026-12-05 as the primary engineering backend candidate) on perf/v11-gen2-20261205. Do not merge them into main merely to record an execution preference.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **PAUSED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
-- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_PAUSED.
+- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_TERMINATED.
 - Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
 - **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
-- Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_PAUSED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
+- Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_TERMINATED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
@@ -30,9 +30,11 @@ For structured status changes, edit `research_state.json` only after owner appro
 
 **Phase 1 narrative rule (2026-12-04):** use [the scientific narrative](docs/PXRD_SUPERVISION_FRAMING.md) and frozen results: known parent provenance as extra supervision, controlled two-view ERM vs JS, gains with limitations. Schopmans 2023 and Xing 2025 are methodology/interpretation references only, not Phase 2 scoring targets; no new experiments to reproduce them. Do not equate percentage gains with publication criteria.
 
-## Phase 2 operating principle (2026-12-05 paired revision)
+## Phase 2 operating principle (2026-12-05 paired revision — TERMINATED 2026-12-07)
 
-Current authority: [paired scientific plan](docs/CURRENT_STATE.md#phase-2-current-plan-paired-jserm-380-total-cap-execution-deferred) and [machine plan](server_migration/phase2_paired_plan.json). The fixed 4×2 HPO-Lite retains 180 epochs; JS and matched two-view CE-only Dynamic ERM receive up to 100 each at the same predeclared seed. **The entire current training cap is 380 epochs.** The previously discussed 200-epoch follow-on allocation, extra seeds and follow-on decision rules are removed from current scope; future training requires a new owner decision and revised plan. No independent ERM HPO, no held-out score/seed-driven decisions. Preserve frozen Phase 1 and documented earlier RRUFF use.
+**Owner termination decision (2026-12-07):** The 380-epoch paired V11 JS/ERM campaign below was partially executed (19.93 active GPU hours; 4×2 HPO-Lite PASS selecting `A0 / λ=12`; paired final training stopped at ERM epoch 60 / JS epoch 70) and is now **TERMINATED** — do **not** resume it. The entire Phase 2 JS plan is being redesigned from scratch. Preserve all completed receipts, frozen Phase 1 results, standalone epoch-85 ERM evaluations, and 2026-12-07 diagnostic/forensic audits as historical evidence; any new Phase 2 training requires a fresh redesigned plan and separate owner authorization.
+
+Historical 380-epoch campaign authority (terminated, retained for provenance): [paired scientific plan](docs/CURRENT_STATE.md#phase-2-current-plan-paired-jserm-380-total-cap-execution-deferred) and [machine plan](server_migration/phase2_paired_plan.json). The fixed 4×2 HPO-Lite retains 180 epochs; JS and matched two-view CE-only Dynamic ERM receive up to 100 each at the same predeclared seed. **The entire current training cap is 380 epochs.** The previously discussed 200-epoch follow-on allocation, extra seeds and follow-on decision rules are removed from current scope; future training requires a new owner decision and revised plan. No independent ERM HPO, no held-out score/seed-driven decisions. Preserve frozen Phase 1 and documented earlier RRUFF use.
 
 RTX 4060 / Gen 2 remains the local preparation target; Gen 1 fallback, CUIFA/cloud contingency only. Scope has changed since the historical 480 local/overnight preparation. Old Stage 0 or approval must not be reused, and old run/scoring launch routes fail closed. Use `python server_migration/phase2_campaign.py --plan` for the active plan. The paired Gen 2 Stage 0 PASS is scoped to the exact accepted candidate identified in CURRENT_STATE.md; it does not certify a different checkout. Follow its separately authorized Windows schedule only through the matching source-bound gates. No cloud spend or held-out scoring is authorized by this plan.
 
