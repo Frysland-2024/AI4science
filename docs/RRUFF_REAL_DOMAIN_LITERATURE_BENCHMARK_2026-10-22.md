@@ -1,5 +1,7 @@
 # RRUFF real-domain literature benchmark plan (2026-10-22)
 
+> Archived for historical reference. Current reporting uses the [two-table real-domain plan](REAL_DOMAIN_COMPETITION_TABLES_20261207.md); the historical score thresholds and this list are not the primary comparison.
+
 > **Protocol update (2026-11-06).** The [RRUFF-Cu1011 freeze](RRUFF_CU1011_PRIMARY_BENCHMARK_FREEZE_ALPHA_2026_RATIONALE.md) supersedes the proposed RRUFF-301/231 formal scoring tracks below. The dated literature scorecard remains contextual; completed few-shot evidence retains its original cohort.
 
 

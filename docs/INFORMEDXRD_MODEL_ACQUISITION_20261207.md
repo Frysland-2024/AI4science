@@ -1,6 +1,6 @@
 # PXRD model acquisition registry (2026-12-07)
 
-The [primary evaluation protocol](INFORMEDXRD_PRIMARY_REAL_WORLD_PROTOCOL_20261207.md) supersedes cross-paper rankings. This register keeps every original literature entry. Numbers below are context only, not InformedXRD scores. A CPU smoke test is evidence of executable weights, not proof of eligible full-cohort input or a verified output-to-label readout.
+The [primary evaluation protocol](INFORMEDXRD_PRIMARY_REAL_WORLD_PROTOCOL_20261207.md) supersedes cross-paper rankings. Use the AlphaDiffract V2 table for published points; this independent register keeps weight-provenance findings. Numbers below are context only, not InformedXRD scores. A CPU smoke test is evidence of executable weights, not proof of eligible full-cohort input or a verified output-to-label readout.
 
 | Literature entry | Published RRUFF CS accuracy | Acquisition finding |
 |---|---:|---|
@@ -14,6 +14,9 @@ The [primary evaluation protocol](INFORMEDXRD_PRIMARY_REAL_WORLD_PROTOCOL_202612
 | [DiffractGPT formula](https://huggingface.co/atomgptlab/diffractgpt_mistral_chemical_formula) | 28.75% (AlphaDiffract external reevaluation) | A/E: exact author LoRA safetensors downloaded and verified; base Mistral 7B, full inference and diffraction+formula protocol gate remain. Generates atomistic structures, not a native calibrated seven-way posterior; no fabricated ECE and not PXRD-only. |
 
 ## Additional actual assets
+
+- [Lee 2022 ICSD FCN and T-encoder](https://github.com/socoolblue/XRD_is_All_You_Need): author seven-class TensorFlow checkpoint pairs downloaded and checked against Git blobs. These are not the Lee 2023 Large FCN. Native spectrum is 8192 points, 5 to 86.91 degrees; opXRD-98 cannot cover it without new padding. Local forward compatibility and exact class readout must be verified before either is admitted.
+- [Park 2017 original CNN](https://journals.iucr.org/m/issues/2017/04/00/fc5018/index.html): publisher paper and supporting material describe the model but no downloadable original trained classifier was located in those assets. AlphaDiffract Table 1 gives no RRUFF result for this row.
 
 - InformedXRD: all six SimXRD/XRDBench replicas (CNN10, CNN11, PatchTST, BiLSTM, BiGRU, Transformer) have exact public hash verification and prior local CPU references. For the released Transformer, use singleton mode for independent per-scan metrics; batch-32 results depend on neighbors and stay a protocol sensitivity. For other architectures, verify exact official windows and cohort compatibility before any use.
 - InformedXRD physics-PE/coordinate SG230 ViT: independently verified official 10,754,687-byte weight, strict CPU smoke passed on synthetic input, 230 SG logits usable by probability marginalization. It needs its own native 5–90° / 8,501-bin support; do not fabricate missing angular tails. EG-only control models remain separate because 99 EG labels do not all map to unique crystal systems.

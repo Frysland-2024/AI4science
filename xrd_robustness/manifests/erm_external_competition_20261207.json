@@ -1,0 +1,377 @@
+{
+  "scoring_authorization": "Completed research-owner-authorized run only; not standing authorization.",
+  "checkpoint_sha256": "43490193ef75eb082b53839e72109e836137cb43e5b3e6191ba9a15d17b79af0",
+  "selected_epoch": 85,
+  "input_policy": "Use official common Cu-like RRUFF coordinate and official Cu-equivalent opXRD coordinate as published; no invented per-row wavelength or per-component conversion. Linear resampling within published arrays only; no new extrapolation or fill. Existing publisher padding retained. Only resulting requested coordinate window enters model. RRUFF exact per-row wavelength is unverified.",
+  "target_grid": "10-80 deg 2theta inclusive, 3501 bins at 0.02 deg, peak max 1; retain signed intensities",
+  "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+  "legacy_fallback": "RRUFF-1036 (original AlphaDiffract RRUFF-734 not recovered; cross-cohort only)",
+  "erm": [
+    {
+      "cohort": "RRUFF-473",
+      "epoch": 85,
+      "n": 473,
+      "correct": 144,
+      "accuracy": 0.3044397463002114,
+      "predictions_sha256": "e30d84fb84a3c2f3f80034b44da600a91fd8e9a5fbdfdde67215ded8f4122c2d",
+      "macro_f1": 0.23353466311266052,
+      "balanced_accuracy": 0.25234732099550927,
+      "ece": 0.616003456692867
+    },
+    {
+      "cohort": "RRUFF-325",
+      "epoch": 85,
+      "n": 325,
+      "correct": 94,
+      "accuracy": 0.28923076923076924,
+      "predictions_sha256": "5aa82cfd1650132fa5be3871e98d064f096729abad6bcfdb1ed9a2d7b31f1e99",
+      "macro_f1": 0.24351185621522595,
+      "balanced_accuracy": 0.28364035878211136,
+      "ece": 0.6219258314829607
+    },
+    {
+      "cohort": "opXRD-98",
+      "epoch": 85,
+      "n": 98,
+      "correct": 17,
+      "accuracy": 0.17346938775510204,
+      "predictions_sha256": "1c57f0d730d137730abdb93555b273149e21d1d240fcc2faa271e5adc71d1ba5",
+      "macro_f1": 0.09689122961012363,
+      "balanced_accuracy": 0.1624649859943978,
+      "ece": 0.6648297057468064
+    },
+    {
+      "cohort": "RRUFF-1036",
+      "epoch": 85,
+      "n": 1036,
+      "correct": 279,
+      "accuracy": 0.2693050193050193,
+      "predictions_sha256": "2fe05c0c90c59036af96783a0a74b98cf607f26edb193738562844c6e62bf513"
+    }
+  ],
+  "unified_records": [
+    {
+      "model": "V11 ERM",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 144,
+      "accuracy": 0.3044397463002114,
+      "macro_f1": 0.23353466311266052,
+      "balanced_accuracy": 0.25234732099550927,
+      "protocol": "ERM native seven-way"
+    },
+    {
+      "model": "V11 ERM",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 94,
+      "accuracy": 0.28923076923076924,
+      "macro_f1": 0.24351185621522595,
+      "balanced_accuracy": 0.28364035878211136,
+      "protocol": "ERM native seven-way"
+    },
+    {
+      "model": "V11 ERM",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 17,
+      "accuracy": 0.17346938775510204,
+      "macro_f1": 0.09689122961012363,
+      "balanced_accuracy": 0.1624649859943978,
+      "protocol": "ERM native seven-way"
+    },
+    {
+      "model": "Descriptive majority class",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 169,
+      "accuracy": 0.3572938689217759,
+      "macro_f1": 0.0752113929684023,
+      "balanced_accuracy": 0.14285714285714285,
+      "protocol": "Descriptive reference using test class frequencies, not model"
+    },
+    {
+      "model": "Descriptive majority class",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 104,
+      "accuracy": 0.32,
+      "macro_f1": 0.06926406926406926,
+      "balanced_accuracy": 0.14285714285714285,
+      "protocol": "Descriptive reference using test class frequencies, not model"
+    },
+    {
+      "model": "Descriptive majority class",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 34,
+      "accuracy": 0.3469387755102041,
+      "macro_f1": 0.07359307359307359,
+      "balanced_accuracy": 0.14285714285714285,
+      "protocol": "Descriptive reference using test class frequencies, not model"
+    },
+    {
+      "model": "CNN10",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 144,
+      "accuracy": 0.3044397463002114,
+      "macro_f1": 0.1894418173977232,
+      "balanced_accuracy": 0.221802358670943,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "CNN10",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 94,
+      "accuracy": 0.28923076923076924,
+      "macro_f1": 0.18916123581412222,
+      "balanced_accuracy": 0.2392167039718586,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "CNN10",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 23,
+      "accuracy": 0.23469387755102042,
+      "macro_f1": 0.09398496240601505,
+      "balanced_accuracy": 0.1911764705882353,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "CNN11",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 130,
+      "accuracy": 0.2748414376321353,
+      "macro_f1": 0.11656344047362939,
+      "balanced_accuracy": 0.15476562289392293,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "CNN11",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 81,
+      "accuracy": 0.24923076923076923,
+      "macro_f1": 0.10523272094106118,
+      "balanced_accuracy": 0.160853178894416,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "CNN11",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 32,
+      "accuracy": 0.32653061224489793,
+      "macro_f1": 0.14425770308123248,
+      "balanced_accuracy": 0.2415966386554622,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "PatchTST",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 166,
+      "accuracy": 0.35095137420718814,
+      "macro_f1": 0.17426873967621812,
+      "balanced_accuracy": 0.18710084458783885,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "PatchTST",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 98,
+      "accuracy": 0.30153846153846153,
+      "macro_f1": 0.1530443499348093,
+      "balanced_accuracy": 0.17174398625429554,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "PatchTST",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 25,
+      "accuracy": 0.25510204081632654,
+      "macro_f1": 0.12094174142151227,
+      "balanced_accuracy": 0.1768772024939008,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "BiLSTM",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 98,
+      "accuracy": 0.20718816067653276,
+      "macro_f1": 0.1641961505333587,
+      "balanced_accuracy": 0.20593189269559206,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "BiLSTM",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 56,
+      "accuracy": 0.1723076923076923,
+      "macro_f1": 0.15039762555435846,
+      "balanced_accuracy": 0.19588097040416627,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "BiLSTM",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 16,
+      "accuracy": 0.16326530612244897,
+      "macro_f1": 0.14121242121242122,
+      "balanced_accuracy": 0.15598174753772476,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "BiGRU",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 118,
+      "accuracy": 0.24947145877378435,
+      "macro_f1": 0.15953969596275694,
+      "balanced_accuracy": 0.19382530981696228,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "BiGRU",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 80,
+      "accuracy": 0.24615384615384617,
+      "macro_f1": 0.16756643167745763,
+      "balanced_accuracy": 0.21988369877545133,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "BiGRU",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 7,
+      "accuracy": 0.07142857142857142,
+      "macro_f1": 0.03948086146901157,
+      "balanced_accuracy": 0.1281512605042017,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "Transformer",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 131,
+      "accuracy": 0.2769556025369979,
+      "macro_f1": 0.08751102408107744,
+      "balanced_accuracy": 0.13811678517560871,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "Transformer",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 76,
+      "accuracy": 0.23384615384615384,
+      "macro_f1": 0.07077041312719216,
+      "balanced_accuracy": 0.13064713064713065,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "Transformer",
+      "panel": "opXRD-98",
+      "n": 98,
+      "correct": 18,
+      "accuracy": 0.1836734693877551,
+      "macro_f1": 0.07280606717226434,
+      "balanced_accuracy": 0.10714285714285714,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "InformedXRD physics-PE SG230 ViT lw1dbmsm",
+      "panel": "RRUFF-473",
+      "n": 473,
+      "correct": 37,
+      "accuracy": 0.07822410147991543,
+      "macro_f1": 0.0755682697644927,
+      "balanced_accuracy": 0.13811355713292398,
+      "protocol": "SG230 posterior marginal to seven classes"
+    },
+    {
+      "model": "InformedXRD physics-PE SG230 ViT lw1dbmsm",
+      "panel": "RRUFF-325",
+      "n": 325,
+      "correct": 32,
+      "accuracy": 0.09846153846153846,
+      "macro_f1": 0.0980160864986515,
+      "balanced_accuracy": 0.15292495877547424,
+      "protocol": "SG230 posterior marginal to seven classes"
+    }
+  ],
+  "external_model_contracts": [
+    {
+      "model": "CNN10",
+      "official_source_sha256": "ebe7eb192d02e803316380c1248763b015eebf02e5f8643c64005e54a7ea23bf",
+      "tensor_sha256": "24ccc62d3986562d1f981c1e01d0dc3792b4c7f3e5d0a039ff6fe1252c47efb5",
+      "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+      "transform": "Publisher native common-grid workflow: exact stored-grid crop + integer decimation to 10-80 degrees (0.02 degree), then per-row max to 100. No interpolation, wavelength reassignment, or padding. Transformer singleton prevents inter-sample coupling.",
+      "batch_size": 32
+    },
+    {
+      "model": "CNN11",
+      "official_source_sha256": "575de63f4ced04a4f5418046d9399043ac3cfd63dba2035a7ea4afc3e9b81379",
+      "tensor_sha256": "306cde857279168de0713b68f3fe7a7dacbbd26f3e04ad2e0e3f0f43df4768ec",
+      "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+      "transform": "Publisher native common-grid workflow: exact stored-grid crop + integer decimation to 10-80 degrees (0.02 degree), then per-row max to 100. No interpolation, wavelength reassignment, or padding. Transformer singleton prevents inter-sample coupling.",
+      "batch_size": 32
+    },
+    {
+      "model": "PatchTST",
+      "official_source_sha256": "2bb2f4ec2ac2ebcbd4423c7946bd91f701d75f0d146d2b97938d7ea373e6b1d7",
+      "tensor_sha256": "b363a8bb3d9e324c1e617f5b998dd3372a662e31f5649d707079f48d05ba3754",
+      "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+      "transform": "Publisher native common-grid workflow: exact stored-grid crop + integer decimation to 10-80 degrees (0.02 degree), then per-row max to 100. No interpolation, wavelength reassignment, or padding. Transformer singleton prevents inter-sample coupling.",
+      "batch_size": 32
+    },
+    {
+      "model": "BiLSTM",
+      "official_source_sha256": "06d2fcbda6e9b0a92fd99da46123b77aae6ecf6f43283ef7ca43ebc8212112a1",
+      "tensor_sha256": "331495a2300599f1c6610233cb7c5d1016089b73f0e6378bd683819c357b954c",
+      "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+      "transform": "Publisher native common-grid workflow: exact stored-grid crop + integer decimation to 10-80 degrees (0.02 degree), then per-row max to 100. No interpolation, wavelength reassignment, or padding. Transformer singleton prevents inter-sample coupling.",
+      "batch_size": 32
+    },
+    {
+      "model": "BiGRU",
+      "official_source_sha256": "adcc002355a9e188aee0993e522718e5f6e22aa3dae2923f714e918fa6f4ea32",
+      "tensor_sha256": "4f1633c51ba54cff950ce050d1863b7b8feea907e75a06efa5034278317afeee",
+      "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+      "transform": "Publisher native common-grid workflow: exact stored-grid crop + integer decimation to 10-80 degrees (0.02 degree), then per-row max to 100. No interpolation, wavelength reassignment, or padding. Transformer singleton prevents inter-sample coupling.",
+      "batch_size": 32
+    },
+    {
+      "model": "Transformer",
+      "official_source_sha256": "6fdb430a446fe5e1bc24c62b8d575f57da78ef0aaf4f8e46422ed18595f6482f",
+      "tensor_sha256": "8f51086068f75a72e161f9e2eba9e8dad27ddafa96e565757ed77085e139cfc3",
+      "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+      "transform": "Publisher native common-grid workflow: exact stored-grid crop + integer decimation to 10-80 degrees (0.02 degree), then per-row max to 100. No interpolation, wavelength reassignment, or padding. Transformer singleton prevents inter-sample coupling.",
+      "batch_size": 1
+    },
+    {
+      "model": "InformedXRD physics-PE SG230 ViT lw1dbmsm",
+      "checkpoint_sha256": "af3bf4fd0dce42311cb78af5614f7968969de56ba3f412beea8b14f53f46d2ec",
+      "label_ledger_sha256": "732779b3767850363f2371458a43c732da518eb7676d844fa987ea6aede690ed",
+      "transform": "Author RRUFF protocol: use maxnorm release X_test directly with 1-based [1,8501] inclusive crop = all 8501 bins. No renormalization or wavelength assumption beyond publisher convention. Softmax then sum 230 SG probabilities into system bins."
+    }
+  ],
+  "local_script_sha256": {
+    "run_informed.py": "1e4b643a8a511cd4b595723cc3c3e435d8ef2bd406b72c0c98e1e8fd0fa012bf",
+    "run_rruff1036.py": "42f70e396033f5707039506606e2bca7cd0143751a945f5ac3ed0959cd58d6ea",
+    "score_xrdbench.py": "c047b968f60fc33c8df8820a7cc3f3ac34f11e3b33063bf1c3f4b04110603472",
+    "score_publisher_sg230.py": "cdeacc6aa8ab44433b97a504d371a1f9bd565326ac23143134df1a97dac19ca1",
+    "aggregate_formal.py": "ceff65531446383929b6f0139f15f3c42f1ddf18ad23dbc3cd8882805019880b"
+  }
+}

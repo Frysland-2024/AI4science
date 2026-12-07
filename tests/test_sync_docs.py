@@ -15,6 +15,8 @@ class SyncTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.state = json.loads((ROOT / sync.SOURCE).read_text())
+        # The isolated fixture deliberately has no formal result receipt.
+        self.state["stages"].update(rruff_scoring="NOT_RUN", informedxrd_scoring="NOT_RUN")
         self.save()
         for name in sync.DOCS:
             p = self.root / name
