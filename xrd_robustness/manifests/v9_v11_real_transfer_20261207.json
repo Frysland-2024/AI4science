@@ -1,0 +1,1280 @@
+{
+  "scope": "Historical exploratory V9 inference; V11 reused; cohorts and labels frozen; all five seed pairs in core",
+  "panels": {
+    "RRUFF-1036": {
+      "V11_ERM": {
+        "n": 1036,
+        "correct": 279,
+        "accuracy": 0.2693050193050193,
+        "macro_f1": 0.20608450116074742,
+        "balanced_accuracy": 0.22316311113320772,
+        "recall": {
+          "triclinic": 0.5773195876288659,
+          "monoclinic": 0.4117647058823529,
+          "orthorhombic": 0.1889400921658986,
+          "tetragonal": 0.0425531914893617,
+          "trigonal": 0.18181818181818182,
+          "hexagonal": 0.08536585365853659,
+          "cubic": 0.0743801652892562
+        },
+        "precision": {
+          "triclinic": 0.12095032397408208,
+          "monoclinic": 0.40114613180515757,
+          "orthorhombic": 0.37272727272727274,
+          "tetragonal": 0.07407407407407407,
+          "trigonal": 0.41379310344827586,
+          "hexagonal": 0.5384615384615384,
+          "cubic": 0.5625
+        },
+        "f1": {
+          "triclinic": 0.2,
+          "monoclinic": 0.40638606676342526,
+          "orthorhombic": 0.25076452599388377,
+          "tetragonal": 0.05405405405405406,
+          "trigonal": 0.25263157894736843,
+          "hexagonal": 0.14736842105263157,
+          "cubic": 0.13138686131386862
+        },
+        "true": {
+          "triclinic": 97,
+          "monoclinic": 340,
+          "orthorhombic": 217,
+          "tetragonal": 47,
+          "trigonal": 132,
+          "hexagonal": 82,
+          "cubic": 121
+        },
+        "predicted": {
+          "triclinic": 463,
+          "monoclinic": 349,
+          "orthorhombic": 110,
+          "tetragonal": 27,
+          "trigonal": 58,
+          "hexagonal": 13,
+          "cubic": 16
+        },
+        "confusion": [
+          [
+            56,
+            32,
+            7,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            166,
+            140,
+            21,
+            1,
+            4,
+            3,
+            5
+          ],
+          [
+            102,
+            66,
+            41,
+            5,
+            2,
+            1,
+            0
+          ],
+          [
+            20,
+            18,
+            6,
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            60,
+            36,
+            9,
+            2,
+            24,
+            0,
+            1
+          ],
+          [
+            22,
+            24,
+            9,
+            1,
+            18,
+            7,
+            1
+          ],
+          [
+            37,
+            33,
+            17,
+            14,
+            9,
+            2,
+            9
+          ]
+        ]
+      },
+      "V9_summary": {
+        "ERM": {
+          "accuracy": {
+            "mean": 0.22239382239382238,
+            "sd": 0.04017462182171243
+          },
+          "macro_f1": {
+            "mean": 0.1784274598132047,
+            "sd": 0.029854778740252424
+          },
+          "balanced_accuracy": {
+            "mean": 0.21096422533490192,
+            "sd": 0.023429896119482704
+          }
+        },
+        "JS": {
+          "accuracy": {
+            "mean": 0.21467181467181468,
+            "sd": 0.014774962554692609
+          },
+          "macro_f1": {
+            "mean": 0.19068845785865696,
+            "sd": 0.012713880053012945
+          },
+          "balanced_accuracy": {
+            "mean": 0.2204708355782672,
+            "sd": 0.017605540025691528
+          }
+        }
+      },
+      "V9_mean_recall": {
+        "ERM": {
+          "triclinic": 0.6,
+          "monoclinic": 0.32823529411764707,
+          "orthorhombic": 0.09308755760368663,
+          "tetragonal": 0.1021276595744681,
+          "trigonal": 0.11969696969696968,
+          "hexagonal": 0.21707317073170734,
+          "cubic": 0.01652892561983471
+        },
+        "JS": {
+          "triclinic": 0.6742268041237114,
+          "monoclinic": 0.24117647058823527,
+          "orthorhombic": 0.15576036866359447,
+          "tetragonal": 0.11914893617021276,
+          "trigonal": 0.1318181818181818,
+          "hexagonal": 0.21951219512195125,
+          "cubic": 0.001652892561983471
+        }
+      },
+      "V9_mean_prediction_counts": {
+        "ERM": {
+          "triclinic": 478.4,
+          "monoclinic": 313.6,
+          "orthorhombic": 75.0,
+          "tetragonal": 47.6,
+          "trigonal": 87.4,
+          "hexagonal": 29.2,
+          "cubic": 4.8
+        },
+        "JS": {
+          "triclinic": 529.2,
+          "monoclinic": 267.6,
+          "orthorhombic": 118.8,
+          "tetragonal": 19.8,
+          "trigonal": 71.4,
+          "hexagonal": 28.0,
+          "cubic": 1.2
+        }
+      },
+      "V9_JS_minus_ERM": {
+        "paired_seeds": [
+          {
+            "seed": 20260711,
+            "accuracy": 0.04633204633204632,
+            "macro_f1": 0.05247501424101947,
+            "balanced_accuracy": 0.041668489037160944
+          },
+          {
+            "seed": 20260712,
+            "accuracy": -0.011583011583011588,
+            "macro_f1": 0.02149012307826051,
+            "balanced_accuracy": 0.014973043677477593
+          },
+          {
+            "seed": 20260713,
+            "accuracy": -0.09459459459459457,
+            "macro_f1": -0.05333191043658633,
+            "balanced_accuracy": -0.05080388744606809
+          },
+          {
+            "seed": 20260714,
+            "accuracy": -0.004826254826254817,
+            "macro_f1": 0.026781174977745292,
+            "balanced_accuracy": 0.044282610145424645
+          },
+          {
+            "seed": 20260715,
+            "accuracy": 0.026061776061776065,
+            "macro_f1": 0.013890588366822165,
+            "balanced_accuracy": -0.0025872041971688187
+          }
+        ],
+        "mean": {
+          "accuracy": -0.007722007722007718,
+          "macro_f1": 0.01226099804545222,
+          "balanced_accuracy": 0.009506610243365254
+        },
+        "positive_seeds": {
+          "accuracy": 2,
+          "macro_f1": 4,
+          "balanced_accuracy": 3
+        }
+      },
+      "V11_minus_V9_ERM": {
+        "accuracy": 0.04691119691119694,
+        "macro_f1": 0.02765704134754271,
+        "balanced_accuracy": 0.012198885798305803
+      },
+      "strata": [
+        {
+          "stratum": "CU_FULL_SAME_SYSTEM_MIXTURE",
+          "n": 3,
+          "V11_ERM_accuracy": 0.0,
+          "V9_ERM_mean_accuracy": 0.0,
+          "V9_JS_mean_accuracy": 0.0
+        },
+        {
+          "stratum": "CU_PARTIAL_10_80_DENSE",
+          "n": 3,
+          "V11_ERM_accuracy": 0.6666666666666666,
+          "V9_ERM_mean_accuracy": 0.2,
+          "V9_JS_mean_accuracy": 0.26666666666666666
+        },
+        {
+          "stratum": "FROZEN_CU1011_UNCHANGED",
+          "n": 1011,
+          "V11_ERM_accuracy": 0.27299703264094954,
+          "V9_ERM_mean_accuracy": 0.22631058358061326,
+          "V9_JS_mean_accuracy": 0.21899109792284865
+        },
+        {
+          "stratum": "MO_RADIATION_SEPARATE_PROTOCOL",
+          "n": 19,
+          "V11_ERM_accuracy": 0.05263157894736842,
+          "V9_ERM_mean_accuracy": 0.05263157894736842,
+          "V9_JS_mean_accuracy": 0.010526315789473684
+        }
+      ]
+    },
+    "RRUFF-473": {
+      "V11_ERM": {
+        "n": 473,
+        "correct": 144,
+        "accuracy": 0.3044397463002114,
+        "macro_f1": 0.23353466311266052,
+        "balanced_accuracy": 0.25234732099550927,
+        "recall": {
+          "triclinic": 0.7647058823529411,
+          "monoclinic": 0.40828402366863903,
+          "orthorhombic": 0.17886178861788618,
+          "tetragonal": 0.06896551724137931,
+          "trigonal": 0.15555555555555556,
+          "hexagonal": 0.07894736842105263,
+          "cubic": 0.1111111111111111
+        },
+        "precision": {
+          "triclinic": 0.15918367346938775,
+          "monoclinic": 0.42073170731707316,
+          "orthorhombic": 0.6875,
+          "tetragonal": 0.4,
+          "trigonal": 0.3181818181818182,
+          "hexagonal": 1.0,
+          "cubic": 1.0
+        },
+        "f1": {
+          "triclinic": 0.2635135135135135,
+          "monoclinic": 0.4144144144144144,
+          "orthorhombic": 0.2838709677419355,
+          "tetragonal": 0.11764705882352941,
+          "trigonal": 0.208955223880597,
+          "hexagonal": 0.14634146341463414,
+          "cubic": 0.2
+        },
+        "true": {
+          "triclinic": 51,
+          "monoclinic": 169,
+          "orthorhombic": 123,
+          "tetragonal": 29,
+          "trigonal": 45,
+          "hexagonal": 38,
+          "cubic": 18
+        },
+        "predicted": {
+          "triclinic": 245,
+          "monoclinic": 164,
+          "orthorhombic": 32,
+          "tetragonal": 5,
+          "trigonal": 22,
+          "hexagonal": 3,
+          "cubic": 2
+        },
+        "confusion": [
+          [
+            39,
+            10,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            97,
+            69,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            58,
+            42,
+            22,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            12,
+            13,
+            1,
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            22,
+            15,
+            1,
+            0,
+            7,
+            0,
+            0
+          ],
+          [
+            12,
+            11,
+            0,
+            1,
+            11,
+            3,
+            0
+          ],
+          [
+            5,
+            4,
+            3,
+            2,
+            2,
+            0,
+            2
+          ]
+        ]
+      },
+      "V9_summary": {
+        "ERM": {
+          "accuracy": {
+            "mean": 0.27864693446088795,
+            "sd": 0.04138582428158023
+          },
+          "macro_f1": {
+            "mean": 0.2412049875611976,
+            "sd": 0.07943707057206485
+          },
+          "balanced_accuracy": {
+            "mean": 0.2637445366750774,
+            "sd": 0.0605980877212135
+          }
+        },
+        "JS": {
+          "accuracy": {
+            "mean": 0.27864693446088795,
+            "sd": 0.019911348292551555
+          },
+          "macro_f1": {
+            "mean": 0.2319115588759421,
+            "sd": 0.019349844952877428
+          },
+          "balanced_accuracy": {
+            "mean": 0.2640082291485815,
+            "sd": 0.018024973669721032
+          }
+        }
+      },
+      "V9_mean_recall": {
+        "ERM": {
+          "triclinic": 0.7333333333333334,
+          "monoclinic": 0.36568047337278103,
+          "orthorhombic": 0.09268292682926829,
+          "tetragonal": 0.1793103448275862,
+          "trigonal": 0.18222222222222223,
+          "hexagonal": 0.12631578947368421,
+          "cubic": 0.16666666666666666
+        },
+        "JS": {
+          "triclinic": 0.7686274509803921,
+          "monoclinic": 0.28994082840236685,
+          "orthorhombic": 0.15121951219512195,
+          "tetragonal": 0.15862068965517243,
+          "trigonal": 0.3422222222222222,
+          "hexagonal": 0.12631578947368421,
+          "cubic": 0.01111111111111111
+        }
+      },
+      "V9_mean_prediction_counts": {
+        "ERM": {
+          "triclinic": 225.2,
+          "monoclinic": 169.2,
+          "orthorhombic": 26.4,
+          "tetragonal": 16.0,
+          "trigonal": 26.4,
+          "hexagonal": 6.6,
+          "cubic": 3.2
+        },
+        "JS": {
+          "triclinic": 232.6,
+          "monoclinic": 139.0,
+          "orthorhombic": 44.4,
+          "tetragonal": 14.0,
+          "trigonal": 35.4,
+          "hexagonal": 7.0,
+          "cubic": 0.6
+        }
+      },
+      "V9_JS_minus_ERM": {
+        "paired_seeds": [
+          {
+            "seed": 20260711,
+            "accuracy": 0.07822410147991543,
+            "macro_f1": 0.11347111712408861,
+            "balanced_accuracy": 0.07255065924701909
+          },
+          {
+            "seed": 20260712,
+            "accuracy": 0.01691331923890066,
+            "macro_f1": 0.022150364991471716,
+            "balanced_accuracy": 0.03533165086700896
+          },
+          {
+            "seed": 20260713,
+            "accuracy": -0.07610993657505286,
+            "macro_f1": -0.08844271477637872,
+            "balanced_accuracy": -0.05724542358734369
+          },
+          {
+            "seed": 20260714,
+            "accuracy": -0.012684989429175453,
+            "macro_f1": 0.013170252636215185,
+            "balanced_accuracy": 0.03529541284559648
+          },
+          {
+            "seed": 20260715,
+            "accuracy": -0.006342494714587754,
+            "macro_f1": -0.10681616340167427,
+            "balanced_accuracy": -0.08461383700476038
+          }
+        ],
+        "mean": {
+          "accuracy": 5.551115123125783e-18,
+          "macro_f1": -0.009293428685255494,
+          "balanced_accuracy": 0.0002636924735040902
+        },
+        "positive_seeds": {
+          "accuracy": 2,
+          "macro_f1": 3,
+          "balanced_accuracy": 3
+        }
+      },
+      "V11_minus_V9_ERM": {
+        "accuracy": 0.02579281183932347,
+        "macro_f1": -0.007670324448537075,
+        "balanced_accuracy": -0.01139721567956814
+      },
+      "strata": [
+        {
+          "stratum": "explicit_calculated_powder",
+          "n": 263,
+          "V11_ERM_accuracy": 0.3269961977186312,
+          "V9_ERM_mean_accuracy": 0.2973384030418251,
+          "V9_JS_mean_accuracy": 0.3269961977186312
+        },
+        {
+          "stratum": "powder_description_not_explicitly_calculated",
+          "n": 210,
+          "V11_ERM_accuracy": 0.2761904761904762,
+          "V9_ERM_mean_accuracy": 0.25523809523809526,
+          "V9_JS_mean_accuracy": 0.21809523809523806
+        }
+      ]
+    },
+    "RRUFF-325": {
+      "V11_ERM": {
+        "n": 325,
+        "correct": 94,
+        "accuracy": 0.28923076923076924,
+        "macro_f1": 0.24351185621522595,
+        "balanced_accuracy": 0.28364035878211136,
+        "recall": {
+          "triclinic": 0.8333333333333334,
+          "monoclinic": 0.4519230769230769,
+          "orthorhombic": 0.18556701030927836,
+          "tetragonal": 0.08,
+          "trigonal": 0.21875,
+          "hexagonal": 0.09090909090909091,
+          "cubic": 0.125
+        },
+        "precision": {
+          "triclinic": 0.09375,
+          "monoclinic": 0.40869565217391307,
+          "orthorhombic": 0.782608695652174,
+          "tetragonal": 0.5,
+          "trigonal": 0.3888888888888889,
+          "hexagonal": 1.0,
+          "cubic": 1.0
+        },
+        "f1": {
+          "triclinic": 0.16853932584269662,
+          "monoclinic": 0.4292237442922374,
+          "orthorhombic": 0.3,
+          "tetragonal": 0.13793103448275862,
+          "trigonal": 0.28,
+          "hexagonal": 0.16666666666666666,
+          "cubic": 0.2222222222222222
+        },
+        "true": {
+          "triclinic": 18,
+          "monoclinic": 104,
+          "orthorhombic": 97,
+          "tetragonal": 25,
+          "trigonal": 32,
+          "hexagonal": 33,
+          "cubic": 16
+        },
+        "predicted": {
+          "triclinic": 160,
+          "monoclinic": 115,
+          "orthorhombic": 23,
+          "tetragonal": 4,
+          "trigonal": 18,
+          "hexagonal": 3,
+          "cubic": 2
+        },
+        "confusion": [
+          [
+            15,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            56,
+            47,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            46,
+            33,
+            18,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            11,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            10,
+            0,
+            0,
+            7,
+            0,
+            0
+          ],
+          [
+            12,
+            8,
+            0,
+            1,
+            9,
+            3,
+            0
+          ],
+          [
+            5,
+            4,
+            2,
+            1,
+            2,
+            0,
+            2
+          ]
+        ]
+      },
+      "V9_summary": {
+        "ERM": {
+          "accuracy": {
+            "mean": 0.23076923076923078,
+            "sd": 0.053160469363603066
+          },
+          "macro_f1": {
+            "mean": 0.23055566050452342,
+            "sd": 0.08868481810401443
+          },
+          "balanced_accuracy": {
+            "mean": 0.26617686437274063,
+            "sd": 0.06888327683231218
+          }
+        },
+        "JS": {
+          "accuracy": {
+            "mean": 0.25723076923076926,
+            "sd": 0.026964802831023572
+          },
+          "macro_f1": {
+            "mean": 0.23215447993348856,
+            "sd": 0.02170264932087421
+          },
+          "balanced_accuracy": {
+            "mean": 0.2780108522634296,
+            "sd": 0.019184284956349867
+          }
+        }
+      },
+      "V9_mean_recall": {
+        "ERM": {
+          "triclinic": 0.7,
+          "monoclinic": 0.325,
+          "orthorhombic": 0.09278350515463916,
+          "tetragonal": 0.2,
+          "trigonal": 0.2125,
+          "hexagonal": 0.14545454545454545,
+          "cubic": 0.1875
+        },
+        "JS": {
+          "triclinic": 0.711111111111111,
+          "monoclinic": 0.3,
+          "orthorhombic": 0.1670103092783505,
+          "tetragonal": 0.15999999999999998,
+          "trigonal": 0.45,
+          "hexagonal": 0.14545454545454545,
+          "cubic": 0.0125
+        }
+      },
+      "V9_mean_prediction_counts": {
+        "ERM": {
+          "triclinic": 148.4,
+          "monoclinic": 113.4,
+          "orthorhombic": 18.4,
+          "tetragonal": 14.0,
+          "trigonal": 21.2,
+          "hexagonal": 6.4,
+          "cubic": 3.2
+        },
+        "JS": {
+          "triclinic": 142.8,
+          "monoclinic": 98.0,
+          "orthorhombic": 34.0,
+          "tetragonal": 12.0,
+          "trigonal": 30.8,
+          "hexagonal": 6.8,
+          "cubic": 0.6
+        }
+      },
+      "V9_JS_minus_ERM": {
+        "paired_seeds": [
+          {
+            "seed": 20260711,
+            "accuracy": 0.1384615384615385,
+            "macro_f1": 0.14877919798439648,
+            "balanced_accuracy": 0.10789570538281873
+          },
+          {
+            "seed": 20260712,
+            "accuracy": 0.046153846153846184,
+            "macro_f1": 0.0333158771005897,
+            "balanced_accuracy": 0.04685953365077078
+          },
+          {
+            "seed": 20260713,
+            "accuracy": -0.07999999999999999,
+            "macro_f1": -0.09147378307340465,
+            "balanced_accuracy": -0.07326030927835045
+          },
+          {
+            "seed": 20260714,
+            "accuracy": 0.024615384615384622,
+            "macro_f1": 0.024362586665539393,
+            "balanced_accuracy": 0.051059425969219835
+          },
+          {
+            "seed": 20260715,
+            "accuracy": 0.003076923076923088,
+            "macro_f1": -0.10698978153229496,
+            "balanced_accuracy": -0.07338441627101422
+          }
+        ],
+        "mean": {
+          "accuracy": 0.02646153846153848,
+          "macro_f1": 0.0015988194289651924,
+          "balanced_accuracy": 0.011833987890688935
+        },
+        "positive_seeds": {
+          "accuracy": 4,
+          "macro_f1": 3,
+          "balanced_accuracy": 3
+        }
+      },
+      "V11_minus_V9_ERM": {
+        "accuracy": 0.058461538461538454,
+        "macro_f1": 0.012956195710702528,
+        "balanced_accuracy": 0.017463494409370728
+      },
+      "strata": [
+        {
+          "stratum": "explicit_calculated_powder",
+          "n": 193,
+          "V11_ERM_accuracy": 0.29533678756476683,
+          "V9_ERM_mean_accuracy": 0.24870466321243523,
+          "V9_JS_mean_accuracy": 0.29533678756476683
+        },
+        {
+          "stratum": "powder_description_not_explicitly_calculated",
+          "n": 132,
+          "V11_ERM_accuracy": 0.2803030303030303,
+          "V9_ERM_mean_accuracy": 0.20454545454545453,
+          "V9_JS_mean_accuracy": 0.2015151515151515
+        }
+      ]
+    },
+    "opXRD-98": {
+      "V11_ERM": {
+        "n": 98,
+        "correct": 17,
+        "accuracy": 0.17346938775510204,
+        "macro_f1": 0.09689122961012363,
+        "balanced_accuracy": 0.1624649859943978,
+        "recall": {
+          "triclinic": 0.5,
+          "monoclinic": 0.35294117647058826,
+          "orthorhombic": 0.11764705882352941,
+          "tetragonal": 0.0,
+          "trigonal": 0.16666666666666666,
+          "hexagonal": 0.0,
+          "cubic": 0.0
+        },
+        "precision": {
+          "triclinic": 0.07407407407407407,
+          "monoclinic": 0.3333333333333333,
+          "orthorhombic": 0.10526315789473684,
+          "tetragonal": 0.0,
+          "trigonal": 0.06666666666666667,
+          "hexagonal": 0.0,
+          "cubic": 0.0
+        },
+        "f1": {
+          "triclinic": 0.12903225806451613,
+          "monoclinic": 0.34285714285714286,
+          "orthorhombic": 0.1111111111111111,
+          "tetragonal": 0.0,
+          "trigonal": 0.09523809523809523,
+          "hexagonal": 0.0,
+          "cubic": 0.0
+        },
+        "true": {
+          "triclinic": 4,
+          "monoclinic": 34,
+          "orthorhombic": 17,
+          "tetragonal": 31,
+          "trigonal": 6,
+          "hexagonal": 3,
+          "cubic": 3
+        },
+        "predicted": {
+          "triclinic": 27,
+          "monoclinic": 36,
+          "orthorhombic": 19,
+          "tetragonal": 0,
+          "trigonal": 15,
+          "hexagonal": 0,
+          "cubic": 1
+        },
+        "confusion": [
+          [
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            12,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            4,
+            11,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            6,
+            3,
+            0,
+            13,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "V9_summary": {
+        "ERM": {
+          "accuracy": {
+            "mean": 0.15306122448979592,
+            "sd": 0.04840220908420989
+          },
+          "macro_f1": {
+            "mean": 0.12027585937025483,
+            "sd": 0.042873494029746155
+          },
+          "balanced_accuracy": {
+            "mean": 0.18097045269720793,
+            "sd": 0.027450210413790404
+          }
+        },
+        "JS": {
+          "accuracy": {
+            "mean": 0.1530612244897959,
+            "sd": 0.07737628004134235
+          },
+          "macro_f1": {
+            "mean": 0.12011786667846783,
+            "sd": 0.04270617403045755
+          },
+          "balanced_accuracy": {
+            "mean": 0.18416011565916687,
+            "sd": 0.04653214285029971
+          }
+        }
+      },
+      "V9_mean_recall": {
+        "ERM": {
+          "triclinic": 0.7,
+          "monoclinic": 0.2176470588235294,
+          "orthorhombic": 0.0588235294117647,
+          "tetragonal": 0.09032258064516127,
+          "trigonal": 0.13333333333333333,
+          "hexagonal": 0.06666666666666667,
+          "cubic": 0.0
+        },
+        "JS": {
+          "triclinic": 0.7,
+          "monoclinic": 0.2882352941176471,
+          "orthorhombic": 0.03529411764705882,
+          "tetragonal": 0.03225806451612903,
+          "trigonal": 0.03333333333333333,
+          "hexagonal": 0.2,
+          "cubic": 0.0
+        }
+      },
+      "V9_mean_prediction_counts": {
+        "ERM": {
+          "triclinic": 60.8,
+          "monoclinic": 28.2,
+          "orthorhombic": 2.2,
+          "tetragonal": 3.8,
+          "trigonal": 2.6,
+          "hexagonal": 0.4,
+          "cubic": 0.0
+        },
+        "JS": {
+          "triclinic": 65.6,
+          "monoclinic": 23.6,
+          "orthorhombic": 4.8,
+          "tetragonal": 2.8,
+          "trigonal": 0.6,
+          "hexagonal": 0.6,
+          "cubic": 0.0
+        }
+      },
+      "V9_JS_minus_ERM": {
+        "paired_seeds": [
+          {
+            "seed": 20260711,
+            "accuracy": -0.03061224489795919,
+            "macro_f1": 0.032936563271660224,
+            "balanced_accuracy": 0.022408963585434177
+          },
+          {
+            "seed": 20260712,
+            "accuracy": 0.0,
+            "macro_f1": -0.03143748784422733,
+            "balanced_accuracy": -0.047325381765609464
+          },
+          {
+            "seed": 20260713,
+            "accuracy": -0.020408163265306145,
+            "macro_f1": -0.03756254565887754,
+            "balanced_accuracy": 0.002281557784404087
+          },
+          {
+            "seed": 20260714,
+            "accuracy": -0.07142857142857142,
+            "macro_f1": -0.039391776901140166,
+            "balanced_accuracy": -0.03402005963675794
+          },
+          {
+            "seed": 20260715,
+            "accuracy": 0.12244897959183673,
+            "macro_f1": 0.07466528367364984,
+            "balanced_accuracy": 0.072603234842324
+          }
+        ],
+        "mean": {
+          "accuracy": -5.551115123125783e-18,
+          "macro_f1": -0.00015799269178699282,
+          "balanced_accuracy": 0.0031896629619589723
+        },
+        "positive_seeds": {
+          "accuracy": 1,
+          "macro_f1": 2,
+          "balanced_accuracy": 3
+        }
+      },
+      "V11_minus_V9_ERM": {
+        "accuracy": 0.020408163265306117,
+        "macro_f1": -0.023384629760131198,
+        "balanced_accuracy": -0.01850546670281014
+      },
+      "strata": [
+        {
+          "stratum": "kalpha1_kalpha2_pair",
+          "n": 65,
+          "V11_ERM_accuracy": 0.13846153846153847,
+          "V9_ERM_mean_accuracy": 0.13846153846153847,
+          "V9_JS_mean_accuracy": 0.1476923076923077
+        },
+        {
+          "stratum": "weighted_average",
+          "n": 33,
+          "V11_ERM_accuracy": 0.24242424242424243,
+          "V9_ERM_mean_accuracy": 0.18181818181818182,
+          "V9_JS_mean_accuracy": 0.16363636363636364
+        }
+      ]
+    },
+    "CNRS-461": {
+      "V11_ERM": {
+        "n": 461,
+        "correct": 134,
+        "accuracy": 0.29067245119305857,
+        "macro_f1": 0.2386539382592415,
+        "balanced_accuracy": 0.27661083934765796,
+        "recall": {
+          "triclinic": 0.7083333333333334,
+          "monoclinic": 0.39568345323741005,
+          "orthorhombic": 0.1794871794871795,
+          "tetragonal": 0.3783783783783784,
+          "trigonal": 0.08571428571428572,
+          "hexagonal": 0.0,
+          "cubic": 0.18867924528301888
+        },
+        "precision": {
+          "triclinic": 0.10059171597633136,
+          "monoclinic": 0.41353383458646614,
+          "orthorhombic": 0.3620689655172414,
+          "tetragonal": 0.7777777777777778,
+          "trigonal": 0.0967741935483871,
+          "hexagonal": 0.0,
+          "cubic": 0.37037037037037035
+        },
+        "f1": {
+          "triclinic": 0.17616580310880828,
+          "monoclinic": 0.40441176470588236,
+          "orthorhombic": 0.24,
+          "tetragonal": 0.509090909090909,
+          "trigonal": 0.09090909090909091,
+          "hexagonal": 0.0,
+          "cubic": 0.25
+        },
+        "true": {
+          "triclinic": 24,
+          "monoclinic": 139,
+          "orthorhombic": 117,
+          "tetragonal": 74,
+          "trigonal": 35,
+          "hexagonal": 19,
+          "cubic": 53
+        },
+        "predicted": {
+          "triclinic": 169,
+          "monoclinic": 133,
+          "orthorhombic": 58,
+          "tetragonal": 36,
+          "trigonal": 31,
+          "hexagonal": 7,
+          "cubic": 27
+        },
+        "confusion": [
+          [
+            17,
+            5,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            62,
+            55,
+            14,
+            0,
+            2,
+            0,
+            6
+          ],
+          [
+            68,
+            24,
+            21,
+            0,
+            0,
+            3,
+            1
+          ],
+          [
+            10,
+            10,
+            7,
+            28,
+            14,
+            1,
+            4
+          ],
+          [
+            5,
+            19,
+            2,
+            1,
+            3,
+            0,
+            5
+          ],
+          [
+            2,
+            3,
+            3,
+            1,
+            9,
+            0,
+            1
+          ],
+          [
+            5,
+            17,
+            9,
+            6,
+            3,
+            3,
+            10
+          ]
+        ]
+      },
+      "V9_summary": {
+        "ERM": {
+          "accuracy": {
+            "mean": 0.16789587852494575,
+            "sd": 0.012135879158958232
+          },
+          "macro_f1": {
+            "mean": 0.15032277357774843,
+            "sd": 0.018863604687375808
+          },
+          "balanced_accuracy": {
+            "mean": 0.18414621997211905,
+            "sd": 0.016457154804132592
+          }
+        },
+        "JS": {
+          "accuracy": {
+            "mean": 0.20477223427331886,
+            "sd": 0.011641134806940335
+          },
+          "macro_f1": {
+            "mean": 0.19237463742576302,
+            "sd": 0.015394549027609587
+          },
+          "balanced_accuracy": {
+            "mean": 0.22596808057196843,
+            "sd": 0.017253388264890295
+          }
+        }
+      },
+      "V9_mean_recall": {
+        "ERM": {
+          "triclinic": 0.5166666666666667,
+          "monoclinic": 0.2546762589928057,
+          "orthorhombic": 0.054700854700854694,
+          "tetragonal": 0.14864864864864863,
+          "trigonal": 0.10857142857142858,
+          "hexagonal": 0.07368421052631578,
+          "cubic": 0.13207547169811323
+        },
+        "JS": {
+          "triclinic": 0.6166666666666667,
+          "monoclinic": 0.2992805755395684,
+          "orthorhombic": 0.09914529914529915,
+          "tetragonal": 0.15135135135135133,
+          "trigonal": 0.12,
+          "hexagonal": 0.13684210526315788,
+          "cubic": 0.15849056603773587
+        }
+      },
+      "V9_mean_prediction_counts": {
+        "ERM": {
+          "triclinic": 207.0,
+          "monoclinic": 119.0,
+          "orthorhombic": 22.2,
+          "tetragonal": 37.6,
+          "trigonal": 45.6,
+          "hexagonal": 9.6,
+          "cubic": 20.0
+        },
+        "JS": {
+          "triclinic": 203.0,
+          "monoclinic": 123.8,
+          "orthorhombic": 41.2,
+          "tetragonal": 21.0,
+          "trigonal": 48.2,
+          "hexagonal": 8.2,
+          "cubic": 15.6
+        }
+      },
+      "V9_JS_minus_ERM": {
+        "paired_seeds": [
+          {
+            "seed": 20260711,
+            "accuracy": 0.03470715835140997,
+            "macro_f1": 0.03438577217247352,
+            "balanced_accuracy": 0.03909770416635003
+          },
+          {
+            "seed": 20260712,
+            "accuracy": 0.05206073752711496,
+            "macro_f1": 0.04864819374685961,
+            "balanced_accuracy": 0.03837954196574378
+          },
+          {
+            "seed": 20260713,
+            "accuracy": 0.026030368763557493,
+            "macro_f1": 0.03997499733278395,
+            "balanced_accuracy": 0.04420657958393809
+          },
+          {
+            "seed": 20260714,
+            "accuracy": 0.01301518438177876,
+            "macro_f1": 0.03857413432665968,
+            "balanced_accuracy": 0.05107388248374112
+          },
+          {
+            "seed": 20260715,
+            "accuracy": 0.058568329718004325,
+            "macro_f1": 0.04867622166129626,
+            "balanced_accuracy": 0.036351594799473974
+          }
+        ],
+        "mean": {
+          "accuracy": 0.0368763557483731,
+          "macro_f1": 0.042051863848014605,
+          "balanced_accuracy": 0.041821860599849395
+        },
+        "positive_seeds": {
+          "accuracy": 5,
+          "macro_f1": 5,
+          "balanced_accuracy": 5
+        }
+      },
+      "V11_minus_V9_ERM": {
+        "accuracy": 0.12277657266811282,
+        "macro_f1": 0.08833116468149307,
+        "balanced_accuracy": 0.0924646193755389
+      },
+      "strata": []
+    }
+  },
+  "unpaired_supplementary": [
+    "pairing_ablation_extend100__same_class_js",
+    "pairing_ablation_extend100__same_parent_js",
+    "pairing_ablation_quick__same_class_js",
+    "pairing_ablation_quick__same_parent_js"
+  ]
+}
