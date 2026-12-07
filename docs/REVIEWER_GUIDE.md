@@ -5,11 +5,11 @@
 This guide is a navigation layer—not a replacement for the frozen experiment files or result reports. The [README](../README.md) gives the shortest overview; [CURRENT_STATE.md](CURRENT_STATE.md) is authoritative on scientific status.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-05):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
-- Prospective benchmark: **RRUFF-Cu1011**.
+- Prospective benchmark: **RRUFF-1033**.
 - Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
@@ -69,7 +69,7 @@ For the exact mathematical implementation and fairness checks, use the [method-d
 | **RRUFF-301** | Experimentally measured, curated real domain; identical **K=1, 2, 5 labels/class** adaptation budgets with locked Test evaluation | Higher observed performance with the same few labels: paired Macro-F1 gains **+4.33 / +4.60 / +5.45 pp**. **Not** an unseen-mineral benchmark; shared mineral identity across support/test is allowed and documented |
 | **CNRS-318** | Second real experimental source; naturally imbalanced and evaluated with **frozen models, zero-shot** | Directional relative advantage: seed-level Macro-F1 **0.1884 → 0.2071** (+1.87 pp; 5/5 seeds). Absolute accuracy is low, lower than the majority-class baseline; source labels were reconstructed from deposited structures, not manually checked spectrum by spectrum; the parent-bootstrap CI on the gain crosses zero |
 
-Do **not** average these three historical result settings into a universal “real-XRD accuracy.” These are frozen historical evaluations, separate from the planned V11 and RRUFF-Cu1011 work; do not mix their denominators or claim a new benchmark result. The [calibration audit](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) documents historical ECE, NLL and Brier results, including remaining overconfidence.
+Do **not** average these three historical result settings into a universal “real-XRD accuracy.” These are frozen historical evaluations, separate from the planned V11 and RRUFF-1033 work; do not mix their denominators or claim a new benchmark result. The [calibration audit](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) documents historical ECE, NLL and Brier results, including remaining overconfidence.
 
 ## What counts as original work here?
 

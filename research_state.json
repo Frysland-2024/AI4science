@@ -1,12 +1,12 @@
 {
   "schema": 3,
-  "date": "2026-12-05",
+  "date": "2026-12-07",
   "direction": "PXRD seven-crystal-system classification",
   "execution": "DEFERRED",
   "local_preflight": "PASS",
   "issue61": "CLOSED_LOCAL_SCOPE",
   "issue55": "OPEN_DEFERRED",
-  "benchmark": "RRUFF-Cu1011",
+  "benchmark": "RRUFF-1033",
   "stages": {
     "target_stage0": "PASS",
     "hpo": "NOT_RUN",
