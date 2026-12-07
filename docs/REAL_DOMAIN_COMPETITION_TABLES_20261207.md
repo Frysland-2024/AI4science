@@ -19,11 +19,11 @@ Source: [AlphaDiffract, Table 1, arXiv:2603.23367v2](https://arxiv.org/html/2603
 | Ours (AlphaDiffract) | Cls. (μ=1) | 76.70 [73.57, 79.70] | AlphaDiffract test set |
 | Ours (AlphaDiffract) | Cls. + Regr. (Avg.) | 78.62 [76.02, 81.13] | Mean independent performance of ten models, AlphaDiffract test set |
 | Ours (AlphaDiffract) | Cls. + Regr. Ensemble | 81.74 [78.88, 84.60] | Ten-model ensemble prediction, AlphaDiffract test set; V2 structure-level bootstrap 95% CI |
-| V11 ERM (this project) | Validation-best epoch 85 | 26.93 | 279 / 1,036; frozen RRUFF-1036 fallback, not the authors' RRUFF-734 |
+| V11 ERM (this project) | Validation-best epoch 85 | 28.34 | 208 / 734; exact author-listed RRUFF-734 membership, V11-native input |
 
-Bracketed reference numbers are from AlphaDiffract, not citation numbers for this project. A dash is no reported result, not zero. For DGPT-formula, the source footnote explicitly describes the no-added-Poisson/Gaussian-noise condition for synthetic patterns (†); the RRUFF numbers carry its test-set marker (‡). Do not infer a new RRUFF preprocessing claim from that footnote. Keep the source's training eligibility distinction: cited variants were selected without RRUFF training, which does not mean that all studies used the same RRUFF evaluation cases or that no RRUFF statistics were used during method design. This table is contextual and cannot establish a same-cohort rank. Do not add other published scores to Table 1.
+Bracketed reference numbers are from AlphaDiffract, not citation numbers for this project. A dash is no reported result, not zero. For DGPT-formula, the source footnote explicitly describes the no-added-Poisson/Gaussian-noise condition for synthetic patterns (†); the RRUFF numbers carry its test-set marker (‡). Do not infer a new RRUFF preprocessing claim from that footnote. Keep the source's training eligibility distinction: cited variants were selected without RRUFF training, which does not mean that all studies used the same RRUFF evaluation cases or that no RRUFF statistics were used during method design. The V11 ERM and AlphaDiffract rows share the author-listed cohort but use model-native inputs; the independently reported literature rows do not constitute a same-cohort rank. Do not add other published scores to Table 1.
 
-The official RRUFF-734 membership, patterns and target labels were not recovered from the public distribution. The author script expects a local rruff.jsonl rather than publishing that queue. See the [source audit](ALPHADIFFRACT_734_SOURCE_AUDIT_20261207.md). RRUFF-1036 is a cross-cohort fallback, not a reconstruction or a head-to-head result.
+The [author's Issue #4 CSV](https://github.com/AdvancedPhotonSource/OpenAlphaDiffract/issues/4) identifies all 734 original cases. V11 uses the matching background-corrected profiles with its own angle grid; the original AlphaDiffract input tensors are not available for bytewise verification. See the [source follow-up](ALPHADIFFRACT_734_FOLLOWUP_20261207.md).
 
 ## Table 2. Unified Benchmark Comparison (primary)
 
@@ -64,12 +64,12 @@ The six XRDBench rows use the publisher's exact 10 to 80 degree crop/decimation 
 
 - RRUFF-473 and RRUFF-325: ERM shows a better balance across crystal systems than the tested XRDBench models, not a win on raw accuracy. Its RRUFF Top-1 counts tie CNN10 on both panels and trail PatchTST. A descriptive most-common-class predictor is stronger on raw accuracy than ERM but has a much lower Macro-F1.
 - opXRD-98: ERM is weak across all three metrics; the released CNN11 replication is clearly stronger on observed accuracy. This does not evaluate Bin Cao's original CNN11. Neither the nested RRUFF subset nor the opXRD overlap with historical CNRS should be described as untouched independent replication.
-- RRUFF-1036: 279/1,036 = 26.93%. The AlphaDiffract ensemble's 81.74% is on another cohort and does not quantify a same-exam performance gap.
+- On the author-listed RRUFF-734, V11 ERM scored 208/734 (28.34%) against the AlphaDiffract ensemble's reported 81.74%, with different model-native angle windows. The previous RRUFF-1036 result (26.93%) is retained as a historical cross-cohort result.
 - Do not use these test outcomes for JS tuning. Differences are descriptive, not significance claims, and a broader claim requires separately designed confirmation.
 
 ## Preparation and reporting rules
 
-- RRUFF-1036 remains frozen and is used only for the project's Table 1 row. No external rerun is required on it.
+- RRUFF-1036 remains frozen. The recovered RRUFF-734 now supplies the project's Table 1 row; no RRUFF-1036 rerun is needed.
 - InformedXRD is the primary shared benchmark. CNRS-461 remains a local experimental domain for existing exploratory analyses, not an untouched confirmatory set.
 - Continue public checkpoint and native-input verification for Table 2, including SimXRD and XQueryer, even though they are not rows in AlphaDiffract Table 1.
 - The frozen epoch-85 ERM run was authorized on these panels and the conditional RRUFF-1036 fallback. No new training, no changes to frozen assets, and no raw spectra or weights in Git. Future JS evaluation needs a separately frozen checkpoint and launch decision.
