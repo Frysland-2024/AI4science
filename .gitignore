@@ -113,3 +113,4 @@ xrd_inversion/reports/week1_repaired_smoke_results.json
 
 # Private migration artifacts, never stage them
 /_local/server_migration_20261103/
+/External_Benchmarks/

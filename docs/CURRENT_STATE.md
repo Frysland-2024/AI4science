@@ -3,13 +3,13 @@
 > **权威性说明：** 本文件记录当前科学解释与证据边界；结构化执行状态以 `research_state.json` 为准，由同步器生成下方状态区块。历史版本、旧聊天和 `PROJECT_HISTORY.md` 用于解释“为什么改变”，不得覆盖这里的当前结论；AI/Agent 工作规则见 [`../AGENTS.md`](../AGENTS.md) 与 [`RESEARCH_WORKFLOW.md`](RESEARCH_WORKFLOW.md)。
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **PAUSED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
-- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
+- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_PAUSED.
 - Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
 - **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
-- Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
+- Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_PAUSED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
@@ -151,7 +151,9 @@ With the conservative Gen 2 JS rate, **measured ERM 526.41 Train parents/s** and
 
 **Target Stage 0: PASS on the owner RTX 4060 Laptop / Gen 2, for exact source commit [6ce37aee](https://github.com/Frysland-2024/AI4science/commit/6ce37aeef1dfd0fc25a25dee2a7308efb25e9368) only.** The private Stage 0 receipt has SHA-256 `2ee7d7528a5ca8b166b016c9d9a620dfd5ce7a9018c729a77bb6eaff242b3177`: 182 regression tests passed (2 skipped), matched initialization/views and bounded resume passed, and JS and ERM each completed all six Validation profiles. No formal epochs or held-out evaluations were run. The PASS records that measured candidate, not the current main checkout or a later merge: any different source/commit must pass the existing binding checks, with newly sealed evidence where required.
 
-The owner authorized only the 380-epoch local campaign, with a **168 active GPU-hour ceiling** and first Windows-local start scheduled for **2026-12-08 01:00 (UTC+08:00)**. The nightly window is 01:00-11:00, with safe pause starting at 10:58. Before actual start, the research execution status remains DEFERRED; Issue #55 remains open. The source-bound owner receipt, not this document, authorizes that exact runner. No reserve, legacy 480 receipt, cloud rental, or held-out scoring is authorized. On main, `python server_migration/phase2_campaign.py --plan` is the read-only plan.
+**Formal 380-epoch campaign: partially executed, now paused (2026-12-07).** The original local windows began at 01:00 (UTC+08:00) on December 6 and 7, not December 8. The campaign ledger accounts for 19.93 active GPU hours. The formal Validation-only HPO-Lite stage completed its 180 incremental epochs (14 rung receipts: 8×10, +4×10, +2×30); its authorized winner was A0 / lambda=12. The original paired checkpoint receipts reached ERM epoch 60 and JS epoch 70. The later standalone ERM continuation and its evaluations are recorded separately and do not complete a paired comparison. The legacy paired, ERM continuation and Synthetic Test schedules are disabled. Issue #55 remains open and paused. No continuation, new scoring, or use of Stage C to select a replacement is authorized; Stage C was cancelled. Paired held-out scores were not run.
+
+**Separate exploratory V9 Gaussian GPU port:** V9 CPU/CUDA parity passed. The owner stopped the run after its epoch-6 checkpoint; only epoch 5 was validated on the fixed V11 synthetic panel (38.03% mean OOD Macro-F1 versus 71.55% for the existing Gen2 recipe arm at epoch 5). This incomplete result is not real-domain evidence and does not authorize continuation.
 
 **Historical 2026-12-04 local cloud preparation update (superseded as execution preference):** provider undecided; no vendor-specific stop API. Source-only Cu1011 replay: 1,011/1,011 exact input spectra, zero mismatches; all 134 nonstandard SG labels (24 distinct aliases) match crystal-system families independently in Gemmi/spglib. All RAW wavelengths remain inferred, and the 34 cell discrepancies/four mixture flags are retained as scientific limitations. The newer .7 Validation cache has six full paired profiles with all 12 array hashes verified and newline-equivalent renderer identity; the older .2 archive is not reused. Provider-neutral Stage 0 and mock campaign failure tests implemented, actual target acceptance NOT_RUN. The single campaign can accept reviewed source limits without repetitive stage approvals. No change to frozen membership, training plan or execution DEFERRED.
 
