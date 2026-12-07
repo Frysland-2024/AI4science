@@ -1,0 +1,744 @@
+{
+  "scope": "Completed exploratory analysis of existing CPU verification probabilities on the frozen synthetic Validation panel only; not a new model inference, held-out Test, real-domain result, formal score replacement or training authorization.",
+  "checkpoint_epoch": 85,
+  "checkpoint_step": 576300,
+  "checkpoint_sha256": "43490193ef75eb082b53839e72109e836137cb43e5b3e6191ba9a15d17b79af0",
+  "panel_index_canonical_sha256": "e6c1d1b8e86b972736f962e82d17e6ba69d042f200de23f818fa4bf61d671675",
+  "local_prediction_npz_sha256": "4b55a492bcbcce30cd906fd79e2c1a9c126d632ed16960f8445b322e11fcbe06",
+  "local_verification_json_sha256": "38b999ea400186047988eb9bc7c82f27b71c08f4846185ef435023f6ed0ecc98",
+  "classes": [
+    "triclinic",
+    "monoclinic",
+    "orthorhombic",
+    "tetragonal",
+    "trigonal",
+    "hexagonal",
+    "cubic"
+  ],
+  "profiles": [
+    "ood_shift_negative",
+    "ood_shift_positive",
+    "ood_broadening",
+    "ood_noise",
+    "ood_background",
+    "ood_texture"
+  ],
+  "parents": 23245,
+  "parent_profile_decisions": 139470,
+  "wrong_profile_count_histogram_0_through_6": [
+    12720,
+    3600,
+    1437,
+    1043,
+    1012,
+    1244,
+    2189
+  ],
+  "all_6_correct": 12720,
+  "wrong_1_to_2": 5037,
+  "wrong_3_to_5": 3299,
+  "all_6_wrong": 2189,
+  "all_6_wrong_parent_fraction": 0.09417078941707895,
+  "error_decisions": 33005,
+  "all_6_wrong_share_of_error_decisions": 0.39793970610513557,
+  "mean_accuracy": 0.7633541263354127,
+  "top_two_pair_share_of_error_decisions": 0.5564914406908045,
+  "unordered_confusion_pairs": [
+    {
+      "classes": [
+        "triclinic",
+        "monoclinic"
+      ],
+      "count": 9205
+    },
+    {
+      "classes": [
+        "monoclinic",
+        "orthorhombic"
+      ],
+      "count": 9162
+    },
+    {
+      "classes": [
+        "orthorhombic",
+        "tetragonal"
+      ],
+      "count": 2765
+    },
+    {
+      "classes": [
+        "triclinic",
+        "orthorhombic"
+      ],
+      "count": 1878
+    },
+    {
+      "classes": [
+        "monoclinic",
+        "trigonal"
+      ],
+      "count": 1330
+    },
+    {
+      "classes": [
+        "trigonal",
+        "hexagonal"
+      ],
+      "count": 1269
+    },
+    {
+      "classes": [
+        "orthorhombic",
+        "trigonal"
+      ],
+      "count": 1228
+    },
+    {
+      "classes": [
+        "monoclinic",
+        "tetragonal"
+      ],
+      "count": 1190
+    },
+    {
+      "classes": [
+        "orthorhombic",
+        "hexagonal"
+      ],
+      "count": 1074
+    },
+    {
+      "classes": [
+        "tetragonal",
+        "cubic"
+      ],
+      "count": 612
+    },
+    {
+      "classes": [
+        "trigonal",
+        "cubic"
+      ],
+      "count": 548
+    },
+    {
+      "classes": [
+        "triclinic",
+        "trigonal"
+      ],
+      "count": 463
+    },
+    {
+      "classes": [
+        "tetragonal",
+        "trigonal"
+      ],
+      "count": 450
+    },
+    {
+      "classes": [
+        "orthorhombic",
+        "cubic"
+      ],
+      "count": 428
+    },
+    {
+      "classes": [
+        "monoclinic",
+        "hexagonal"
+      ],
+      "count": 418
+    },
+    {
+      "classes": [
+        "tetragonal",
+        "hexagonal"
+      ],
+      "count": 283
+    },
+    {
+      "classes": [
+        "monoclinic",
+        "cubic"
+      ],
+      "count": 241
+    },
+    {
+      "classes": [
+        "triclinic",
+        "tetragonal"
+      ],
+      "count": 214
+    },
+    {
+      "classes": [
+        "hexagonal",
+        "cubic"
+      ],
+      "count": 130
+    },
+    {
+      "classes": [
+        "triclinic",
+        "hexagonal"
+      ],
+      "count": 65
+    },
+    {
+      "classes": [
+        "triclinic",
+        "cubic"
+      ],
+      "count": 52
+    }
+  ],
+  "pooled_confusion_true_rows_predicted_columns": [
+    [
+      16297,
+      4561,
+      757,
+      70,
+      186,
+      10,
+      7
+    ],
+    [
+      4644,
+      22897,
+      4256,
+      396,
+      527,
+      111,
+      73
+    ],
+    [
+      1121,
+      4906,
+      21110,
+      1110,
+      492,
+      441,
+      154
+    ],
+    [
+      144,
+      794,
+      1655,
+      12292,
+      224,
+      146,
+      363
+    ],
+    [
+      277,
+      803,
+      736,
+      226,
+      8705,
+      664,
+      313
+    ],
+    [
+      55,
+      307,
+      633,
+      137,
+      605,
+      7805,
+      88
+    ],
+    [
+      45,
+      168,
+      274,
+      249,
+      235,
+      42,
+      17359
+    ]
+  ],
+  "per_profile": {
+    "ood_shift_negative": {
+      "accuracy": 0.7931598193159819,
+      "macro_f1": 0.8114621109559854,
+      "confusion_true_rows_predicted_columns": [
+        [
+          2786,
+          703,
+          118,
+          11,
+          29,
+          1,
+          0
+        ],
+        [
+          607,
+          4047,
+          659,
+          64,
+          82,
+          16,
+          9
+        ],
+        [
+          133,
+          794,
+          3623,
+          178,
+          74,
+          68,
+          19
+        ],
+        [
+          11,
+          105,
+          242,
+          2123,
+          35,
+          27,
+          60
+        ],
+        [
+          29,
+          98,
+          113,
+          36,
+          1506,
+          120,
+          52
+        ],
+        [
+          6,
+          25,
+          74,
+          25,
+          101,
+          1361,
+          13
+        ],
+        [
+          0,
+          17,
+          11,
+          16,
+          25,
+          2,
+          2991
+        ]
+      ]
+    },
+    "ood_shift_positive": {
+      "accuracy": 0.7937190793719079,
+      "macro_f1": 0.8124377667772286,
+      "confusion_true_rows_predicted_columns": [
+        [
+          2786,
+          721,
+          104,
+          8,
+          28,
+          1,
+          0
+        ],
+        [
+          664,
+          3992,
+          674,
+          52,
+          72,
+          18,
+          12
+        ],
+        [
+          120,
+          757,
+          3684,
+          170,
+          60,
+          77,
+          21
+        ],
+        [
+          5,
+          100,
+          250,
+          2133,
+          39,
+          22,
+          54
+        ],
+        [
+          24,
+          110,
+          120,
+          33,
+          1492,
+          126,
+          49
+        ],
+        [
+          2,
+          31,
+          76,
+          20,
+          93,
+          1368,
+          15
+        ],
+        [
+          3,
+          9,
+          12,
+          17,
+          21,
+          5,
+          2995
+        ]
+      ]
+    },
+    "ood_broadening": {
+      "accuracy": 0.703764250376425,
+      "macro_f1": 0.7320203906379051,
+      "confusion_true_rows_predicted_columns": [
+        [
+          3095,
+          479,
+          56,
+          6,
+          10,
+          2,
+          0
+        ],
+        [
+          1704,
+          3333,
+          368,
+          28,
+          36,
+          8,
+          7
+        ],
+        [
+          500,
+          1099,
+          3094,
+          110,
+          40,
+          37,
+          9
+        ],
+        [
+          76,
+          261,
+          407,
+          1786,
+          21,
+          16,
+          36
+        ],
+        [
+          114,
+          291,
+          148,
+          32,
+          1270,
+          70,
+          29
+        ],
+        [
+          22,
+          123,
+          228,
+          21,
+          77,
+          1126,
+          8
+        ],
+        [
+          17,
+          61,
+          131,
+          105,
+          77,
+          16,
+          2655
+        ]
+      ]
+    },
+    "ood_noise": {
+      "accuracy": 0.7578834157883416,
+      "macro_f1": 0.7764567536780443,
+      "confusion_true_rows_predicted_columns": [
+        [
+          2737,
+          751,
+          116,
+          13,
+          29,
+          1,
+          1
+        ],
+        [
+          724,
+          3925,
+          670,
+          63,
+          73,
+          17,
+          12
+        ],
+        [
+          157,
+          878,
+          3499,
+          175,
+          86,
+          69,
+          25
+        ],
+        [
+          33,
+          152,
+          303,
+          1997,
+          45,
+          27,
+          46
+        ],
+        [
+          62,
+          141,
+          131,
+          44,
+          1426,
+          106,
+          44
+        ],
+        [
+          15,
+          64,
+          103,
+          23,
+          125,
+          1265,
+          10
+        ],
+        [
+          20,
+          52,
+          76,
+          70,
+          67,
+          9,
+          2768
+        ]
+      ]
+    },
+    "ood_background": {
+      "accuracy": 0.7721660572166057,
+      "macro_f1": 0.7909804767329538,
+      "confusion_true_rows_predicted_columns": [
+        [
+          2637,
+          808,
+          135,
+          15,
+          45,
+          3,
+          5
+        ],
+        [
+          600,
+          3864,
+          766,
+          91,
+          122,
+          24,
+          17
+        ],
+        [
+          146,
+          741,
+          3540,
+          210,
+          106,
+          90,
+          56
+        ],
+        [
+          14,
+          99,
+          230,
+          2105,
+          40,
+          31,
+          84
+        ],
+        [
+          34,
+          91,
+          103,
+          30,
+          1514,
+          116,
+          66
+        ],
+        [
+          7,
+          39,
+          78,
+          20,
+          108,
+          1333,
+          20
+        ],
+        [
+          4,
+          24,
+          29,
+          22,
+          23,
+          4,
+          2956
+        ]
+      ]
+    },
+    "ood_texture": {
+      "accuracy": 0.7594321359432136,
+      "macro_f1": 0.7805987881153393,
+      "confusion_true_rows_predicted_columns": [
+        [
+          2256,
+          1099,
+          228,
+          17,
+          45,
+          2,
+          1
+        ],
+        [
+          345,
+          3736,
+          1119,
+          98,
+          142,
+          28,
+          16
+        ],
+        [
+          65,
+          637,
+          3670,
+          267,
+          126,
+          100,
+          24
+        ],
+        [
+          5,
+          77,
+          223,
+          2148,
+          44,
+          23,
+          83
+        ],
+        [
+          14,
+          72,
+          121,
+          51,
+          1497,
+          126,
+          73
+        ],
+        [
+          3,
+          25,
+          74,
+          28,
+          101,
+          1352,
+          22
+        ],
+        [
+          1,
+          5,
+          15,
+          19,
+          22,
+          6,
+          2994
+        ]
+      ]
+    }
+  },
+  "per_class": {
+    "triclinic": {
+      "parents": 3648,
+      "mean_accuracy": 0.7445632309941521,
+      "all_six_wrong_count": 391,
+      "all_six_wrong_rate": 0.10718201754385964,
+      "broadening_accuracy": 0.8484100877192983
+    },
+    "monoclinic": {
+      "parents": 5484,
+      "mean_accuracy": 0.6958728422076343,
+      "all_six_wrong_count": 551,
+      "all_six_wrong_rate": 0.10047410649161197,
+      "broadening_accuracy": 0.6077680525164113
+    },
+    "orthorhombic": {
+      "parents": 4889,
+      "mean_accuracy": 0.7196427353923774,
+      "all_six_wrong_count": 570,
+      "all_six_wrong_rate": 0.11658825935774186,
+      "broadening_accuracy": 0.6328492534260586
+    },
+    "tetragonal": {
+      "parents": 2603,
+      "mean_accuracy": 0.7870405941861954,
+      "all_six_wrong_count": 249,
+      "all_six_wrong_rate": 0.09565885516711486,
+      "broadening_accuracy": 0.6861313868613139
+    },
+    "trigonal": {
+      "parents": 1954,
+      "mean_accuracy": 0.7424940293415216,
+      "all_six_wrong_count": 260,
+      "all_six_wrong_rate": 0.1330603889457523,
+      "broadening_accuracy": 0.6499488229273286
+    },
+    "hexagonal": {
+      "parents": 1605,
+      "mean_accuracy": 0.8104880581516095,
+      "all_six_wrong_count": 135,
+      "all_six_wrong_rate": 0.08411214953271028,
+      "broadening_accuracy": 0.7015576323987539
+    },
+    "cubic": {
+      "parents": 3062,
+      "mean_accuracy": 0.9448617461354235,
+      "all_six_wrong_count": 33,
+      "all_six_wrong_rate": 0.01077726975832789,
+      "broadening_accuracy": 0.8670803396472894
+    }
+  },
+  "completed": [
+    "six-profile CPU probability verification",
+    "parent-level error persistence",
+    "unordered pair and class confusion statistics"
+  ],
+  "incomplete": [
+    "symprec label stability",
+    "pseudo-symmetry and lattice geometry",
+    "low-angle information-loss audit",
+    "joint structure/error attribution"
+  ],
+  "interpretation_limits": [
+    "All six wrong means wrong on six evaluated profiles, not every possible perturbation; no proof of physical ambiguity, label errors, irreducible error or theoretical ceiling.",
+    "Pair frequencies are not normalized class-wise and do not independently identify a physical mechanism.",
+    "Structural attribution is pending: Spglib 2.7.0 native symspg.dll crashes (Windows application error 0xc0000409) were observed; failed symmetry calls must be treated as missing, not changed labels."
+  ],
+  "no_new_experiment": true
+}

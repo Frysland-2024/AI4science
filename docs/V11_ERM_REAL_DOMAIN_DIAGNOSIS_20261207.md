@@ -42,6 +42,23 @@ The visualization includes four cases chosen by source/radiation, not outcome. I
 
 **V9 is a control, not a recipe prescription:** A0 backbone and resolution remained the same, while V11 changed parent count and balance (9,842 balanced-ish versus 108,478, a 3.42x max/min class count ratio), pseudo-Voigt renderer and rendered-peak noise reference, plus AdamW learning-rate trajectory and clipping. Named OOD profiles can therefore represent different physical distortions. Historical V9 RRUFF few-shot scores used real labels for adaptation and are not a V11 zero-shot comparator. Prior V9-to-V11 synthetic validation retains a V9 JS benefit, but the V9-recipe JS recovery changed several training variables simultaneously and did not isolate an ERM effect; do not attribute the ERM gap to cosine scheduling or nominal lambda from these results.
 
+## Synthetic Validation error persistence (completed supplementary audit)
+
+The CPU verification probabilities of the frozen epoch-85 ERM cover the same 23,245 Validation parents under all six OOD profiles. A subsequent read-only audit reproduced the six-profile metrics and decomposed its 139,470 parent/profile decisions. This is an exploratory analysis of existing Validation predictions, not a new inference or official score replacement.
+
+| Number of wrong profiles per parent | Parents |
+|---|---:|
+| 0 | 12,720 |
+| 1-2 | 5,037 |
+| 3-5 | 3,299 |
+| 6 | 2,189 |
+
+The 2,189 all-six-wrong parents (9.42% of the panel) account for 13,134 of 33,005 errors (39.79%). The two largest unordered class-pair counts are triclinic/monoclinic (9,205) and monoclinic/orthorhombic (9,162), together 55.65% of error decisions; counts are descriptive and are not class-normalized. Persistent error is not proof of physical non-identifiability, label errors or an irreducible accuracy ceiling.
+
+**Incomplete:** the structural symprec, pseudo-symmetry and low-angle information-loss audits have not completed; Spglib 2.7.0 native library crashes were documented. Failed calls must be distinguished from genuine label changes. Do not claim joint structural attribution until a valid audit is finished. No new training or scoring is implied.
+
+The [aggregate machine-readable evidence](../xrd_robustness/manifests/erm85_validation_prediction_error_audit_20261207.json) records the checkpoint, frozen panel and input hashes, class/profile confusion matrices, and exact counts. The original probability arrays and reproduction script remain in the ignored local audit directory.
+
 ## Lowest-cost next step
 
 1. Before the meeting: keep frozen epoch 85 and all published numbers as recorded; explain that the wider gap persists on matched input across pipelines. Show one raw/adapter/reference trace and a small class-confusion summary as extra evidence only if useful.
