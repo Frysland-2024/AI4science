@@ -47,6 +47,8 @@ def batch_parameters(hkl,d,multi,f2,metric,view_index,views:PXCViews, *,
     eq,ax=sel(views.strain_eq),sel(views.strain_ax)
     sa=1.8*wavelength/(math.pi*size*ct)
     sb=.018*eq*ax*tan/(math.pi*(eq.square()*strain_cos+ax.square()*(1-strain_cos)).sqrt())
+    gather=lambda x:sel(x) if isinstance(x,torch.Tensor) else x
+    U,V,W,X,Y,Z=map(gather,(U,V,W,X,Y,Z))
     sig=(U*tan.square()+V*tan+W).clamp_min(.001)
     gam=(X/ct+Y*tan+(sa+sb)+Z).clamp_min(.001)
     ca=math.cos(azimuth/rad)**2
