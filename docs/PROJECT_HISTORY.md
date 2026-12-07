@@ -1,6 +1,10 @@
 # Project History — Public Research Timeline
 
-## 2026-12-07: RRUFF-1033 replaces the homogeneous Cu1011 benchmark
+## 2026-12-07: RRUFF-1036 final source-only freeze
+
+The owner admitted three additional full-coverage spectra whose constituent phases share the seven-class target (two source-confirmed; one strongly supported trigonal carbonate with uncertain exact secondary phase). Retain mixture and uncertainty flags; do not describe them as single-phase or remove impurities. This supersedes RRUFF-1033 and intermediate local RRUFF-1035 without modifying the preceding 1,033 inputs, labels, training, CNRS, or scoring approval gates. [Current release](../xrd_robustness/manifests/rruff_1036_release.json).
+
+## 2026-12-07: RRUFF-1033 replaces the homogeneous Cu1011 benchmark (historical; superseded by 1036)
 
 The owner accepted physical wavelength remapping and transparent constant boundary filling rather than excluding 22 usable dense measured profiles. The original 1,011 inputs remain identical, 19 Mo and three partial Cu profiles are added, and one sparse XY profile remains outside. The 22 were reproduced without model outputs; two have the strongest DIF reference peak outside measured support and are retained with flags. This is input harmonization, not Cu-intensity reconstruction or recovery of unmeasured peaks. The primary cohort is frozen before scoring; the training source, CNRS cohort and formal scoring gates are unchanged. [Release metadata](../xrd_robustness/manifests/rruff_1033_release.json).
 

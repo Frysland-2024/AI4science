@@ -1,4 +1,4 @@
-> Historical, superseded on 2026-12-07 by [RRUFF-1033](../xrd_robustness/manifests/rruff_1033_release.json). The original membership, hashes and rationale below are preserved unchanged; this no longer defines the active scoring cohort.
+> Historical, superseded on 2026-12-07 by [RRUFF-1036](../xrd_robustness/manifests/rruff_1036_release.json). The original membership, hashes and rationale below are preserved unchanged; this no longer defines the active scoring cohort.
 
 # RRUFF-Cu1011 — final source-selection freeze and AlphaDiffract 2026 comparison
 

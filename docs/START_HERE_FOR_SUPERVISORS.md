@@ -13,7 +13,7 @@ The tested implementation compares Dynamic JS Consistency with matched Dynamic E
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
-- Prospective benchmark: **RRUFF-1033**.
+- Prospective benchmark: **RRUFF-1036**.
 - Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
@@ -52,7 +52,7 @@ Do not claim that PR #36 or PR #46 established general parameter-inversion relia
 
 ## Deferred proposals
 
-The 2026-10-23 scale-up proposal is historical, not the current execution contract. Current forward work follows [CURRENT_STATE.md](CURRENT_STATE.md) and issues #61 → #55; no cloud training or final RRUFF-1033 scoring is authorized merely by these documents. Inversion, DONUT and AutoLab remain archived.
+The 2026-10-23 scale-up proposal is historical, not the current execution contract. Current forward work follows [CURRENT_STATE.md](CURRENT_STATE.md) and issues #61 → #55; no cloud training or final RRUFF-1036 scoring is authorized merely by these documents. Inversion, DONUT and AutoLab remain archived.
 
 ## Reproducibility and scope
 
