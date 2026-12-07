@@ -69,7 +69,7 @@ class SyncTests(unittest.TestCase):
             sync.changes(self.root)
 
     def test_target_neutral_stage_schema_keeps_downstream_gate(self):
-        self.assertEqual(self.state["schema"], 3)
+        self.assertEqual(self.state["schema"], 4)
         self.assertIn("target_stage0", self.state["stages"])
         self.state["stages"]["target_stage0"] = "NOT_RUN"
         self.assertNotIn("cuifa_stage0", self.state["stages"])
@@ -83,3 +83,16 @@ class SyncTests(unittest.TestCase):
 
     def test_live_repo(self):
         self.assertEqual(sync.changes(ROOT), [])
+
+
+    def test_informedxrd_role_change_never_authorizes_scoring(self):
+        self.assertEqual(sync.load(self.root)["real_domain_roles"]["primary"], "InformedXRD")
+        self.state["real_domain_roles"]["formal_scoring_authorized"] = True
+        self.save()
+        with self.assertRaises(ValueError):
+            sync.load(self.root)
+        self.state["real_domain_roles"]["formal_scoring_authorized"] = False
+        self.state["stages"]["informedxrd_scoring"] = "PASS"
+        self.save()
+        with self.assertRaises(ValueError):
+            sync.load(self.root)

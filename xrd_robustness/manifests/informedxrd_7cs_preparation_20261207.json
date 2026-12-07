@@ -1,0 +1,341 @@
+{
+  "schema": "informedxrd-7cs-preparation-v1",
+  "scoring_authorized": false,
+  "score_entrypoint": null,
+  "release_commit": "ad3f2c9f3d636ba2617712c1407c8c0bd1624765",
+  "publisher_code_commit": "b35988694efc62a08bec318749635dd1bc5af109",
+  "lookup_sha256": {
+    "FINAL_SPG_ExtG_CrysS_Table.csv": "83b9963b28efcd34a7f4ed541a5399dd4c98437048c2d4608bfe740cd80278d0",
+    "canonical_extinction_to_space_group.csv": "0a551d188e24ee063506b148e4bb9e366b5b346cda65c69b92514dace4fda63a"
+  },
+  "strict_label_map_sha256": "62b1b5d789216147279f4f8c804a5d666082da21523e459e7d0a85e90069f9d2",
+  "variant_corroborated_map_sha256": "e305e4331e2be4df7a2c835f51ec9509a5c610bdd7a64d84efa9322d1ad5fc9d",
+  "variant_dif_archive_sha256": "3b540db61664cacdd22268ffbac6ab586ca6bce389b7399cc3e9baaeb6607b03",
+  "published_arrays": {
+    "RRUFF-473": {
+      "rows": 473,
+      "bytes": 6794891,
+      "sha256": "836d30a81879a56afab635cea149d405fb7e2174f972514804f85b470791a5d8",
+      "publisher_url": "https://huggingface.co/datasets/informedxrd/informedxrd-benchmarks/resolve/ad3f2c9f3d636ba2617712c1407c8c0bd1624765/benchmark_payloads/RRUFF_option1_473_with_buckets_maxnorm.hdf5",
+      "grid_degrees": [
+        5,
+        90,
+        0.01
+      ],
+      "per_trace_max": 1000,
+      "label_taxonomy": "1-based publisher EG (1-99)",
+      "strict_unambiguous_labels": 450
+    },
+    "RRUFF-325": {
+      "rows": 325,
+      "bytes": 22193796,
+      "sha256": "b3dfbc266120668b53bed0db91e9b02a518264ef40061beabd389999c8d9d7f3",
+      "publisher_url": "https://huggingface.co/datasets/informedxrd/informedxrd-benchmarks/resolve/ad3f2c9f3d636ba2617712c1407c8c0bd1624765/benchmark_payloads/RRUFF_usable_plus_recoverable_325_with_labels_maxnorm.hdf5",
+      "grid_degrees": [
+        5,
+        90,
+        0.01
+      ],
+      "per_trace_max": 1000,
+      "label_taxonomy": "1-based publisher EG (1-99)",
+      "strict_unambiguous_labels": 306
+    },
+    "opXRD-98": {
+      "rows": 98,
+      "bytes": 2010595,
+      "sha256": "5f7ad1e40f9357b752150e48cd09e880ded09cd7dbf44573a90fb138f30c81ee",
+      "publisher_url": "https://huggingface.co/datasets/informedxrd/informedxrd-benchmarks/resolve/ad3f2c9f3d636ba2617712c1407c8c0bd1624765/benchmark_payloads/opxrd/opxrd_cukalpha_10_80_maxnorm.npz",
+      "grid_degrees": [
+        10,
+        80,
+        0.01
+      ],
+      "per_trace_max": 1,
+      "label_taxonomy": "exact publisher SG and EG",
+      "manifest_sha256": "7a1539f955d122fa506cbd828664c537ea5c2b701d92b0cf1a79abd97f771030",
+      "strict_unambiguous_labels": 98
+    }
+  },
+  "status": "PREPARATION_ONLY",
+  "formal_model_and_cohort_freeze": "Pending model selection, overlap-evidence review, exact model-native support, and distinct owner approval.",
+  "extended_rruff_1036": "Frozen/parked; do not score or change under this preparation.",
+  "cnrs_461": "Exploratory evaluation only; not untouched confirmation.",
+  "label_policy": {
+    "priority": "publisher SG, or publisher EG-unique system; mixed EG recovered by independent same-variant DIF/alias corroborated by official EG",
+    "unresolved": "One shared X-source alias has valid official EG but unresolved seven-system truth. Keep it in the official data and prediction queue; mask only in seven-system metrics with explicit denominators.",
+    "publisher_only_counts": {
+      "RRUFF-473": 450,
+      "RRUFF-325": 306,
+      "opXRD-98": 98
+    },
+    "variant_corroborated_counts": {
+      "RRUFF-473": 473,
+      "RRUFF-325": 325,
+      "opXRD-98": 98
+    },
+    "measurement_support": "Not certified by numeric common grid; measured provenance and model-native window/wavelength eligibility must also be frozen.",
+    "verified_recovery_counts": {
+      "RRUFF-473": 472,
+      "RRUFF-325": 324,
+      "opXRD-98": 98
+    },
+    "evaluation_denominators_if_still_unresolved": {
+      "RRUFF-473": {
+        "official": 473,
+        "seven_system": 472
+      },
+      "RRUFF-325": {
+        "official": 325,
+        "seven_system": 324
+      },
+      "opXRD-98": {
+        "official": 98,
+        "seven_system": 98
+      }
+    }
+  },
+  "overlap_evidence": {
+    "local_only_mask_sha256": "9c89c6cf3c1aab8d2a8e8ac3db9ce9c657ac3534af66cca6e2b3ae4339fe39a5",
+    "label_conditioned_counts": {
+      "publisher_only": {
+        "RRUFF-473": {
+          "eligible_labels": 450,
+          "unresolved": 23,
+          "all_systems": {
+            "monoclinic": 169,
+            "tetragonal": 29,
+            "triclinic": 51,
+            "hexagonal": 19,
+            "orthorhombic": 123,
+            "trigonal": 41,
+            "cubic": 18
+          },
+          "powder_candidate_no_prior": 124,
+          "powder_candidate_no_prior_and_1036": 10,
+          "roundoff_matched_powder_noncalc_candidate_all": 201,
+          "roundoff_matched_powder_noncalc_candidate_historical_and_material_exclusions": 6,
+          "known_301_base": 61,
+          "known_adaptation_base": 14,
+          "known_locked_base": 47,
+          "known_1036_base": 185,
+          "exclude_prior_ID_or_raw": 373,
+          "also_exclude_1036_ID_or_raw": 259,
+          "add_conservative_mineral_name_exclusion": 220,
+          "conservative_material_classes": {
+            "monoclinic": 85,
+            "orthorhombic": 67,
+            "cubic": 12,
+            "tetragonal": 10,
+            "triclinic": 22,
+            "trigonal": 20,
+            "hexagonal": 4
+          }
+        },
+        "RRUFF-325": {
+          "eligible_labels": 306,
+          "unresolved": 19,
+          "all_systems": {
+            "monoclinic": 104,
+            "orthorhombic": 97,
+            "trigonal": 30,
+            "triclinic": 18,
+            "hexagonal": 16,
+            "tetragonal": 25,
+            "cubic": 16
+          },
+          "powder_candidate_no_prior": 75,
+          "powder_candidate_no_prior_and_1036": 8,
+          "roundoff_matched_powder_noncalc_candidate_all": 125,
+          "roundoff_matched_powder_noncalc_candidate_historical_and_material_exclusions": 5,
+          "known_301_base": 43,
+          "known_adaptation_base": 10,
+          "known_locked_base": 33,
+          "known_1036_base": 112,
+          "exclude_prior_ID_or_raw": 256,
+          "also_exclude_1036_ID_or_raw": 189,
+          "add_conservative_mineral_name_exclusion": 159,
+          "conservative_material_classes": {
+            "monoclinic": 52,
+            "orthorhombic": 59,
+            "cubic": 12,
+            "tetragonal": 10,
+            "hexagonal": 4,
+            "trigonal": 16,
+            "triclinic": 6
+          }
+        },
+        "opXRD-98": {
+          "eligible_labels": 98,
+          "unresolved": 0,
+          "all_systems": {
+            "tetragonal": 31,
+            "orthorhombic": 17,
+            "monoclinic": 34,
+            "trigonal": 6,
+            "cubic": 3,
+            "hexagonal": 3,
+            "triclinic": 4
+          },
+          "exclude_cnrs_history_ID_or_raw": 19,
+          "also_exclude_exact_structure": 19
+        }
+      },
+      "variant_corroborated": {
+        "RRUFF-473": {
+          "eligible_labels": 473,
+          "unresolved": 0,
+          "all_systems": {
+            "monoclinic": 169,
+            "tetragonal": 29,
+            "triclinic": 51,
+            "hexagonal": 38,
+            "orthorhombic": 123,
+            "trigonal": 45,
+            "cubic": 18
+          },
+          "powder_candidate_no_prior": 125,
+          "powder_candidate_no_prior_and_1036": 10,
+          "roundoff_matched_powder_noncalc_candidate_all": 210,
+          "roundoff_matched_powder_noncalc_candidate_historical_and_material_exclusions": 6,
+          "known_301_base": 68,
+          "known_adaptation_base": 16,
+          "known_locked_base": 52,
+          "known_1036_base": 194,
+          "exclude_prior_ID_or_raw": 388,
+          "also_exclude_1036_ID_or_raw": 273,
+          "add_conservative_mineral_name_exclusion": 232,
+          "conservative_material_classes": {
+            "monoclinic": 85,
+            "orthorhombic": 67,
+            "cubic": 12,
+            "tetragonal": 10,
+            "triclinic": 22,
+            "hexagonal": 12,
+            "trigonal": 24
+          }
+        },
+        "RRUFF-325": {
+          "eligible_labels": 325,
+          "unresolved": 0,
+          "all_systems": {
+            "monoclinic": 104,
+            "orthorhombic": 97,
+            "trigonal": 32,
+            "triclinic": 18,
+            "hexagonal": 33,
+            "tetragonal": 25,
+            "cubic": 16
+          },
+          "powder_candidate_no_prior": 75,
+          "powder_candidate_no_prior_and_1036": 8,
+          "roundoff_matched_powder_noncalc_candidate_all": 132,
+          "roundoff_matched_powder_noncalc_candidate_historical_and_material_exclusions": 5,
+          "known_301_base": 50,
+          "known_adaptation_base": 12,
+          "known_locked_base": 38,
+          "known_1036_base": 119,
+          "exclude_prior_ID_or_raw": 268,
+          "also_exclude_1036_ID_or_raw": 201,
+          "add_conservative_mineral_name_exclusion": 169,
+          "conservative_material_classes": {
+            "monoclinic": 52,
+            "trigonal": 18,
+            "orthorhombic": 59,
+            "cubic": 12,
+            "hexagonal": 12,
+            "tetragonal": 10,
+            "triclinic": 6
+          }
+        },
+        "opXRD-98": {
+          "eligible_labels": 98,
+          "unresolved": 0,
+          "all_systems": {
+            "tetragonal": 31,
+            "orthorhombic": 17,
+            "monoclinic": 34,
+            "trigonal": 6,
+            "cubic": 3,
+            "hexagonal": 3,
+            "triclinic": 4
+          },
+          "exclude_cnrs_history_ID_or_raw": 19,
+          "also_exclude_exact_structure": 19
+        }
+      },
+      "ordered_membership_sha256": "9c89c6cf3c1aab8d2a8e8ac3db9ce9c657ac3534af66cca6e2b3ae4339fe39a5",
+      "label_map_sha256": {
+        "publisher_only": "62b1b5d789216147279f4f8c804a5d666082da21523e459e7d0a85e90069f9d2",
+        "variant_corroborated": "e305e4331e2be4df7a2c835f51ec9509a5c610bdd7a64d84efa9322d1ad5fc9d"
+      }
+    },
+    "opxrd_exact_raw_exposure": {
+      "CNRS-461": 78,
+      "CNRS-318": 49,
+      "union": 79,
+      "full_CNRS_source_pool": 95,
+      "outside_full_source_pool": 3
+    },
+    "status": "disclosure_only_not_main_cohort_selection"
+  },
+  "rruff_measurement_audit": {
+    "RRUFF-473": {
+      "raw_match_count": {
+        "1": 473
+      },
+      "waveform_roundoff_matches": 471,
+      "source_kind_all": {
+        "powder_description_not_explicitly_calculated": 210,
+        "explicit_calculated_powder": 263
+      },
+      "source_kind_waveform_matches": {
+        "powder_description_not_explicitly_calculated": 210,
+        "explicit_calculated_powder": 261
+      },
+      "source_spans_all": {
+        "(5.0, 90.0, 8501)": 473
+      },
+      "with_wavelength_related_raw_header": 0,
+      "radiation_header_unique": [],
+      "release_n_nonzero_edge_after_zero_run_ge100": 252
+    },
+    "RRUFF-325": {
+      "raw_match_count": {
+        "1": 325
+      },
+      "waveform_roundoff_matches": 323,
+      "source_kind_all": {
+        "powder_description_not_explicitly_calculated": 132,
+        "explicit_calculated_powder": 193
+      },
+      "source_kind_waveform_matches": {
+        "powder_description_not_explicitly_calculated": 132,
+        "explicit_calculated_powder": 191
+      },
+      "source_spans_all": {
+        "(5.0, 90.0, 8501)": 325
+      },
+      "with_wavelength_related_raw_header": 0,
+      "radiation_header_unique": [],
+      "release_n_nonzero_edge_after_zero_run_ge100": 190
+    },
+    "inference_runs": 0
+  },
+  "main_membership": {
+    "mode": "unchanged_publisher_rows_and_order",
+    "counts": {
+      "RRUFF-473": 473,
+      "RRUFF-325": 325,
+      "opXRD-98": 98
+    },
+    "filter_calculated_or_overlap": false,
+    "measured_only_has_formal_status": false
+  },
+  "formal_membership_modified": false,
+  "verified_label_ledger_sha256": "60a9fd53c030ac0ef9f6974e566718cdb10a24b2e906ff957231d23318821221",
+  "main_scoring_blockers": [
+    "One shared unresolved RRUFF seven-system label has a predeclared metrics-mask policy; pin exact label ledger and matched cohort before later authorization.",
+    "Verify model-native physical support and per-row wavelength where necessary; disclose limitations for each released payload.",
+    "Freeze model registry and receive separate, exact scoring approval."
+  ]
+}
