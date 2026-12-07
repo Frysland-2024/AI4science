@@ -70,7 +70,7 @@ For the exact mathematical implementation and fairness checks, use the [method-d
 | **RRUFF-301** | Experimentally measured, curated real domain; identical **K=1, 2, 5 labels/class** adaptation budgets with locked Test evaluation | Higher observed performance with the same few labels: paired Macro-F1 gains **+4.33 / +4.60 / +5.45 pp**. **Not** an unseen-mineral benchmark; shared mineral identity across support/test is allowed and documented |
 | **CNRS-318** | Second real experimental source; naturally imbalanced and evaluated with **frozen models, zero-shot** | Directional relative advantage: seed-level Macro-F1 **0.1884 → 0.2071** (+1.87 pp; 5/5 seeds). Absolute accuracy is low, lower than the majority-class baseline; source labels were reconstructed from deposited structures, not manually checked spectrum by spectrum; the parent-bootstrap CI on the gain crosses zero |
 
-Do **not** average these three historical result settings into a universal “real-XRD accuracy.” These are frozen historical evaluations, separate from the planned V11 and RRUFF-1036 work; do not mix their denominators or claim a new benchmark result. The [calibration audit](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) documents historical ECE, NLL and Brier results, including remaining overconfidence.
+Do **not** average these three historical result settings into a universal “real-XRD accuracy.” These are frozen historical evaluations, separate from the Phase 2 V11 and InformedXRD / RRUFF-1036 work; do not mix their denominators or claim a new benchmark result. The [calibration audit](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) documents historical ECE, NLL and Brier results, including remaining overconfidence.
 
 ## What counts as original work here?
 

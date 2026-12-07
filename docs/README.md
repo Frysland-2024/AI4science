@@ -19,8 +19,11 @@
 <!-- DOCS_SYNC:END research_status -->
 
 - [Data and reproducibility](DATA_AND_REPRODUCIBILITY.md).
-- [InformedXRD primary real-world protocol](INFORMEDXRD_PRIMARY_REAL_WORLD_PROTOCOL_20261207.md): same-cohort seven-system evaluation under preparation; not permission to score.
-- [RRUFF literature benchmarking](RRUFF_REAL_DOMAIN_LITERATURE_BENCHMARK_2026-10-22.md); the former Cu1011 protocol is archived via [merged PR #68](https://github.com/Frysland-2024/AI4science/pull/68); see the [parked RRUFF-1036 release](../xrd_robustness/manifests/rruff_1036_release.json) and [historical Cu1011 rationale](RRUFF_CU1011_PRIMARY_BENCHMARK_FREEZE_ALPHA_2026_RATIONALE.md).
+- [InformedXRD primary real-world protocol](INFORMEDXRD_PRIMARY_REAL_WORLD_PROTOCOL_20261207.md) — frozen same-cohort seven-system protocol (standalone epoch-85 ERM baseline completed; new/JS scoring locked).
+- [Dual external benchmark results (2026-12-07)](REAL_DOMAIN_COMPETITION_TABLES_20261207.md) — Table 1 (AlphaDiffract literature context + RRUFF-1036 fallback) and Table 2 (same-cohort InformedXRD seven-system comparison).
+- [PXRD model acquisition registry](INFORMEDXRD_MODEL_ACQUISITION_20261207.md) and AlphaDiffract RRUFF-734 [source audit](ALPHADIFFRACT_734_SOURCE_AUDIT_20261207.md) / [follow-up](ALPHADIFFRACT_734_FOLLOWUP_20261207.md).
+- 2026-12-07 diagnostic audits: [V11 ERM real-domain diagnosis](V11_ERM_REAL_DOMAIN_DIAGNOSIS_20261207.md), [V9–V11 same-cohort real-transfer diagnostic](V9_V11_REAL_TRANSFER_20261207.md), and [V9–V11 PXRD simulator forensics](SIMULATOR_FORENSICS_20261207.md).
+- [RRUFF literature benchmarking](RRUFF_REAL_DOMAIN_LITERATURE_BENCHMARK_2026-10-22.md); the former Cu1011 protocol is archived via [merged PR #68](https://github.com/Frysland-2024/AI4science/pull/68); see the [frozen RRUFF-1036 release](../xrd_robustness/manifests/rruff_1036_release.json) and [historical Cu1011 rationale](RRUFF_CU1011_PRIMARY_BENCHMARK_FREEZE_ALPHA_2026_RATIONALE.md).
 
 ## Verified Phase 1 interim results
 - [Main results](../xrd_robustness/reports/RESULTS.md).
