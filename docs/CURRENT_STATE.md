@@ -65,6 +65,22 @@ The prior V11 optimization changes are now hypotheses rather than presumed impro
 
 The initial launch was authorized for the first 20-epoch lambda=25.73 arm. Fresh A0 initialization (seed 20261106), unchanged V11 TCH simulator, 108,478 Train parents, epoch_shuffle, batch/microbatch 16, paired JS objective, Gen2 renderer and fixed six-profile FP32 Validation (23,245 parents/profile). AdamW constant LR=1e-4, WD=1e-4, betas=(0.9,0.999), eps=1e-8, fused=True, no scheduler and no gradient clipping; nonfinite loss/gradient guards retained. Validate every five epochs, preserve checkpoints, no performance-triggered early stop. CPU/CUDA full- and short-batch unclipped optimizer parity passed; frozen source, Train/Validation arrays, initialization and sampled view hashes were checked. The local process started on 2026-12-07 at 18:39 CST, bounded to 135,600 optimizer steps and three active GPU hours. Implementation and frozen pilot contract: [0738fed](https://github.com/Frysland-2024/AI4science/commit/0738fed9ecb19782f83dbc9d6483998025895632). Results pending at this record. Subsequent owner decision: compare only lambda=25.73 and lambda=40, each 20 epochs. Lambda=40 is queued after verified completion and GPU release of lambda=25.73, from the same fresh seed and fixed recipe, with no overlap, no performance-triggered promotion and an independent 135,600-step / three active GPU-hour cap. Its contract has SHA-256 a053b4bc8784c8768b278a72f6c012f13a0d89d3650463d165341aa8898fbfcc; static source-bound checks passed, training is queued rather than started. The later lambda=60 and lambda=12 experiments are not authorized. No Synthetic Test, RRUFF, CNRS or GTIIT scoring; no automatic expansion, model promotion or changes to frozen Phase 1 / formal 380-epoch receipts. No claim of a matched JS-versus-ERM effect under the changed recipe.
 
+### 2026-12-07 execution record: standalone ERM Synthetic Test (Gen2)
+
+The separately authorized Synthetic Test evaluated the **epoch-85 A0 Dynamic ERM** selected on Validation before scoring. This is a standalone, single-seed result, not the paired JS/ERM evaluation or a real-domain result. It uses 23,245 held-out parents per profile and top-1 decisions from averaged dual-view probabilities. Gen2 FP64 rendering passed a Validation-only parity check against the reference, and model inference used FP32. The elapsed scoring time was 11.1 minutes; 139,467 parent/profile evaluations used Gen2 and 3 used exact CPU fallback for capacity, with no omitted samples.
+
+| OOD profile | Top-1 accuracy | Macro-F1 | ECE |
+| --- | ---: | ---: | ---: |
+| Negative peak shift | 78.94% | 80.68% | 0.1606 |
+| Positive peak shift | 79.51% | 81.34% | 0.1572 |
+| Peak broadening | 69.95% | 72.51% | 0.1745 |
+| Noise | 75.23% | 76.89% | 0.1393 |
+| Background | 76.98% | 78.63% | 0.1311 |
+| Texture | 76.01% | 77.93% | 0.1178 |
+| **Mean across six profiles** | 76.10% | 78.00% | 0.1468 |
+
+For the same checkpoint, the six-profile mean Macro-F1 was 78.39% on Validation (-0.39 pp change on Synthetic Test). No JS or real-domain scoring was performed by this run. Raw receipts and weights remain local.
+
 ### Evidence reuse and evaluation integrity
 
 **Historical CNRS source-only infrastructure (2026-12-05; preserved):** [CNRS-534-layered-v1](../xrd_robustness/manifests/cnrs_layered_v1_release.json) is frozen separately from CNRS-318. It retains the original 318 historically evaluated rows as an immutable provenance overlay; updated tiers do not retroactively change those evaluations. The new gated source library includes **259 Tier A parents / 349 scans** (full V11 geometry) and **275 Tier B parents / 300 scans** (explicit compatibility limits); **103 other grouped parents** and unresolved records remain visible in Tier C. Among A/B, **266 parents are not linked to the original evaluated 318**. These are reference-screened counts, not a claim that all RRUFF physical specimens have complete atomic structures. The new library has **no assigned research use** and did not enter training, HPO, early stopping, checkpoint selection or scoring. The current 380-only plan, Phase 1 results and current authorization gates are unchanged. See the [reproduction and limits](DATA_AND_REPRODUCIBILITY.md#cnrs-layered-source-release).
