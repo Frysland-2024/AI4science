@@ -19,7 +19,7 @@ The tested implementation compares Dynamic JS Consistency with matched Dynamic E
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-The historical simulated parent-budget study is supplementary evidence and does not establish a quantitative structure-saving claim. The V11 simulator code has been integrated, and the 154,975-record structure library has been collected; V11 full-data training and the new zero-shot benchmark are **not completed**. Preserve older protocols as history rather than treating them as active execution instructions.
+The historical simulated parent-budget study is supplementary evidence and does not establish a quantitative structure-saving claim. The V11 simulator code has been integrated, and the 154,975-record structure library has been collected; Phase 2 paired V11 JS/ERM HPO and final training are **not completed** (standalone epoch-85 V11 ERM baseline scoring on Synthetic Test, InformedXRD and RRUFF-1036 is archived in [CURRENT_STATE.md](CURRENT_STATE.md) and [REAL_DOMAIN_COMPETITION_TABLES_20261207.md](REAL_DOMAIN_COMPETITION_TABLES_20261207.md); paired JS/ERM execution and any new scoring remain deferred). Preserve older protocols as history rather than treating them as active execution instructions.
 
 ## Five-minute reading path
 
@@ -53,7 +53,7 @@ Do not claim that PR #36 or PR #46 established general parameter-inversion relia
 
 ## Deferred proposals
 
-The 2026-10-23 scale-up proposal is historical, not the current execution contract. Current forward work follows [CURRENT_STATE.md](CURRENT_STATE.md) and issues #61 → #55; no cloud training or final RRUFF-1036 scoring is authorized merely by these documents. Inversion, DONUT and AutoLab remain archived.
+The 2026-10-23 scale-up proposal is historical, not the current execution contract. Current forward work follows [CURRENT_STATE.md](CURRENT_STATE.md) and issues #61 → #55; no cloud training or new real-domain (InformedXRD / RRUFF-1036) scoring is authorized merely by these documents. Inversion, DONUT and AutoLab remain archived.
 
 ## Reproducibility and scope
 
