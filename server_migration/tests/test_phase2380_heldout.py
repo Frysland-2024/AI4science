@@ -126,3 +126,30 @@ def test_rruff_1036_rejects_previous_cohort_gate(tmp_path,monkeypatch):
         heldout.run(study,SimpleNamespace(domain="rruff_1036",approval=a,provenance=proof,labels=proof,
                                          manifest=None,inputs=None))
     assert not (study/"heldout_paired380").exists()
+
+
+def test_synthetic_gen2_requires_cuda_before_reading_test(monkeypatch):
+    import phase2_delivery
+    monkeypatch.setattr(phase2_delivery,"load_test_records",lambda *a:pytest.fail("Test inputs opened"))
+    with pytest.raises(RuntimeError,match="requires the approved CUDA Gen2"):
+        heldout.synthetic(None,{"renderer":heldout.SYNTHETIC_RENDERER},None,None,SimpleNamespace(type="cpu"))
+
+
+def test_gen2_parity_pass_and_failure_use_validation_only():
+    import torch
+    from phase2380_synthetic_gen2 import parity_gate
+    rows = [SimpleNamespace(split="validation")]
+    model = lambda x: {"logits": x}
+    source = torch.tensor([[2., 1., 0., 0., 0., 0., 0.]])
+    ref = (source, source, torch.tensor([0]))
+    adapter = SimpleNamespace(torch=torch,device=torch.device("cpu"),fac=object(),profiles=("ood_noise",),
+                              reference=lambda group,*a,**kw: ref)
+    def render(group,*a,**kw):
+        assert group[0].split=="validation"
+        adapter.gpu_parents += len(group)
+        return ref
+    adapter.render=render
+    assert parity_gate(adapter,rows,{},model)["status"]=="PASS"
+    adapter.render=lambda *a,**kw: (source.roll(1,1),source.roll(1,1),ref[2])
+    with pytest.raises(RuntimeError,match="refusing Test access"):
+        parity_gate(adapter,rows,{},model)
