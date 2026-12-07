@@ -40,13 +40,26 @@ def load(root):
             raise ValueError("invalid " + key)
     if s["schema"] == 4:
         if (s["benchmark"] != "InformedXRD"
-                or s["real_domain_roles"] != dict(primary="InformedXRD", extended_parked="RRUFF-1036",
+                or s["real_domain_roles"] != dict(primary="InformedXRD", literature_comparison="RRUFF-1036",
                                                 experimental_local="CNRS-461", formal_scoring_authorized=False)
                 or s["real_domain_roles"]["formal_scoring_authorized"] is not False):
             raise ValueError("InformedXRD preparation requires the locked, owner-defined roles")
-        if (not isinstance(s["stages"], dict) or s["stages"].get("informedxrd_scoring") != "NOT_RUN"
-                or s["stages"].get("rruff_scoring") != "NOT_RUN"):
-            raise ValueError("No formal real-domain scoring state is authorized during preparation")
+        if (not isinstance(s["stages"], dict) or s["stages"].get("informedxrd_scoring") not in {"NOT_RUN", "PASS"}
+                or s["stages"].get("rruff_scoring") not in {"NOT_RUN", "PASS"}):
+            raise ValueError("Real-domain stages record verified results only; this state cannot launch scoring")
+        if any(s["stages"][k] == "PASS" for k in ("rruff_scoring", "informedxrd_scoring")):
+            receipt_file = root / "xrd_robustness/manifests/erm_external_competition_20261207.json"
+            if not receipt_file.is_file():
+                raise ValueError("verified external scoring receipt required for PASS")
+            receipt = json.loads(receipt_file.read_text(encoding="utf-8"))
+            scopes = {"RRUFF-1036": 1036, "RRUFF-473": 473, "RRUFF-325": 325, "opXRD-98": 98}
+            runs = receipt["erm"]
+            if (len(runs) != len(scopes) or {r["cohort"]: r["n"] for r in runs} != scopes
+                    or receipt["selected_epoch"] != 85
+                    or any(not re.fullmatch(r"[0-9a-f]{64}", r["predictions_sha256"])
+                           or not (0 <= r["correct"] <= r["n"])
+                           or abs(r["correct"] / r["n"] - r["accuracy"]) > 1e-10 for r in runs)):
+                raise ValueError("external scoring receipt does not match frozen cohort results")
     elif not re.fullmatch(r"RRUFF-(?:Cu)?[0-9]+", s["benchmark"]):
         raise ValueError("legacy benchmark requires an RRUFF identifier")
     if s["direction"] != "PXRD seven-crystal-system classification":
@@ -71,8 +84,8 @@ def render(s):
     labels = LABELS | (PRIMARY_REAL_DOMAIN_LABEL if s["schema"] == 4 else {})
     stages = "; ".join(f"{label}: {s['stages'][key]}" for key, label in labels.items())
     if s["schema"] == 4:
-        benchmark = ("- Primary real-world benchmark: **InformedXRD** (seven-system protocol in preparation; scoring locked)." + chr(10)
-                     + "- **RRUFF-1036**: extended benchmark, frozen and parked. **CNRS-461**: local experimental evaluation domain." + chr(10))
+        benchmark = ("- Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked)." + chr(10)
+                     + "- **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain." + chr(10))
     else:
         benchmark = f"- Prospective benchmark: **{s['benchmark']}**." + chr(10)
     return (f"**Research status ({s['date']}):** {s['direction']}. Phase 1 (through V9): **{s['phase1_status']}**; Phase 1 evidence: **{s['phase1_results']}**. Phase 2 (V10-V11): **{s['phase2_status']}**; execution: **{s['execution']}**. Manuscript status: **{s['manuscript_status']}**.\n\n"
