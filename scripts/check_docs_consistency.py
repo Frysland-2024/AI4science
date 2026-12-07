@@ -142,7 +142,7 @@ def inspect(root: Path) -> list[str]:
                     prefix = line[max(0, claim.start() - 20):claim.start()]
                     if not re.search(r"historical|former|previous|superseded|旧|历史|曾经", prefix, re.I):
                         errors.append(f"{doc}:{number}: {found} presented as primary, expected {benchmark}")
-            if unrun and re.search(r"\bRRUFF[-–]Cu1011\b.{0,80}\b(?:accuracy|Macro-F1|ECE)\s*[:=]\s*\d", line, re.I):
+            if unrun and re.search(r"\bRRUFF[-–](?:Cu)?\d{2,5}\b.{0,80}\b(?:accuracy|Macro-F1|ECE)\s*[:=]\s*\d", line, re.I):
                 errors.append(f"{doc}:{number}: unrun benchmark appears to have final numeric score")
             if re.search(r"\b(?:first|before|then|after)\b|先.*再|首先|之后", line, re.I) and f"#{hpo}" in line and f"#{ready}" in line:
                 if re.search(rf"\bfirst\s+.*#{hpo}|先.*#{hpo}.*再.*#{ready}", line, re.I):

@@ -1,0 +1,55 @@
+{
+  "class_counts": {
+    "cubic": 120,
+    "hexagonal": 82,
+    "monoclinic": 340,
+    "orthorhombic": 217,
+    "tetragonal": 47,
+    "triclinic": 97,
+    "trigonal": 130
+  },
+  "cohort_name": "RRUFF-1033",
+  "excludes_from_1034": "one irregular sparse profile",
+  "formal_scoring_authorized": false,
+  "frozen_date": "2026-12-07",
+  "grid": {
+    "bins": 3501,
+    "step_deg": 0.02,
+    "theta_max": 80,
+    "theta_min": 10
+  },
+  "group_counts": {
+    "cu_partial_adapted": 3,
+    "mo_wavelength_adapted": 19,
+    "unchanged_cu1011": 1011
+  },
+  "method": "Bragg wavelength coordinate remapping; linear interpolation within observations; constant measured endpoint outside; clip negative; max normalization; observation mask retained; no CIF-based filling.",
+  "missing_strongest_reference_peaks_n": 2,
+  "model_inference": false,
+  "model_input_file": {
+    "name": "inputs.npz",
+    "sha256": "cf8f73bc795a5005dc3432d0b789e6d2617f3bce44244075fe35767477fe990e",
+    "shape": [
+      1033,
+      3501
+    ]
+  },
+  "observed_full_n": 1014,
+  "original_1011_inputs_sha256": "19198cfd4b7e1825522658b1a32b0072557a8a1ed705725c838b9f424d9c9179",
+  "original_1011_manifest_sha256": "75c98cb7ff244121fddd79360ac853c1844661621baacc6cac36258b38f2ab37",
+  "owner_decision": "2026-12-07 replace Cu1011 with 1011+22 before scoring; retain old assets as history",
+  "padded_n": 19,
+  "references": [
+    "https://arxiv.org/html/2603.23367v1",
+    "https://github.com/Bin-Cao/XQueryer/blob/main/src/model/dataset.py#L246-L265"
+  ],
+  "sample_count": 1033,
+  "schema": "rruff-primary-release-v2",
+  "source_and_model_input_manifest": {
+    "name": "manifest.csv",
+    "sha256": "f82c6504190a6a0daaa34a170ae9ad7f101a19b07677a31d3f605efd6ed6bfd4"
+  },
+  "source_review_sha256": "295ce747c8d24a553af7040b2abfbec4d7e9079536ff64ad7fa44ce770d58828",
+  "status": "FROZEN_SOURCE_ONLY_BEFORE_FORMAL_SCORING",
+  "supersedes": "RRUFF-Cu1011"
+}

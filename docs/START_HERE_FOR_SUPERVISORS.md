@@ -9,11 +9,11 @@ This is a machine-learning project on **PXRD seven-crystal-system classification
 The tested implementation compares Dynamic JS Consistency with matched Dynamic ERM using ResNet-18-GN. It improves simulated OOD Macro-F1 by **5.46 percentage points** over five matched seeds. Existing RRUFF-301 K=1/2/5 and CNRS-318 results are supporting completed evidence and must be reported with their task and uncertainty limits.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-05):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
-- Prospective benchmark: **RRUFF-Cu1011**.
+- Prospective benchmark: **RRUFF-1033**.
 - Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
@@ -52,7 +52,7 @@ Do not claim that PR #36 or PR #46 established general parameter-inversion relia
 
 ## Deferred proposals
 
-The 2026-10-23 scale-up proposal is historical, not the current execution contract. Current forward work follows [CURRENT_STATE.md](CURRENT_STATE.md) and issues #61 → #55; no cloud training or final RRUFF-Cu1011 scoring is authorized merely by these documents. Inversion, DONUT and AutoLab remain archived.
+The 2026-10-23 scale-up proposal is historical, not the current execution contract. Current forward work follows [CURRENT_STATE.md](CURRENT_STATE.md) and issues #61 → #55; no cloud training or final RRUFF-1033 scoring is authorized merely by these documents. Inversion, DONUT and AutoLab remain archived.
 
 ## Reproducibility and scope
 

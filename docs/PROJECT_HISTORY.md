@@ -1,5 +1,9 @@
 # Project History — Public Research Timeline
 
+## 2026-12-07: RRUFF-1033 replaces the homogeneous Cu1011 benchmark
+
+The owner accepted physical wavelength remapping and transparent constant boundary filling rather than excluding 22 usable dense measured profiles. The original 1,011 inputs remain identical, 19 Mo and three partial Cu profiles are added, and one sparse XY profile remains outside. The 22 were reproduced without model outputs; two have the strongest DIF reference peak outside measured support and are retained with flags. This is input harmonization, not Cu-intensity reconstruction or recovery of unmeasured peaks. The primary cohort is frozen before scoring; the training source, CNRS cohort and formal scoring gates are unchanged. [Release metadata](../xrd_robustness/manifests/rruff_1033_release.json).
+
 
 ## 2026-12-05: CNRS experimental-domain transfer definition (owner decision)
 

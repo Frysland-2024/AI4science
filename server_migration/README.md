@@ -1,11 +1,11 @@
 # AI4science 2026-11-03 — Linux GPU migration + bounded one-command V11 Optuna
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-05):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **DEFERRED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
 
 - Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_DEFERRED.
-- Prospective benchmark: **RRUFF-Cu1011**.
+- Prospective benchmark: **RRUFF-1033**.
 - Target Stage 0: PASS; HPO: NOT_RUN; Confirmation: NOT_RUN; Final training: NOT_RUN; Synthetic Test: NOT_RUN; RRUFF scoring: NOT_RUN.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
@@ -24,7 +24,7 @@ No cloud provider is selected. No vendor-specific shutdown implementation is ena
 
 The newer 2026-11-09 Validation panel index (payload .7), not the incompatible 2026-11-03 archive, is eligible for reuse: all twelve array SHA256 checks passed locally; the three differing renderer file hashes are newline-only. The existing version allow-list plus exact remaining identity fields and source-byte normalization check are required; never bypass array hashes.
 
-Cu1011 source replay reproduced all 1,011 frozen float32 spectra exactly from original RAW/DIF bytes, 0 mismatches, 19 repaired rows, one duplicate-theta group. Gemmi 0.7.5 and spglib 2.7.0 independently resolved the crystal-system family of all 134 nonstandard symbols (24 distinct symbols). All RAW wavelengths are inferred Cu from DIF/physical evidence; 34 RAW-DIF cell differences and four mixture/impurity flags remain, two explicit mixture ratios unknown. This is reference-label/source verification, not independent structural refinement or direct wavelength measurement. Reviewed-with-limitations receipts are accepted only through the single owner campaign with exact evidence hashes (include source_review in files). No scores or owner authorization were created by the audit.
+Historical Cu1011 source replay reproduced all 1,011 frozen float32 spectra exactly from original RAW/DIF bytes, 0 mismatches, 19 repaired rows, one duplicate-theta group. Gemmi 0.7.5 and spglib 2.7.0 independently resolved the crystal-system family of all 134 nonstandard symbols (24 distinct symbols). All RAW wavelengths are inferred Cu from DIF/physical evidence; 34 RAW-DIF cell differences and four mixture/impurity flags remain, two explicit mixture ratios unknown. This is reference-label/source verification, not independent structural refinement or direct wavelength measurement. Reviewed-with-limitations receipts are accepted only through the single owner campaign with exact evidence hashes (include source_review in files). No scores or owner authorization were created by the audit.
 
 ### Final local integration acceptance (2026-12-04)
 
@@ -442,4 +442,4 @@ execution is authorized by this documentation.
 
 ## Separately authorized V11 paired scoring
 
-Training cannot open either held-out dataset. Once the paired Validation export and both selected checkpoints are frozen, `python server_migration/phase2380_heldout.py contract synthetic_test` prints the hash-bound scoring contract without reading Test inputs. With a distinct owner-approved contract, run `score synthetic_test --approval <approved-json>`. For RRUFF-Cu1011, use `contract rruff_cu1011` after verifying that same pair's completed Synthetic Test, then `score rruff_cu1011 --approval <approved-json> --manifest <frozen-manifest> --inputs <frozen-arrays> --provenance <owner-disposition> --labels <owner-disposition>`. Both arms use the same cohort and fixed evaluation settings. Private outputs are under the study's `heldout_paired380/` directory. No scoring is scheduled by training.
+Training cannot open either held-out dataset. Once the paired Validation export and both selected checkpoints are frozen, `python server_migration/phase2380_heldout.py contract synthetic_test` prints the hash-bound scoring contract without reading Test inputs. With a distinct owner-approved contract, run `score synthetic_test --approval <approved-json>`. For RRUFF-1033, use `contract rruff_1033` after verifying that same pair's completed Synthetic Test, then `score rruff_1033 --approval <approved-json> --manifest <frozen-manifest> --inputs <frozen-arrays> --provenance <owner-disposition> --labels <owner-disposition>`. Both arms use the same cohort and fixed evaluation settings. Private outputs are under the study's `heldout_paired380/` directory. No scoring is scheduled by training.

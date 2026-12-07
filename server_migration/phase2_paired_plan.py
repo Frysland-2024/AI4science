@@ -36,7 +36,7 @@ def load_plan():
                 "planned": False,
                 "reconsideration": "requires a new owner decision and a separately revised plan"
             }
-            or p["heldout"] != {"test": "locked", "rruff_cu1011": "locked", "decisions_before_opening": True}
+            or p["heldout"] != {"test": "locked", "rruff_1033": "locked", "decisions_before_opening": True}
             or p["runtime"]["cloud_authorized"] is not False):
         raise ValueError("V11 paired policy differs from the frozen 380-only plan or lost a gate")
     return p
