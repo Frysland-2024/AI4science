@@ -1,3 +1,5 @@
 xrd_robustness/manifests/parent_budget_efficiency/ranked_train_parents.v1.csv text eol=lf
 *.sh text eol=lf
 .githooks/pre-push text eol=lf
+server_migration/v9_recipe_recovery.py text eol=lf
+server_migration/v9_recipe_recovery_contract_20261207.json text eol=lf
