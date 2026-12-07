@@ -1,0 +1,424 @@
+{
+  "scope": "Small class-balanced engineering positive control; 14 shared training CIFs, not held-out validation or test. V9/V11 8 draws sharing nuisance RNG; SimXRD 3 native independent draws with different augmentation priors; not isolated simulator-factor comparison or proof of generalization. Same Cu 10-79.98 deg support, all inputs one-bin endpoint hold and max normalization.",
+  "checkpoint_sha256": "43490193ef75eb082b53839e72109e836137cb43e5b3e6191ba9a15d17b79af0",
+  "input_sha256": {
+    "V9_V11": "4b121899d3ce90023b5687301093ecd7d10baa5e06926941d361be3ef7ff333d",
+    "SimXRD": "223bd204c0b05f2d288548bac6200d06ddeded2478502dd14ad87a3413184d3f"
+  },
+  "classes": [
+    "triclinic",
+    "monoclinic",
+    "orthorhombic",
+    "tetragonal",
+    "trigonal",
+    "hexagonal",
+    "cubic"
+  ],
+  "metrics": {
+    "V9": {
+      "n_draws": 112,
+      "correct": 112,
+      "draw_accuracy": 1.0,
+      "parents_majority_prob_correct": 14,
+      "predicted_triclinic_monoclinic_fraction": 0.2857142857142857,
+      "per_class_recall": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "confusion": [
+        [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          16,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16
+        ]
+      ]
+    },
+    "Gen1": {
+      "n_draws": 112,
+      "correct": 112,
+      "draw_accuracy": 1.0,
+      "parents_majority_prob_correct": 14,
+      "predicted_triclinic_monoclinic_fraction": 0.2857142857142857,
+      "per_class_recall": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "confusion": [
+        [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          16,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16
+        ]
+      ]
+    },
+    "V9_line_only": {
+      "n_draws": 112,
+      "correct": 112,
+      "draw_accuracy": 1.0,
+      "parents_majority_prob_correct": 14,
+      "predicted_triclinic_monoclinic_fraction": 0.2857142857142857,
+      "per_class_recall": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "confusion": [
+        [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          16,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16
+        ]
+      ]
+    },
+    "Gen1_line_only": {
+      "n_draws": 112,
+      "correct": 112,
+      "draw_accuracy": 1.0,
+      "parents_majority_prob_correct": 14,
+      "predicted_triclinic_monoclinic_fraction": 0.2857142857142857,
+      "per_class_recall": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "confusion": [
+        [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          16,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16
+        ]
+      ]
+    },
+    "SimXRD_native": {
+      "n_draws": 42,
+      "correct": 5,
+      "draw_accuracy": 0.11904761904761904,
+      "parents_majority_prob_correct": 2,
+      "predicted_triclinic_monoclinic_fraction": 0.7142857142857143,
+      "per_class_recall": [
+        0.5,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "confusion": [
+        [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          3,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}
