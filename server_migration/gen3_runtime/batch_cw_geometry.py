@@ -20,7 +20,7 @@ class PXCViews:
     texture_axes:torch.Tensor
 
 def batch_parameters(hkl,d,multi,f2,metric,view_index,views:PXCViews, *,
-        wavelength,polarization,azimuth,U,V,W,X,Y,Z):
+        wavelength,polarization,azimuth,U,V,W,X,Y,Z,metric_det_root=None):
     n=d.numel(); b=metric.shape[0]
     if (d.shape!=(n,) or hkl.shape!=(n,3) or multi.shape!=d.shape
         or f2.shape!=d.shape or metric.shape!=(b,3,3)
@@ -60,5 +60,5 @@ def batch_parameters(hkl,d,multi,f2,metric,view_index,views:PXCViews, *,
     a,b=sel(views.rough_a),sel(views.rough_b)
     rough=(a+(1-a)*(-b/sn).exp())/(a+(1-a)*(-b).exp())
     # Determinant once per view avoids one CUDA solver call per reflection.
-    amp=sel(torch.linalg.det(metric).sqrt())*multi*pola*lor*pore*rough*f2
+    amp=sel(torch.linalg.det(metric).sqrt() if metric_det_root is None else metric_det_root)*multi*pola*lor*pore*rough*f2
     return torch.stack((center,sig,gam,amp),1)

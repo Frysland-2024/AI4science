@@ -16,6 +16,7 @@ from gen3_a0_step import A0Step,ParentOrder,STEPS_PER_EPOCH,STEPS
 from gen3_panel_candidate import Panel,CachedRows
 from gen3_validation import ValidationJournal,run_epoch15_verified
 from run_pilot1000 import P,sha,put
+from gen3_resume_release import verify as engineering_resume_release, SHA_LAST, E15_STEP
 
 GATE_TAG='ai4science.gen3.stage0.v1'
 SOURCE_PLAN='fe03fd0'
@@ -30,7 +31,7 @@ LAUNCH_SOURCES=frozenset((
 'gen3_cu_candidate_profiles.py','gen3_a0_step.py','gen3_time_gate.py','health_reports.py','adaptive_js.py',
 'alpha_dynamic_noise.py','gen3_keyed_noise.py','batch_cw_geometry.py','cuda_batched.py','fcj_cuda.cu',
 'fcj_nvrtc.py','fcj_torch.py','pack_gen3_reflection_store.py','run_pilot1000.py','verify_reflection_only.py',
-'gen3_night_supervisor.py','gen3_frozen_scoring.py','gen3_test_reflection_cache.py','gen3_synthetic_scorer.py','gen3_real_scorer.py','register_gen3_two_windows.ps1'))
+'gen3_night_supervisor.py','gen3_frozen_scoring.py','gen3_test_reflection_cache.py','gen3_synthetic_scorer.py','gen3_real_scorer.py','register_gen3_two_windows.ps1','gen3_resume_release.py','gen3_fixed_validation_cache.py','gen3_train_prefetch.py','gen3_graph_journal.py','gen3_val_graph_candidate.py'))
 
 @contextmanager
 def run_lock(directory):
@@ -76,8 +77,10 @@ def bind_run(run_dir,auth_path,stage0_path,cache_dir):
     stage=locked_stage0(stage0_path,cache_dir)
     auth=read_json(auth_path)
     first=date.fromisoformat(auth['first_window_beijing'])
+    if auth['stage0_sha256']!=sha(stage0_path) and engineering_resume_release(run_dir,auth_path,stage0_path,stage) is None:
+        raise ValueError('different Stage0 without a verified engineering-only release')
     if (auth['plan_commit']!=SOURCE_PLAN or run_dir.name!=auth['run_id'] or not re.fullmatch(r'gen3-[A-Za-z0-9_-]{6,50}',run_dir.name)
-        or auth['training_seed']!=20261106 or auth['stage0_sha256']!=sha(stage0_path)
+        or auth['training_seed']!=20261106
         or auth['max_train_gpu_seconds']!=MAX_TRAIN or auth['max_scoring_gpu_seconds']!=MAX_SCORE
         or auth['max_epochs']!=100 or auth.get('window_count')!=2
         or auth['second_window_beijing']!=(first+timedelta(days=1)).isoformat()
@@ -135,6 +138,7 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
     stage,auth,first=bind_run(run_dir,auth_path,stage0_path,cache_dir)
     if not run_dir.is_dir():raise FileNotFoundError('run directory not prebound')
     run_id=run_dir.name
+    release=engineering_resume_release(run_dir,auth_path,stage0_path,stage) if auth['stage0_sha256']!=sha(stage0_path) else None
     h=sha(auth_path)
     with run_lock(run_dir):
         if (run_dir/'HALT_ADAPTIVE_JS').exists() or (run_dir/'FROZEN_BEST.json').exists():return
@@ -157,19 +161,47 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
                 (run_dir/'晨起汇报.md').write_text(
                     f'# Gen3 运行暂停\n\n同一 run-ID：{run_id}\n\n中断原因：{reason}\n\n可恢复检查点：{rec["latest_resume_checkpoint"]}\n',
                     encoding='utf-8')
+        prefetched=None
         try:
             # Read only pinned Train/Validation metadata.
             inv=read_json(P/'receipts/PARENT_INVENTORY.json')['sources']
             cache=CachedRows(cache_dir,production=True,verified_inventory=inv)
             if not cache.prepare(active):return
+            fixed_views=nominal_views=None
+            if release and release.get('fixed_validation_dir'):
+                from gen3_fixed_validation_cache import FixedValidationViews,TrainNominalViews
+                fixed_views=FixedValidationViews(run_dir/release['fixed_validation_dir'],sha(cache_dir/'PACKED_RECEIPT.json'),release['fixed_validation_sha256'])
+                nominal_views=TrainNominalViews(run_dir/release['fixed_nominal_dir'],cache,sha(cache_dir/'PACKED_RECEIPT.json'),release['fixed_nominal_sha256'])
             model=A0Step('cuda:0')
             panel=Panel()
+            ValExecutor=ValidationJournal
+            if release and nominal_views is not None:
+                from gen3_train_prefetch import PreparedPanel,TrajectoryPrefetch
+                from gen3_graph_journal import GraphJournal
+                panel=PreparedPanel()
+                prefetched=TrajectoryPrefetch(cache,nominal_views)
+                ValExecutor=GraphJournal
             sampler=ParentOrder()
             rec=dict(epochs={},current=[],seconds=0.,val_seconds=0.,val_n=0)
             if not active():return
             pending=False
             if last.exists():
                 pending,rec=model.restore(last,run_id,h)
+                if release and window.window==2 and pending and model.weight.next_step==E15_STEP:
+                    if sha(last)!=SHA_LAST:raise ValueError('official e15 resume state changed')
+                    vv=read_json(run_dir/'validation_015/VAL_COMPLETE.json')
+                    g=read_json(run_dir/'EPOCH15_HEALTH_GATE.json')
+                    if (vv['scope']!='synthetic_validation' or vv['epoch']!=15 or vv['run_id']!=run_id
+                      or vv['checkpoint_sha256']!=g['checkpoint_sha256']
+                      or vv['mean_macro_f1']!=g['epoch15_macro_f1']
+                      or sha(run_dir/'validation_015/fixed_validation.npz')!=vv['predictions_sha256']
+                      or rec['val_n']!=3*6*23245):
+                        raise ValueError('cannot finalize original epoch 15 validation')
+                    model.early=model.early.update(15,vv['mean_macro_f1'])
+                    pending=False
+                    record_once(run_dir/'RESUMED_FROM_OWNER_EPOCH15.json',dict(
+                           completed_steps=E15_STEP,prior_checkpoint_sha256=SHA_LAST,run_id=run_id))
+                    write_resume(model,last,run_id,h,rec,False)
             else:
                 record_once(run_dir/'INITIALIZATION.json',dict(model_sha256=model.init_hash,seed=20261106,
                            checkpoint_schema='gen3-only',optimizer='AdamW inherited defaults; fixed source cosine',
@@ -200,9 +232,9 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
                     val=run_dir/f'validation_{ep:03d}'
                     snap=run_dir/f'epoch_{ep:03d}_prevalidation.pt'
                     if not snap.exists():write_resume(model,snap,run_id,h,rec,True)
-                    v=ValidationJournal(val,run_id,cache,sha(snap),ep)
+                    v=ValExecutor(val,run_id,cache,sha(snap),ep,fixed_views=fixed_views)
                     t=time.monotonic()
-                    result=v.run(model,panel,active)
+                    result=v.run(model,panel,active,mini=64)
                     dt=time.monotonic()-t
                     if result is None:
                         write_resume(model,last,run_id,h,rec,True)
@@ -250,9 +282,14 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
                 if i>=STEPS:raise RuntimeError('missing final complete Validation at 100')
                 ids,epoch=sampler.get(i)
                 t=time.monotonic()
-                rows=cache.get('train',ids)
-                views,y=panel.train(rows,epoch,i)
-                q=model.engineering_step(views,y,full_batch_required=True)
+                if prefetched is None:
+                    rows=cache.get('train',ids)
+                    views,y=(panel.train(rows,epoch,i) if nominal_views is None else nominal_views.make(panel,rows,epoch,i))
+                else:
+                    rows,pack,nominal=prefetched.feed(i,ids)
+                    if (i+1)%STEPS_PER_EPOCH:prefetched.offer(i+1,sampler.get(i+1)[0])
+                    views,y=panel.train_prepared(rows,pack,nominal,epoch,i)
+                q=model.engineering_step(views,y,full_batch_required=True,prevalidated=prefetched is not None)
                 rec['current'].append(q)
                 rec['seconds']+=time.monotonic()-t
                 if model.weight.next_step%STEPS_PER_EPOCH==0:
@@ -286,6 +323,7 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
             durable(f'{type(e).__name__}: {e}',last,None)
             raise
         finally:
+            if prefetched is not None:prefetched.close()
             meter.done()
 
 if __name__=='__main__':

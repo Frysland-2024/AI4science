@@ -28,8 +28,8 @@ class HeldOutAccessError(ValueError):
     pass
 
 class ValidationJournal:
-    def __init__(self,dest,run_id,cache:CachedRows,snapshot_sha,snapshot_epoch):
-        self.dir=Path(dest);self.cache=cache
+    def __init__(self,dest,run_id,cache:CachedRows,snapshot_sha,snapshot_epoch,*,fixed_views=None):
+        self.dir=Path(dest);self.cache=cache;self.fixed_views=fixed_views
         rows=cache.rows.get('validation',[])
         if len(rows)!=N or any(r['split']!='validation' for r in rows):
             raise HeldOutAccessError('frozen complete Validation only')
@@ -73,10 +73,13 @@ class ValidationJournal:
             if not may_continue():
                 return None
             e=min(b+mini,stop)
-            batch=self.cache.get('validation',range(b,e))
-            views,labels=panel.validation(batch,profile)
-            if not np.array_equal(labels.cpu().numpy(),self.labels[b:e]):
-                raise ValueError('cache/label order drift')
+            if self.fixed_views is None:
+                batch=self.cache.get('validation',range(b,e))
+                views,labels=panel.validation(batch,profile)
+                if not np.array_equal(labels.cpu().numpy(),self.labels[b:e]):
+                    raise ValueError('cache/label order drift')
+            else:
+                views=self.fixed_views.get(profile,b,e,model.device)
             pack.append(model.probabilities(views).cpu().numpy())
         pred=np.concatenate(pack)
         describe(self.labels[start:stop],pred)
@@ -89,7 +92,7 @@ class ValidationJournal:
         put(journal,{**link,'sha256':sha(p),'render_and_inference_s':elapsed})
         return pred,elapsed
 
-    def run(self,model,panel,may_continue,mini=64):
+    def run(self,model,panel,may_continue,mini=128):
         total=[]; stats={}; render_and_inference_s=0.
         if not 1<=mini<=BATCH_VALIDATION_MAX:raise ValueError('unsafe validation batch')
         for profile in PROFILES:
