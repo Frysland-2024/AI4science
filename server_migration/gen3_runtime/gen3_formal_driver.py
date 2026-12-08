@@ -83,6 +83,10 @@ def bind_run(run_dir,auth_path,stage0_path,cache_dir):
         or auth['second_window_beijing']!=(first+timedelta(days=1)).isoformat()
         or auth.get('scope')!='one_gen3_adaptive_js_no_legacy'):
         raise ValueError('invalid one-run schedule binding')
+    if 'pause_first_window_at_epoch15' in auth:
+        if (auth['pause_first_window_at_epoch15'] is not True
+            or 'Sentinel_754826fa1e3c81919fee9f2156e72a11' not in auth.get('owner_message_ids',[])):
+            raise ValueError('early first-window gate requires scoped owner authorization')
     return stage,auth,first
 
 def clock_actual():
@@ -171,8 +175,21 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
                            checkpoint_schema='gen3-only',optimizer='AdamW inherited defaults; fixed source cosine',
                            probe_parameter_names=[list((k,list(s))) for k,s in model.probe_names]))
                 write_resume(model,last,run_id,h,rec,False)
+            hold_at_e15=auth.get('pause_first_window_at_epoch15',False) and window.window==1
             while not model.early.done:
                 i=model.weight.next_step
+                if hold_at_e15 and i>=15*STEPS_PER_EPOCH and not pending:
+                    if i!=15*STEPS_PER_EPOCH or model.early.last_epoch!=15:
+                        raise ValueError('first-window epoch-15 invariant broken')
+                    gate=read_json(run_dir/'EPOCH15_HEALTH_GATE.json')
+                    if gate.get('status')!='CONTINUE':
+                        raise ValueError('cannot pause as healthy without the epoch-15 receipt')
+                    if not (run_dir/'PAUSED_AT_EPOCH15_FOR_OWNER_SCHEDULE.json').exists():
+                        record_once(run_dir/'PAUSED_AT_EPOCH15_FOR_OWNER_SCHEDULE.json',dict(
+                            status='paused_after_healthy_epoch15',epoch=15,run_id=run_id,
+                            next_window_beijing=(first+timedelta(days=1)).isoformat(),
+                            checkpoint=last.name,checkpoint_sha256=sha(last)))
+                    return
                 if not active():
                     write_resume(model,last,run_id,h,rec,pending)
                     if meter.used()+10>=MAX_TRAIN or window.window==2:
@@ -217,7 +234,7 @@ def train(run_dir,auth_path,stage0_path,cache_dir):
                              epoch10_report=run_dir/'validation_010/VAL_COMPLETE.json',epoch15_report=val/'VAL_COMPLETE.json',
                              lambda_probes=lamb,train_finite=True,used_gpu_seconds=meter.used(),
                              train_parent_rate=train_n/rec['seconds'],val_profile_rate=rec['val_n']/rec['val_seconds'],
-                             remaining_window_seconds=free_windows(first,clock_actual()))
+                             remaining_window_seconds=(11*3600-120 if hold_at_e15 else free_windows(first,clock_actual())))
                         if g['status']!='CONTINUE':
                             write_resume(model,last,run_id,h,rec,True)
                             durable(', '.join(g['failed']),last,i)
