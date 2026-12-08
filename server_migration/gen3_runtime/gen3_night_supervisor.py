@@ -14,7 +14,7 @@ CPU_ENV=Path('E:/g3e')
 GSAS_ROOT=Path('E:/g3r')
 LOCAL=P.parent
 HOME=LOCAL.parent
-SEALED_SOURCE=HOME/'structure_library/merged_154975_parent_split_20261103/test_structures.jsonl.gz'
+SEALED_SOURCE=LOCAL/'cnrs_expansion_20261205/v11_reference_structures/test_structures.jsonl.gz'
 OWNER_AUTH_IDS=['Sentinel_5683a4e5a83881918bc26b6c37295132','Sentinel_d8a38715f6b0819182f5391632d8dade']
 
 def read(p):

@@ -21,6 +21,10 @@ def worker(batch,root,run,approval):
     script=p.read_text(encoding='utf-8-sig')
     old="    source=source.replace(anchor,"
     idx=script.index(old)
+    # The sealed Test archive includes a historical ID prefix accepted only in this post-freeze path.
+    # The original Train-only worker and ID guard remain unchanged.
+    id_patch = "    source=source.replace(" + repr(r"re.fullmatch(r'mp-\d+',mid)") + "," + repr(r"re.fullmatch(r'(?:mp|mvc)-\d+',mid)") + ")\n"
+    script=script[:idx]+id_patch+script[idx:]
     script=script[:idx]+"""    source=source.replace("row['split']=='train'", "row['split']=='test'")
 """+script[idx:]
     ns=dict(__name__='post_freeze_test_worker',__file__=str(p))
@@ -60,7 +64,7 @@ def controller(run,approval,shard,workers):
         for i,raw in enumerate(f,1):
             if i%128==0:stopcheck()
             x=json.loads(raw);mid=x['material_id'];parent=x['parent_structure_id'];system=x['crystal_system']
-            if (x['split']!='test' or parent in seen or mid in blocker or mid in use or not re.fullmatch(r'mp-\d+',mid)
+            if (x['split']!='test' or parent in seen or mid in blocker or mid in use or not re.fullmatch(r'(?:mp|mvc)-\d+',mid)
                or not re.fullmatch(r'[a-f0-9]{64}',parent) or system not in CLASS):
                 raise ValueError('frozen Test duplicate, invalid ID or Train/Val overlap')
             use.add(mid)

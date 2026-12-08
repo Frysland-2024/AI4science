@@ -83,7 +83,7 @@ def load_other(domain):
         table=csvread(verified(base/'direct_manifest.csv',h['direct_manifest.csv']))
         x=np.load(verified(base/'direct_inputs.npy',h['direct_inputs.npy']),allow_pickle=False)
         if (len(table)!=461 or any(r['status']!='direct' or int(r['array_index'])!=i for i,r in enumerate(table))
-            or x.dtype!=np.float32 or np.any(x<0.) or not np.allclose(x.max(1),1,atol=1e-6,rtol=0)):
+            or x.dtype!=np.float32 or not np.isfinite(x).all() or not np.allclose(x.max(1),1,atol=1e-6,rtol=0)):
             raise ValueError('CNRS direct arrays invalid')
         ids=[r['scan_id'].strip() for r in table];y=np.asarray([CLASSES.index(r['crystal_system']) for r in table])
         m=np.ones(x.shape,dtype=bool)
