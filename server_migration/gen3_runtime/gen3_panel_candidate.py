@@ -146,10 +146,13 @@ class Panel:
         if not n or not views or len({x.material_id for x in items})!=n:
             raise ValueError('missing or duplicate parents')
         gathered=np.concatenate([r.reflections for r in items])
-        hkl=self._device(gathered['hkl'],torch.float64)
-        d=self._device(gathered['d'],torch.float64)
-        f=self._device(gathered['fsq'],torch.float64)
-        mult=self._device(gathered['mult'],torch.float64)
+        packed=np.empty((len(gathered),6),dtype=np.float64)
+        packed[:,:3]=gathered['hkl']
+        packed[:,3]=gathered['d']
+        packed[:,4]=gathered['fsq']
+        packed[:,5]=gathered['mult']
+        bulk=torch.from_numpy(packed).pin_memory().to(self.dev,non_blocking=True)
+        hkl,d,f,mult=bulk[:,:3].contiguous(),bulk[:,3],bulk[:,4],bulk[:,5]
         G=self._device(np.stack([r.metric for r in items]),torch.float64)
         spectra=[]
         lens=[len(r.reflections) for r in items]
@@ -166,21 +169,26 @@ class Panel:
         largest=max(lens)
         cap=max(self.cap,largest)
         if cap>393216:raise MemoryError('reflection cohort exceeds verified maximum capacity; no silent rejection')
+        topology=[]
+        for ss in chunks(lens,cap):
+            rid=slice(int(off[ss.start]),int(off[ss.stop]))
+            count=lens[ss]
+            ids=torch.repeat_interleave(torch.arange(len(count),device=self.dev),self._device(np.asarray(count),torch.long),
+                                      output_size=int(sum(count)))
+            det_root=torch.linalg.det(G[ss]).sqrt()
+            prefix=self._device(np.cumsum([0]+list(count),dtype=np.int32),torch.int32)
+            topology.append((ss,rid,count,ids,det_root,prefix))
         for v,prof in views:
             k=view_seed_keys(seed,epoch,step,mids,v,device=self.dev)
             u=(torch.zeros((n,16),device=self.dev) if prof=='nominal' else self.noise.uniform(k,16))
             opt=draw(u,axis,num,prof)
             out=[]
-            for ss in chunks(lens,cap):
-                rid=slice(int(off[ss.start]),int(off[ss.stop]))
-                count=lens[ss]
-                ids=torch.repeat_interleave(torch.arange(len(count),device=self.dev),self._device(np.asarray(count),torch.long),
-                                            output_size=int(sum(count)))
+            for ss,rid,count,ids,det_root,prefix in topology:
                 p=type(opt.sample)(**{key:v[ss] for key,v in vars(opt.sample).items()})
                 refl=batch_parameters(hkl[rid],d[rid],mult[rid],f[rid],G[ss],ids,p,
                     wavelength=WAVE,polarization=POL,azimuth=0.,U=opt.U[ss],V=opt.V[ss],W=opt.W[ss],
-                    X=opt.X[ss],Y=opt.Y[ss],Z=opt.Z[ss]).float().contiguous()
-                out.append(self.rend.render_ragged(self.grid32,refl,count,SHL,capacity=cap))
+                    X=opt.X[ss],Y=opt.Y[ss],Z=opt.Z[ss],metric_det_root=det_root).float().contiguous()
+                out.append(self.rend.render_ragged(self.grid32,refl,count,SHL,capacity=cap,device_offset=prefix))
             phys=torch.cat(out,0)
             q=(opt.background_coeff@self.basis).float()
             y=phys+q*(1.+(opt.background_add_ratio.float()*phys.amax(1))[:,None])

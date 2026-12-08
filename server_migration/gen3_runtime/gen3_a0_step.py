@@ -65,7 +65,7 @@ class A0Step:
         if not self.probe_names or any(not k.startswith('stages.3.1.') for k,_ in self.probe_names):
             raise ValueError('A0 shared block layout drifted')
 
-    def engineering_step(self,views,labels,*,full_batch_required=False):
+    def engineering_step(self,views,labels,*,full_batch_required=False,prevalidated=False):
         k=self.weight.next_step
         expect=14 if k%STEPS_PER_EPOCH==STEPS_PER_EPOCH-1 else 16
         if (views.ndim!=3 or views.shape!=(3,len(labels),3500)
@@ -73,10 +73,11 @@ class A0Step:
             or views.device!=self.device or labels.device!=self.device
             or views.dtype!=torch.float32 or labels.dtype!=torch.int64):
             raise ValueError('three 3500-bin spectra and one label per expected parent')
-        good=(torch.isfinite(views).all() & ((views.amax(dim=-1)-views.amin(dim=-1))>0).all()
-              & (labels>=0).all() & (labels<7).all())
-        if not bool(good):
-            raise FloatingPointError('invalid or empty Gen3 model input')
+        if not prevalidated:
+            good=(torch.isfinite(views).all() & ((views.amax(dim=-1)-views.amin(dim=-1))>0).all()
+                  & (labels>=0).all() & (labels<7).all())
+            if not bool(good):
+                raise FloatingPointError('invalid or empty Gen3 model input')
         self.model.train()
         self.optimizer.zero_grad(set_to_none=True)
         for group in self.optimizer.param_groups:
@@ -92,7 +93,7 @@ class A0Step:
         return dict(step=k,parent_count=len(labels),loss=vals[0],ce=vals[1],js=vals[2],grad_norm=vals[3],
                     lr=lr_at(k),coefficient=proposal.coefficient,probe=probe)
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def probabilities(self,views):
         if not (views.ndim==3 and views.shape[0] in (1,2) and views.shape[-1]==3500
                 and views.dtype==torch.float32 and views.device==self.device):

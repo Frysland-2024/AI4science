@@ -18,17 +18,19 @@ extern "C" __global__ void render_ragged(const float* x,int nx,const float* meta
     float lo=x[begin_j],hi=x[end_j],value=0.f;
     float a=x[min(j,nx-1)];
     __shared__ int active[128];
-    __shared__ int count;
+    __shared__ unsigned masks[4];
     for(int r=offsets[row];r<offsets[row+1];r+=128) {
         int i=r+threadIdx.x;
-        active[threadIdx.x]=(i<offsets[row+1] && lo<meta[8*i+2] && hi>=meta[8*i+1])?i:-1;
+        const bool keep=i<offsets[row+1] && lo<meta[8*i+2] && hi>=meta[8*i+1];
+        const int l=threadIdx.x&31, warp=threadIdx.x>>5;
+        const unsigned bits=__ballot_sync(0xffffffffU,keep);
+        if(l==0)masks[warp]=bits;
         __syncthreads();
-        // Preserve accumulation order exactly; no floating-point atomics.
-        if(threadIdx.x==0) {
-            int p=0;
-            for(int t=0;t<128;++t) {int k=active[t]; if(k!=-1)active[p++]=k;}
-            count=p;
-        }
+        const int count=__popc(masks[0])+__popc(masks[1])+__popc(masks[2])+__popc(masks[3]);
+        int prefix=0;
+        #pragma unroll
+        for(int k=0;k<4;++k) if(k<warp)prefix+=__popc(masks[k]);
+        if(keep)active[prefix+__popc(bits&((1U<<l)-1U))]=i;
         __syncthreads();
         if(j<nx) for(int k=0;k<count;++k) {
             int i=active[k];
@@ -77,7 +79,7 @@ class RaggedCudaFCJ(FixedCudaFCJ):
         self.batch_kernel=P()
         check(func(self.drv,'cuModuleGetFunction',[C.POINTER(P),P,Q]),C.byref(self.batch_kernel),self.batch_mod,b'render_ragged')
 
-    def render_ragged(self,x,refl,counts,shl,*,capacity=196608):
+    def render_ragged(self,x,refl,counts,shl,*,capacity=196608,device_offset=None):
         if (not isinstance(counts,(tuple,list)) or not counts or len(counts)>65535
             or any(type(c)!=int or c<0 for c in counts) or sum(counts)!=len(refl)
             or len(refl)>capacity or x.ndim!=1 or len(x)==0 or refl.shape!=(len(refl),4)
@@ -85,7 +87,7 @@ class RaggedCudaFCJ(FixedCudaFCJ):
             raise ValueError('invalid ragged CUDA workload or capacity overflow (no dropping allowed)')
         n=len(refl)
         if not n:return x.new_zeros((len(counts),len(x)))
-        offset=torch.from_numpy(np.cumsum([0]+list(counts),dtype=np.int32)).pin_memory().to(self.dev,non_blocking=True)
+        offset=(torch.from_numpy(np.cumsum([0]+list(counts),dtype=np.int32)).pin_memory().to(self.dev,non_blocking=True) if device_offset is None else device_offset)
         meta=torch.empty((n,8),device=self.dev)
         nq=torch.empty((n,),dtype=torch.int32,device=self.dev)
         shifts=torch.empty((n,200),device=self.dev)

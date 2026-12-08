@@ -101,13 +101,15 @@ class KeyedCudaNoise:
         self._launch('param_samples',out.numel(),keys,len(keys),n_features,out)
         return out
 
-    def draws(self,keys,signal,lam):
+    def draws(self,keys,signal,lam,*,sigma_check=None):
         self._keys(keys)
         if (signal.ndim!=2 or signal.shape[0]!=len(keys) or signal.shape[1]<1
                 or lam.shape!=(len(keys),) or any(x.device!=self.dev or x.dtype!=torch.float32 for x in (signal,lam))):
             raise ValueError('mismatched keyed noise inputs')
         signal=signal.clamp_min(0.).contiguous()
-        if not bool((torch.isfinite(signal).all()&torch.isfinite(lam).all()&(lam>0).all()&(lam<=2e6).all()).item()):
+        safe=torch.isfinite(signal).all()&torch.isfinite(lam).all()&(lam>0).all()&(lam<=2e6).all()
+        if sigma_check is not None:safe=safe&sigma_check
+        if not bool(safe.item()):
             raise ValueError('non-finite or invalid physical source/Poisson rate')
         peak=signal.amax(1)
         c=torch.empty_like(signal)
@@ -116,8 +118,7 @@ class KeyedCudaNoise:
         return c,z
 
     def transform(self,keys,signal,lam,sigma):
-        if (sigma.device!=self.dev or sigma.shape!=lam.shape or sigma.dtype!=torch.float32
-                or not bool((torch.isfinite(sigma).all()&(sigma>=0).all()).item())):
+        if (sigma.device!=self.dev or sigma.shape!=lam.shape or sigma.dtype!=torch.float32):
             raise ValueError('invalid Gaussian parameters')
-        c,z=self.draws(keys,signal,lam)
+        c,z=self.draws(keys,signal,lam,sigma_check=torch.isfinite(sigma).all()&(sigma>=0).all())
         return alpha_dynamic_noise(signal,lam,sigma,draw_counts=c,draw_gaussian=z)
