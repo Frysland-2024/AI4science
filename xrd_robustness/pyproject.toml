@@ -20,6 +20,9 @@ test = ["pytest>=8", "scipy>=1.10", "PyYAML>=6", "pymatgen", "mp-api", "matplotl
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"xrd_robustness.gen3" = ["*.cu", "*.txt"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
