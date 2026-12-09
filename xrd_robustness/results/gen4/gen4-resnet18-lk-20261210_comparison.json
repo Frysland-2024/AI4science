@@ -1,0 +1,142 @@
+{
+  "schema": "ai4science.gen4.comparison_vs_gen3.v1",
+  "run_id": "gen4-resnet18-lk-20261210",
+  "backbone": "resnet18_mt",
+  "best_epoch": 15,
+  "stop_epoch": 35,
+  "reason": "early_stop",
+  "checkpoint_sha256": "ccd68d11f0db1d77982eef6f4866309a1cffd55f69353caf6e65f39399d981a6",
+  "temperature": 1.2471039797898635,
+  "gen3_reference_run": "gen3-20261209-a0",
+  "domains": {
+    "synthetic_test": {
+      "n_gen4": 15496,
+      "n_gen3": 23245,
+      "same_cohort": false,
+      "gen4": {
+        "top1_acc": 0.7127645844088797,
+        "top2_acc": 0.8828622440199622,
+        "macro_f1": 0.7357453184546188,
+        "balanced_accuracy": 0.7264780168568513,
+        "ece_raw": 0.03429348570249962,
+        "ece_calibrated": 0.015301007938138458
+      },
+      "gen3": {
+        "top1_acc": 0.6771061877106188,
+        "top2_acc": 0.8530149853014986,
+        "macro_f1": 0.6981659845585214,
+        "ece_calibrated": 0.037447402916682165
+      },
+      "delta_gen4_minus_gen3": {
+        "top1_pp": 3.57,
+        "macro_f1_pp": 3.76
+      }
+    },
+    "informed_rruff_473": {
+      "n_gen4": 473,
+      "n_gen3": 473,
+      "same_cohort": true,
+      "gen4": {
+        "top1_acc": 0.6617336152219874,
+        "top2_acc": 0.8731501057082452,
+        "macro_f1": 0.674840718082301,
+        "balanced_accuracy": 0.6496141729872337,
+        "ece_raw": 0.07780412466405058,
+        "ece_calibrated": 0.07195065090297736
+      },
+      "gen3": {
+        "top1_acc": 0.6257928118393234,
+        "top2_acc": 0.8118393234672304,
+        "macro_f1": 0.628409897654196,
+        "ece_calibrated": 0.06954594020797722
+      },
+      "delta_gen4_minus_gen3": {
+        "top1_pp": 3.59,
+        "macro_f1_pp": 4.64
+      }
+    },
+    "informed_rruff_325": {
+      "n_gen4": 325,
+      "n_gen3": 325,
+      "same_cohort": true,
+      "gen4": {
+        "top1_acc": 0.7076923076923077,
+        "top2_acc": 0.9046153846153846,
+        "macro_f1": 0.7135401381975525,
+        "balanced_accuracy": 0.699821786174879,
+        "ece_raw": 0.09645598214406231,
+        "ece_calibrated": 0.11598075883310344
+      },
+      "gen3": {
+        "top1_acc": 0.6430769230769231,
+        "top2_acc": 0.84,
+        "macro_f1": 0.6362584970112498,
+        "ece_calibrated": 0.09380312926046515
+      },
+      "delta_gen4_minus_gen3": {
+        "top1_pp": 6.46,
+        "macro_f1_pp": 7.73
+      }
+    },
+    "informed_opxrd_98": {
+      "n_gen4": 98,
+      "n_gen3": 98,
+      "same_cohort": true,
+      "gen4": {
+        "top1_acc": 0.3469387755102041,
+        "top2_acc": 0.5816326530612245,
+        "macro_f1": 0.3894360833136343,
+        "balanced_accuracy": 0.4102963766151622,
+        "ece_raw": 0.34851336266313276,
+        "ece_calibrated": 0.31946469962468277
+      },
+      "gen3": {
+        "top1_acc": 0.40816326530612246,
+        "top2_acc": 0.5510204081632653,
+        "macro_f1": 0.4595484386627114,
+        "ece_calibrated": 0.3397362864197341
+      },
+      "delta_gen4_minus_gen3": {
+        "top1_pp": -6.12,
+        "macro_f1_pp": -7.01
+      }
+    },
+    "alphadiffract_rruff_734": {
+      "n_gen4": 734,
+      "n_gen3": 734,
+      "same_cohort": true,
+      "gen4": {
+        "top1_acc": 0.6008174386920981,
+        "top2_acc": 0.7970027247956403,
+        "macro_f1": 0.5272285028120236,
+        "balanced_accuracy": 0.49775738776697936,
+        "ece_raw": 0.06095649444114935,
+        "ece_calibrated": 0.034202556495363676
+      },
+      "gen3": {
+        "top1_acc": 0.502724795640327,
+        "top2_acc": 0.7193460490463215,
+        "macro_f1": 0.4139893317230274,
+        "ece_calibrated": 0.10453166933230668
+      },
+      "delta_gen4_minus_gen3": {
+        "top1_pp": 9.81,
+        "macro_f1_pp": 11.32
+      },
+      "alphadiffract_public_single_top1": 0.6022,
+      "delta_vs_alphadiffract_pp": -0.14
+    }
+  },
+  "synthetic_multitask": {
+    "mean_sg_top1": 0.5111964999999999,
+    "mean_sg_top5": 0.7742105000000001,
+    "mean_sg_gemd": 0.9887575000000001,
+    "mean_lp_length_mae_A": 2.083928,
+    "mean_lp_angle_mae_deg": 4.215237666666667
+  },
+  "generated_utc": "2026-12-09T20:44:12.774278+00:00",
+  "private_local_domains_excluded": [
+    "cnrs_461",
+    "rruff_1036"
+  ]
+}
