@@ -54,6 +54,10 @@ class Gen4ModelConfig:
     drop_path_rate: float = 0.30
     layer_scale_init: float = 1e-4
     head_dropout: float = 0.45
+    # Regularized ResNet-18-GN defaults: multi-scale tapering large kernels + 512->256 bottleneck
+    # aligning feat_dim to 3,584-d (matching convnext_mt head size, total ~18.7M params).
+    resnet_kernel_sizes: tuple[int, int, int, int] = (25, 15, 9, 5)
+    resnet_bottleneck_channels: int = 256
     cs_hidden: tuple[int, ...] = (1024, 512)
     sg_hidden: tuple[int, ...] = (1024, 512)
     lp_hidden: tuple[int, ...] = (512, 256)
@@ -67,6 +71,11 @@ class Gen4ModelConfig:
             n = len(self.channels)
             if not (len(self.kernel_sizes) == len(self.strides) == len(self.blocks_per_stage) == n):
                 raise ValueError("convnext_mt stage tuples must share equal length")
+        else:
+            if len(self.resnet_kernel_sizes) != 4 or any(k < 3 or k % 2 == 0 for k in self.resnet_kernel_sizes):
+                raise ValueError("resnet_kernel_sizes must be 4 odd integers >= 3")
+            if self.resnet_bottleneck_channels < 0:
+                raise ValueError("resnet_bottleneck_channels must be >= 0")
         if not 0.0 <= self.drop_path_rate < 1.0 or not 0.0 <= self.head_dropout < 1.0:
             raise ValueError("drop_path_rate and head_dropout must lie in [0, 1)")
 
@@ -250,8 +259,9 @@ class Gen4MultiTaskModel(nn.Module):
                 cursor += nb
                 in_ch = out_ch
             self.stages = nn.ModuleList(stages)
+            self.head_proj: nn.Module = nn.Identity()
         else:
-            # Regularized ResNet-18-GN with AvgPool stem (no MaxPool doublet amplification)
+            # Regularized multi-scale large-kernel ResNet-18-GN with AvgPool stem & 1x1 bottleneck
             self.stem = nn.Sequential(
                 nn.Conv1d(1, 64, kernel_size=11, stride=2, padding=5, bias=False),
                 nn.GroupNorm(32, 64),
@@ -263,16 +273,25 @@ class Gen4MultiTaskModel(nn.Module):
             stages = []
             in_ch = 64
             cursor = 0
-            for out_ch, s, nb in specs:
-                blocks = [_RegResBlock1D(in_ch, out_ch, s, 9, dpr[cursor])]
+            for (out_ch, s, nb), ksz in zip(specs, config.resnet_kernel_sizes):
+                blocks = [_RegResBlock1D(in_ch, out_ch, s, ksz, dpr[cursor])]
                 cursor += 1
                 for _ in range(1, nb):
-                    blocks.append(_RegResBlock1D(out_ch, out_ch, 1, 9, dpr[cursor]))
+                    blocks.append(_RegResBlock1D(out_ch, out_ch, 1, ksz, dpr[cursor]))
                     cursor += 1
                 stages.append(nn.Sequential(*blocks))
                 in_ch = out_ch
-            # Pool final length down to <= 16 spatial bins so flatten dim stays compact for 7,000-bin input
             self.stages = nn.ModuleList(stages)
+            if config.resnet_bottleneck_channels > 0:
+                bn = config.resnet_bottleneck_channels
+                gn_groups = next(g for g in (32, 16, 8, 4, 2, 1) if bn % g == 0)
+                self.head_proj = nn.Sequential(
+                    nn.Conv1d(512, bn, kernel_size=1, bias=False),
+                    nn.GroupNorm(gn_groups, bn),
+                    nn.GELU(),
+                )
+            else:
+                self.head_proj = nn.Identity()
 
         with torch.no_grad():
             dummy = torch.zeros(1, 1, config.input_length)
@@ -292,7 +311,7 @@ class Gen4MultiTaskModel(nn.Module):
             x = stage(x)
         if self.config.backbone == "resnet18_mt" and x.shape[-1] > 16:
             x = F.avg_pool1d(x, kernel_size=2, stride=2, ceil_mode=True)
-        return x
+        return self.head_proj(x)
 
     def shared_probe_parameters(self) -> tuple[nn.Parameter, ...]:
         """Return trainable parameters of the last shared backbone block for Adaptive JS probing."""

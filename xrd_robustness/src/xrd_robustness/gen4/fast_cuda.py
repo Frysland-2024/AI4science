@@ -448,6 +448,48 @@ def build_gen4_fixed_validation_cache(
     return receipt
 
 
+class Gen4FixedValidationCache:
+    """Verified memory-mapped reader for lossless 6-profile synthetic Validation views."""
+
+    def __init__(self, directory: str | Path, store, *, verify_sha256: bool = True) -> None:
+        self.root = Path(directory)
+        receipt_path = self.root / "FIXED_VAL_RECEIPT.json"
+        self.receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        n = len(store.rows["validation"])
+        if (
+            self.receipt.get("schema") != "ai4science.gen4.fixed_validation_gen3_physics.v1"
+            or self.receipt.get("scope") != "synthetic_validation_only"
+            or self.receipt.get("subjects") != n
+            or self.receipt.get("grid_bins") != GRID_BINS
+            or self.receipt.get("packed_index_hash") != store.index_hash
+            or self.receipt.get("physics_binding") != gen3_physics_binding()
+            or set(self.receipt.get("profiles", {})) != set(PROFILES)
+        ):
+            raise ValueError("Gen4 fixed validation cache provenance mismatch")
+        self.n = n
+        self.arrays: dict[str, np.ndarray] = {}
+        for prof, meta in self.receipt["profiles"].items():
+            p = self.root / f"{prof}.npy"
+            if p.stat().st_size != meta["size"]:
+                raise ValueError(f"fixed validation size mismatch for {prof}")
+            if verify_sha256 and _file_sha256(p) != meta["sha256"]:
+                raise ValueError(f"fixed validation SHA-256 mismatch for {prof}")
+            arr = np.load(p, mmap_mode="r", allow_pickle=False)
+            if arr.shape != (n, 2, GRID_BINS) or arr.dtype != np.float32:
+                raise ValueError(f"fixed validation array shape/dtype mismatch for {prof}")
+            self.arrays[prof] = arr
+
+    def get(self, profile: str, start: int, stop: int, device: torch.device | str) -> torch.Tensor:
+        if profile not in self.arrays or not 0 <= start < stop <= self.n:
+            raise ValueError(f"invalid fixed validation slice: {profile}[{start}:{stop}]")
+        a = np.ascontiguousarray(self.arrays[profile][start:stop].transpose(1, 0, 2))
+        t = torch.from_numpy(a)
+        dev = torch.device(device)
+        if dev.type == "cuda":
+            return t.pin_memory().to(dev, non_blocking=True)
+        return t.to(dev)
+
+
 class Gen4TrajectoryPrefetch:
     """Single-worker background CPU prefetcher overlapping mmap reads & pinned packing with GPU work."""
 

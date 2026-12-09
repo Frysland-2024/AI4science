@@ -36,6 +36,7 @@ from xrd_robustness.gen4.split_80_10_10 import (
     assign_stratified_parent_split,
 )
 from xrd_robustness.gen4.step import Gen4Step, Gen4TrainConfig, state_hash
+from xrd_robustness.gen4.trainer import compute_contract_hash
 
 
 def _synthetic_cubic_row(mid: str = "mp-syn-1", a: float = 5.464, split: str = "train") -> Gen4Row:
@@ -138,11 +139,15 @@ def test_p1_multitask_models_gemd_adaptive_js_and_early_stop(tmp_path):
     assert float(gemd.diagonal().abs().max()) == 0.0
     assert float(gemd.max()) > 1.0
 
-    # Test both convnext_mt (feat_dim=3584) and resnet18_mt (feat_dim=7168) on exact 3,500-bin input
-    for backbone, expect_dim in (("convnext_mt", 3584), ("resnet18_mt", 7168)):
+    # Test both convnext_mt and upgraded tapering large-kernel resnet18_mt (both aligned at feat_dim=3584)
+    for backbone, expect_dim, max_params in (
+        ("convnext_mt", 3584, 14_000_000),
+        ("resnet18_mt", 3584, 20_000_000),
+    ):
         mcfg = Gen4ModelConfig(backbone=backbone, input_length=GRID_BINS)
         model = Gen4MultiTaskModel(mcfg)
         assert model.feat_dim == expect_dim
+        assert model.parameter_count < max_params
         x = torch.randn(2, 1, GRID_BINS)
         out = model(x)
         assert out["cs_logits"].shape == (2, 7)
@@ -152,6 +157,12 @@ def test_p1_multitask_models_gemd_adaptive_js_and_early_stop(tmp_path):
         assert bool((out["lp_physical"][:, :3] > 0).all())
         assert bool(((out["lp_physical"][:, 3:] > 0) & (out["lp_physical"][:, 3:] < 180)).all())
         assert len(model.shared_probe_parameters()) > 0
+
+    # Verify contract hash is deterministic and sensitive to backbone changes
+    c1 = compute_contract_hash("r1", Gen4TrainConfig(model=Gen4ModelConfig(backbone="convnext_mt")), "a" * 64)
+    c2 = compute_contract_hash("r1", Gen4TrainConfig(model=Gen4ModelConfig(backbone="convnext_mt")), "a" * 64)
+    c3 = compute_contract_hash("r1", Gen4TrainConfig(model=Gen4ModelConfig(backbone="resnet18_mt")), "a" * 64)
+    assert c1 == c2 and c1 != c3
 
     # Test Adaptive JS probe zero RNG mutation + exact gradient reuse + checkpoint replay
     mcfg = Gen4ModelConfig(
