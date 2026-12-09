@@ -131,6 +131,7 @@ class Gen4Step:
         self.optimizer = torch.optim.AdamW(
             build_adamw_param_groups(self.model, cfg.weight_decay),
             lr=cfg.lr,
+            fused=(self.device.type == "cuda"),
         )
         self.amp = self.device.type == "cuda" and torch.cuda.is_bf16_supported()
         self.weight = Gen4WeightState()

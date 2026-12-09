@@ -42,14 +42,14 @@ class Gen4ModelConfig:
     input_length: int = GRID_BINS
     num_cs_classes: int = 7
     num_sg_classes: int = 230
-    # ConvNeXt1D multi-scale defaults tuned for 7,000-bin (0.01 deg) spectra:
-    # Stem: Conv1d(1 -> 64, k=15, s=2) reads full 0.01 deg doublet/sharp peaks -> 3500
-    # Stages: 3500 -> /5 (700) -> /5 (140) -> /5 (28) -> /2 (14); 256 * 14 = 3584-d.
-    stem_kernel_size: int = 15
+    # ConvNeXt1D multi-scale defaults tuned for exact Gen3 3,500-bin (0.02 deg) spectra:
+    # Stem: Conv1d(1 -> 64, k=11, s=2) -> 1750; Stages: 1750 -> /5 (350) -> /5 (70) -> /5 (14) -> /1 (14).
+    # Exact zero-remainder integer divisions; 256 * 14 = 3,584-d flattened feature vector.
+    stem_kernel_size: int = 11
     stem_stride: int = 2
     channels: tuple[int, ...] = (64, 128, 192, 256)
-    kernel_sizes: tuple[int, ...] = (31, 17, 11, 7)
-    strides: tuple[int, ...] = (5, 5, 5, 2)
+    kernel_sizes: tuple[int, ...] = (25, 15, 9, 5)
+    strides: tuple[int, ...] = (5, 5, 5, 1)
     blocks_per_stage: tuple[int, ...] = (2, 2, 2, 2)
     drop_path_rate: float = 0.30
     layer_scale_init: float = 1e-4
