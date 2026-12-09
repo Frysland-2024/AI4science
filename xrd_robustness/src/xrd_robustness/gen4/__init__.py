@@ -13,6 +13,7 @@ Isolated from all frozen V9/V11/Gen3 artifacts; never launches training on impor
 
 from .fast_cuda import (
     FastRaggedCudaFCJ,
+    Gen4FixedValidationCache,
     Gen4NominalCache,
     Gen4TrajectoryPrefetch,
     build_gen4_fixed_validation_cache,
@@ -70,6 +71,7 @@ __all__ = [
     "FastRaggedCudaFCJ",
     "Gen4Batch",
     "Gen4CachedStore",
+    "Gen4FixedValidationCache",
     "Gen4LossConfig",
     "Gen4ModelConfig",
     "Gen4MultiTaskModel",
