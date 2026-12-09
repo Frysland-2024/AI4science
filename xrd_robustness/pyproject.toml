@@ -22,6 +22,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "xrd_robustness.gen3" = ["*.cu", "*.txt"]
+"xrd_robustness.gen4" = ["*.json", "*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
