@@ -389,3 +389,14 @@ def test_gen4_night_clock_temperature_fit_and_comparison_report(tmp_path):
     assert comp["domains"]["alphadiffract_rruff_734"]["delta_vs_alphadiffract_pp"] == pytest.approx(-2.22, abs=1e-2)
     assert (run_dir / "最终对比汇总.md").is_file()
     assert (run_dir / "RUN_COMPLETE.json").is_file()
+
+    # Verify GitHub public sanitizer strips local paths and blocks private CNRS/RRUFF-1036 domains
+    from xrd_robustness.gen4.night_supervisor import sanitize_public_comparison
+
+    clean = sanitize_public_comparison(comp)
+    assert clean["gen3_reference_run"] == "gen3_run"
+    assert clean["private_local_domains_excluded"] == ["cnrs_461", "rruff_1036"]
+    bad = json.loads(json.dumps(comp))
+    bad["domains"]["cnrs_461"] = {}
+    with pytest.raises(ValueError):
+        sanitize_public_comparison(bad)

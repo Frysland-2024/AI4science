@@ -206,6 +206,127 @@ def _lead_child(
     return info
 
 
+PRIVATE_LOCAL_DOMAINS = frozenset({"cnrs_461", "rruff_1036"})
+
+
+def sanitize_public_comparison(comp: dict[str, Any]) -> dict[str, Any]:
+    """Strip local filesystem paths and assert no private local-only domains leak to GitHub."""
+    domains = comp.get("domains", {})
+    leaked = sorted(set(domains.keys()) & PRIVATE_LOCAL_DOMAINS)
+    if leaked:
+        raise ValueError(f"refusing to publish private local-only domains to GitHub: {leaked}")
+    clean = json.loads(json.dumps(comp))
+    ref = clean.get("gen3_reference_run")
+    if isinstance(ref, str) and ref:
+        clean["gen3_reference_run"] = Path(ref).name
+    clean["private_local_domains_excluded"] = sorted(PRIVATE_LOCAL_DOMAINS)
+    return clean
+
+
+def sync_gen4_results_to_github(
+    *,
+    run_dir: Path,
+    project_root: Path,
+    python_exe: str,
+) -> dict[str, Any]:
+    """Safely commit & push sanitized aggregate Gen4 comparison JSON to the active research branch.
+
+    Guardrails:
+      - Refuses to auto-push directly to main or detached HEAD.
+      - Refuses to commit if unrelated tracked files are dirty.
+      - Strictly strips local paths and blocks private local-only CNRS/RRUFF-1036 domains.
+      - Runs check_public_report_preflight.py --ref HEAD, sync_docs.py --check, and
+        check_docs_consistency.py --root . before git push.
+    """
+    sync_receipt_path = run_dir / "GITHUB_SYNC_RECEIPT.json"
+    comp_src = run_dir / "GEN4_VS_GEN3_COMPARISON.json"
+    run_complete = run_dir / "RUN_COMPLETE.json"
+    if not (comp_src.is_file() and run_complete.is_file()):
+        return {"status": "skipped", "reason": "run_not_complete"}
+
+    comp_sha = _file_sha256(comp_src)
+    if sync_receipt_path.is_file():
+        prev = _read_json(sync_receipt_path)
+        if prev.get("status") == "pushed" and prev.get("source_comparison_sha256") == comp_sha:
+            return prev
+
+    def _git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", *args],
+            cwd=str(project_root),
+            text=True,
+            capture_output=True,
+            timeout=60,
+        )
+
+    branch_cp = _git("rev-parse", "--abbrev-ref", "HEAD")
+    branch = branch_cp.stdout.strip()
+    if branch_cp.returncode != 0 or not branch.startswith("research/gen4-"):
+        rec = {"status": "skipped", "reason": f"unsafe_branch:{branch}", "source_comparison_sha256": comp_sha}
+        _atomic_write_json(sync_receipt_path, rec)
+        return rec
+
+    dirty = _git("status", "--porcelain", "--untracked-files=no").stdout.strip()
+    if dirty:
+        rec = {"status": "skipped", "reason": "dirty_tracked_worktree", "source_comparison_sha256": comp_sha}
+        _atomic_write_json(sync_receipt_path, rec)
+        return rec
+
+    raw_comp = _read_json(comp_src)
+    clean_comp = sanitize_public_comparison(raw_comp)
+    run_id = str(clean_comp["run_id"])
+    rel_dest = Path("xrd_robustness/results/gen4") / f"{run_id}_comparison.json"
+    abs_dest = project_root / rel_dest
+    abs_dest.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_write_json(abs_dest, clean_comp)
+
+    add_cp = _git("add", str(rel_dest).replace("\\", "/"))
+    if add_cp.returncode != 0:
+        rec = {"status": "failed", "stage": "git_add", "stderr": add_cp.stderr.strip()}
+        _atomic_write_json(sync_receipt_path, rec)
+        return rec
+
+    # If file content is unchanged vs HEAD, no new commit needed
+    diff_cp = _git("diff", "--cached", "--quiet")
+    if diff_cp.returncode != 0:
+        commit_cp = _git("commit", "-m", f"results(gen4): record verified aggregate comparison for {run_id}")
+        if commit_cp.returncode != 0:
+            rec = {"status": "failed", "stage": "git_commit", "stderr": commit_cp.stderr.strip()}
+            _atomic_write_json(sync_receipt_path, rec)
+            return rec
+
+    # Run all 3 mandatory repository pre-push gates against exact HEAD
+    for gate_cmd in (
+        [python_exe, "scripts/check_public_report_preflight.py", "--ref", "HEAD"],
+        [python_exe, "scripts/sync_docs.py", "--check"],
+        [python_exe, "scripts/check_docs_consistency.py", "--root", "."],
+    ):
+        gcp = subprocess.run(gate_cmd, cwd=str(project_root), text=True, capture_output=True, timeout=60)
+        if gcp.returncode != 0:
+            rec = {
+                "status": "blocked_by_gate",
+                "gate": gate_cmd[1],
+                "stdout": gcp.stdout.strip(),
+                "stderr": gcp.stderr.strip(),
+                "source_comparison_sha256": comp_sha,
+            }
+            _atomic_write_json(sync_receipt_path, rec)
+            return rec
+
+    push_cp = _git("push", "origin", branch)
+    head_sha = _git("rev-parse", "--short", "HEAD").stdout.strip()
+    rec = {
+        "status": "pushed" if push_cp.returncode == 0 else "push_failed",
+        "branch": branch,
+        "commit": head_sha,
+        "published_file": str(rel_dest).replace("\\", "/"),
+        "source_comparison_sha256": comp_sha,
+        "stderr": push_cp.stderr.strip() if push_cp.returncode != 0 else "",
+    }
+    _atomic_write_json(sync_receipt_path, rec)
+    return rec
+
+
 def supervise_gen4_night(
     *,
     run_dir: Path,
@@ -349,10 +470,18 @@ def supervise_gen4_night(
         env=env,
         expected_action="score",
     )
+    sync_info = None
+    if (run_dir / "RUN_COMPLETE.json").is_file() and auth.get("auto_sync_github", True):
+        sync_info = sync_gen4_results_to_github(
+            run_dir=run_dir,
+            project_root=project_root,
+            python_exe=py,
+        )
     return {
         "status": "complete" if (run_dir / "RUN_COMPLETE.json").is_file() else "scoring_incomplete",
         "train": train_info,
         "score": score_info,
+        "github_sync": sync_info,
     }
 
 
