@@ -1,16 +1,15 @@
-"""Deterministic 0.01-degree (7,000-bin) real-domain input adapters for Gen4.
+"""Deterministic 0.02-degree (3,500-bin) real-domain input adapters for Gen4.
 
-Preserves exact native 0.01 deg resolution for InformedXRD (RRUFF-473, RRUFF-325,
-opXRD-98), raw RRUFF-734 XY profiles, and CNRS-461 raw spectra without extrapolation
-or artificial peak insertion. Never opens held-out datasets automatically; only exposes
-pure array-adaptation helpers for post-freeze scoring.
+Matches the exact mature Gen3 10.00-79.98 deg grid (3,500 bins at 0.02 deg) without
+extrapolation or artificial peak insertion. Never opens held-out datasets automatically;
+only exposes pure array-adaptation helpers for post-freeze scoring.
 """
 from __future__ import annotations
 
 import math
 import numpy as np
 
-from .physics import GRID_BINS, GRID_LO, GRID_STEP, WAVE_CU_MEAN
+from .physics import GRID_BINS, GRID_LO, GRID_STEP, WAVE
 
 
 def gen4_target_grid(
@@ -19,7 +18,7 @@ def gen4_target_grid(
     grid_step: float = GRID_STEP,
     grid_bins: int = GRID_BINS,
 ) -> np.ndarray:
-    """Return float64 target 2-theta axis [10.00, 10.01, ..., 79.99]."""
+    """Return float64 target 2-theta axis [10.00, 10.02, ..., 79.98]."""
     return np.arange(grid_bins, dtype=np.float64) * float(grid_step) + float(grid_lo)
 
 
@@ -27,14 +26,14 @@ def adapt_spectrum_to_gen4_grid(
     two_theta: np.ndarray,
     intensity: np.ndarray,
     *,
-    source_wavelength: float = WAVE_CU_MEAN,
-    target_wavelength: float = WAVE_CU_MEAN,
+    source_wavelength: float = WAVE,
+    target_wavelength: float = WAVE,
     grid_lo: float = GRID_LO,
     grid_step: float = GRID_STEP,
     grid_bins: int = GRID_BINS,
     floor_at_zero: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Bragg-convert and linearly interpolate one raw spectrum onto Gen4's 0.01 deg grid.
+    """Bragg-convert and linearly interpolate one raw spectrum onto Gen4's exact Gen3 0.02 deg grid.
 
     Points outside the measured support [mapped_min, mapped_max] are explicitly marked
     False in the returned observation mask and filled with 0.0 (zero extrapolation).
