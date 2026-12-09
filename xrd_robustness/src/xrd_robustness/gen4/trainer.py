@@ -436,6 +436,20 @@ def run_stage0_acceptance(
     return receipt
 
 
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
 def run_formal_training(
     *,
     run_id: str,
@@ -448,6 +462,7 @@ def run_formal_training(
     seed: int = 20261209,
     max_epochs: int = 60,
     max_wall_minutes: float | None = None,
+    cutoff_iso: str | None = None,
     stop_file: Path | None = None,
     thermal_pause_c: float = 82.0,
     thermal_abort_c: float = 87.0,
@@ -463,6 +478,9 @@ def run_formal_training(
 
     t_session0 = time.monotonic()
     deadline = None if max_wall_minutes is None else (t_session0 + 60.0 * float(max_wall_minutes))
+    cutoff_dt = datetime.fromisoformat(cutoff_iso) if cutoff_iso is not None else None
+    if cutoff_dt is not None and cutoff_dt.tzinfo is None:
+        raise ValueError("cutoff_iso must be timezone-aware")
 
     store = Gen4CachedStore(cache_dir, verify_shards=True)
     nominal_cache = Gen4NominalCache(nominal_cache_dir, store, verify_sha256=False)
@@ -553,6 +571,10 @@ def run_formal_training(
                     status = "PAUSED_BUDGET"
                     trainer.save(ckpt_last, run_id, contract_hash, pending_val=False)
                     break
+                if cutoff_dt is not None and datetime.now(cutoff_dt.tzinfo) >= cutoff_dt:
+                    status = "PAUSED_WINDOW_CUTOFF"
+                    trainer.save(ckpt_last, run_id, contract_hash, pending_val=False)
+                    break
 
                 # Thermal guard every 500 steps
                 if cur_step > 0 and cur_step % 500 == 0:
@@ -612,9 +634,22 @@ def run_formal_training(
                         },
                     )
                     need_val = epoch_done % trainer.early.eval_every == 0
+                    print(
+                        f"[Gen4] epoch={epoch_done}/{max_epochs} wall={ep_wall:.1f}s "
+                        f"rate={train_n / max(1e-6, ep_wall):.1f}/s loss={ep_loss_sum / max(1, ep_steps):.4f} "
+                        f"cs={ep_cs_sum / max(1, ep_steps):.4f} sg={ep_sg_sum / max(1, ep_steps):.4f} "
+                        f"lp={ep_lp_sum / max(1, ep_steps):.4f} js_lam={m['coefficient']:.3f}",
+                        flush=True,
+                    )
                     trainer.save(ckpt_last, run_id, contract_hash, pending_val=need_val, extra={"epoch": epoch_done})
                     if need_val:
                         _run_and_record_validation(epoch_done)
+                        print(
+                            f"[Gen4 VAL] epoch={epoch_done} strict_best={trainer.early.strict_best} "
+                            f"(ep={trainer.early.strict_epoch}) best_nll={trainer.early.best_nll} "
+                            f"(ep={trainer.early.best_nll_epoch}) no_improve={trainer.early.no_improve}/{trainer.early.patience}",
+                            flush=True,
+                        )
                         if trainer.early.done:
                             status = "COMPLETED_EARLY_STOP"
                             break
@@ -628,6 +663,36 @@ def run_formal_training(
         finally:
             prefetch.close()
 
+    completed_epochs = trainer.weight.next_step // steps_per_epoch
+    if status in ("COMPLETED", "COMPLETED_EARLY_STOP", "COMPLETED_MAX_EPOCHS"):
+        frozen_path = run_dir / "FROZEN_BEST.json"
+        if not frozen_path.is_file():
+            if not ckpt_best_f1.is_file() or trainer.early.strict_epoch is None or trainer.early.strict_best is None:
+                raise RuntimeError("training finished without an eligible best_macro_f1.pt checkpoint")
+            reason = "early_stop" if (status == "COMPLETED_EARLY_STOP" or trainer.early.done) else "max_epochs"
+            frozen_payload = {
+                "schema": "ai4science.gen4.frozen_best.v1",
+                "scope": "synthetic_validation_only",
+                "run_id": run_id,
+                "backbone": backbone,
+                "seed": seed,
+                "max_epochs": max_epochs,
+                "contract_sha256": contract_hash,
+                "packed_index_hash": store.index_hash,
+                "reason": reason,
+                "epoch": int(trainer.early.strict_epoch),
+                "stop_epoch": int(completed_epochs),
+                "best_nll_epoch": trainer.early.best_nll_epoch,
+                "score": float(trainer.early.strict_best),
+                "best_nll": trainer.early.best_nll,
+                "checkpoint": ckpt_best_f1.name,
+                "checkpoint_sha256": _file_sha256(ckpt_best_f1),
+                "best_nll_checkpoint": ckpt_best_nll.name if ckpt_best_nll.is_file() else None,
+                "best_nll_checkpoint_sha256": _file_sha256(ckpt_best_nll) if ckpt_best_nll.is_file() else None,
+                "frozen_utc": _utc_now(),
+            }
+            _atomic_write_json(frozen_path, frozen_payload)
+
     summary = {
         "schema": "ai4science.gen4.formal_summary.v1",
         "run_id": run_id,
@@ -636,12 +701,13 @@ def run_formal_training(
         "parameter_count": trainer.model.parameter_count,
         "contract_sha256": contract_hash,
         "next_step": trainer.weight.next_step,
-        "completed_epochs": trainer.weight.next_step // steps_per_epoch,
+        "completed_epochs": completed_epochs,
         "early_stop": asdict(trainer.early),
+        "frozen_best_present": (run_dir / "FROZEN_BEST.json").is_file(),
         "session_wall_s": round(time.monotonic() - t_session0, 2),
         "updated_utc": _utc_now(),
     }
-    (run_dir / "SUMMARY.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    _atomic_write_json(run_dir / "SUMMARY.json", summary)
     return summary
 
 
@@ -662,6 +728,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-epochs", type=int, default=60)
     parser.add_argument("--stage0-steps", type=int, default=128)
     parser.add_argument("--max-wall-minutes", type=float, default=None)
+    parser.add_argument("--cutoff-iso", type=str, default=None)
     parser.add_argument("--stop-file", type=Path, default=None)
     args = parser.parse_args(argv)
 
@@ -708,6 +775,7 @@ def main(argv: list[str] | None = None) -> None:
             seed=args.seed,
             max_epochs=args.max_epochs,
             max_wall_minutes=args.max_wall_minutes,
+            cutoff_iso=args.cutoff_iso,
             stop_file=args.stop_file,
         )
         print(json.dumps(res, indent=2))

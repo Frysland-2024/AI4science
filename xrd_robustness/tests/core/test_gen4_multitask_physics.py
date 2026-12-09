@@ -289,3 +289,103 @@ def test_cuda_warp_ballot_bitwise_gen3_parity_and_multitask_step_smoke():
     step = Gen4Step("cuda:0")
     out = step.train_step(tb_live.views, tb_live.labels_cs, tb_live.labels_sg, tb_live.lattice_targets)
     assert math.isfinite(out["loss"]) and out["l_cs"] > 0 and out["l_sg"] > 0 and out["l_gemd"] > 0 and out["l_lp"] > 0
+
+
+def test_gen4_night_clock_temperature_fit_and_comparison_report(tmp_path):
+    from datetime import date, datetime
+    import json
+    from xrd_robustness.gen4.night_supervisor import BEIJING, gen4_decide_clock
+    from xrd_robustness.gen4.post_freeze_scoring import (
+        fit_temperature_gen4_validation,
+        require_gen4_frozen_best,
+        write_gen4_comparison_report,
+    )
+
+    first = date(2026, 12, 10)
+    assert gen4_decide_clock(datetime(2026, 12, 9, 23, 59, tzinfo=BEIJING), first, model_frozen=False).action == "wait_for_first_window"
+    assert gen4_decide_clock(datetime(2026, 12, 10, 0, 59, tzinfo=BEIJING), first, model_frozen=False).action == "wait_for_window"
+    d_tr = gen4_decide_clock(datetime(2026, 12, 10, 1, 0, tzinfo=BEIJING), first, model_frozen=False)
+    assert d_tr.window == 1 and d_tr.action == "train"
+    assert gen4_decide_clock(datetime(2026, 12, 10, 6, 30, tzinfo=BEIJING), first, model_frozen=True).action == "score"
+    assert gen4_decide_clock(datetime(2026, 12, 10, 11, 58, tzinfo=BEIJING), first, model_frozen=False).action == "save_and_exit"
+    assert gen4_decide_clock(datetime(2026, 12, 10, 12, 0, tzinfo=BEIJING), first, model_frozen=False).action == "hard_stop"
+    d_w2 = gen4_decide_clock(datetime(2026, 12, 11, 1, 0, tzinfo=BEIJING), first, model_frozen=False)
+    assert d_w2.window == 2 and d_w2.action == "train"
+    assert gen4_decide_clock(datetime(2026, 12, 12, 1, 0, tzinfo=BEIJING), first, model_frozen=False).action == "no_third_window"
+    assert gen4_decide_clock(datetime(2026, 12, 10, 2, 0, tzinfo=BEIJING), first, model_frozen=False, owner_stop=True).action == "owner_hard_stop"
+
+    # Temperature calibration strictly lowers NLL on overconfident logits across 6 profiles
+    rng = np.random.default_rng(7)
+    n_val = 28
+    y_one = np.tile(np.arange(7, dtype=np.int64), n_val // 7)
+    logits = rng.normal(0.0, 2.5, size=(6 * n_val, 7))
+    y_all = np.tile(y_one, 6)
+    logits[np.arange(len(y_all)), y_all] += 3.0
+    logits -= logits.max(axis=1, keepdims=True)
+    probs = np.exp(logits)
+    probs /= probs.sum(axis=1, keepdims=True)
+    t_rec = fit_temperature_gen4_validation(
+        probs, y_all, expected_val_n=n_val, run_id="gen4-test", checkpoint_sha256="a" * 64, predictions_sha256="b" * 64
+    )
+    assert 0.05 <= t_rec["temperature"] <= 20.0
+    assert t_rec["nll_after"] <= t_rec["nll_before"] + 1e-9
+
+    # Fail closed without FROZEN_BEST.json
+    with pytest.raises(ValueError):
+        require_gen4_frozen_best(tmp_path)
+
+    # Verify comparison report generation against mock Gen3 receipts
+    run_dir = tmp_path / "gen4_run"
+    gen3_dir = tmp_path / "gen3_run"
+    for dom, n_d, acc4, acc3 in (
+        ("synthetic_test", 15496, 0.78, 0.68),
+        ("informed_rruff_473", 473, 0.68, 0.6258),
+        ("alphadiffract_rruff_734", 734, 0.58, 0.5027),
+    ):
+        (run_dir / dom).mkdir(parents=True)
+        (gen3_dir / dom).mkdir(parents=True)
+        rec4 = {
+            "n": n_d,
+            "top1_acc": acc4,
+            "top2_acc": min(1.0, acc4 + 0.15),
+            "macro_f1": acc4 - 0.02,
+            "balanced_accuracy": acc4 - 0.01,
+            "ece_raw": 0.10,
+            "ece_calibrated": 0.04,
+        }
+        rec3 = {"n": n_d, "top1_acc": acc3, "top2_acc": acc3 + 0.15, "macro_f1": acc3 - 0.03, "ece_calibrated": 0.08}
+        if dom == "synthetic_test":
+            rec4 = {
+                "n": n_d,
+                "pooled": rec4,
+                "mean_sg_top1": 0.55,
+                "mean_sg_top5": 0.78,
+                "mean_sg_gemd": 1.15,
+                "mean_lp_length_mae_A": 0.42,
+                "mean_lp_angle_mae_deg": 1.85,
+            }
+            rec3 = {"n": 23245, "pooled": rec3}
+        (run_dir / dom / "SCORE_COMPLETE.json").write_text(json.dumps(rec4), encoding="utf-8")
+        (gen3_dir / dom / "SCORE_COMPLETE.json").write_text(json.dumps(rec3), encoding="utf-8")
+
+    frozen_row = {
+        "run_id": "gen4_run",
+        "backbone": "resnet18_mt",
+        "epoch": 30,
+        "stop_epoch": 50,
+        "reason": "early_stop",
+        "score": 0.79,
+        "best_nll_epoch": 25,
+        "checkpoint": "best_macro_f1.pt",
+        "checkpoint_sha256": "c" * 64,
+    }
+    syn_rec = json.loads((run_dir / "synthetic_test" / "SCORE_COMPLETE.json").read_text(encoding="utf-8"))
+    real_recs = {
+        d: json.loads((run_dir / d / "SCORE_COMPLETE.json").read_text(encoding="utf-8"))
+        for d in ("informed_rruff_473", "alphadiffract_rruff_734")
+    }
+    comp = write_gen4_comparison_report(run_dir, frozen_row, t_rec, syn_rec, real_recs, gen3_run_dir=gen3_dir)
+    assert comp["domains"]["informed_rruff_473"]["delta_gen4_minus_gen3"]["top1_pp"] == pytest.approx(5.42, abs=1e-2)
+    assert comp["domains"]["alphadiffract_rruff_734"]["delta_vs_alphadiffract_pp"] == pytest.approx(-2.22, abs=1e-2)
+    assert (run_dir / "最终对比汇总.md").is_file()
+    assert (run_dir / "RUN_COMPLETE.json").is_file()
