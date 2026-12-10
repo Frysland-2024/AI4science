@@ -13,6 +13,10 @@
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
+**2026-12-10 研究者决定：Gen4.1 无限期推迟，未启动。** 原定北京时间 12 月 11、12 日凌晨 01:00 的两次自动执行均已禁用，不另排期、不自动恢复。实验代码、验收和计划作为历史保留；恢复须等研究者明确通知，再确认新的训练窗口。本条不授权训练或评分。
+
+**Gen4.2 仅保留未来候选。** 等 Gen4.1 完成并看过结果，再决定是否试用当前已经与 GSAS-II 数值核对过的 March–Dollase 择优取向实现，以及借鉴 Bin Cao / SimXRD 的**保晶系晶格微变形**（约束晶胞自由度，不照搬任意剪切，不等同于微应变展宽）。两项均未获实施或训练授权，现有模拟器、固定平底、整谱噪声和评价协议不变。
+
 **2026-12-10 实测背底与模拟器复核：保持 Gen4 现状。** 仅归档统计、文献与物理核对，不改变模拟器、训练或冻结评价。详见[实测与机制复核](SIMULATOR_FORENSICS_20261207.md)。
 
 **2026-12-09 EXECUTION UPDATE: GEN3 THREE-VIEW ADAPTIVE JS COMPLETED AND FROZEN.** The single authorized Gen3 run stopped at epoch 70 by the predeclared Validation rule. Epoch 50 was selected solely on synthetic Validation. Independent synthetic Test and all six authorized external evaluation rows were completed after freezing. See [Gen3 execution and evaluation results](GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md#9-gen3-????2026-12-09) and [the 734 paired comparison](GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md#10-rruff-734?????????????2026-12-09). These results characterize the complete Gen3 model, not a matched test of the Adaptive JS objective by itself. The structured status above preserves the earlier V10?V11 campaign; no old training or new scoring is authorized here.
