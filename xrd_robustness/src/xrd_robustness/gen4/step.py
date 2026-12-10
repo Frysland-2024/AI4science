@@ -47,7 +47,8 @@ class Gen4TrainConfig:
         return self.max_epochs * self.steps_per_epoch
 
     def make_loss_config(self) -> Gen4LossConfig:
-        return Gen4LossConfig(js_warmup_steps=2 * self.steps_per_epoch)
+        w_sg_js = 0.5 if self.model.backbone == "resnet18_mp9_mt" else 0.0
+        return Gen4LossConfig(js_warmup_steps=2 * self.steps_per_epoch, w_sg_js=w_sg_js)
 
 
 def lr_at(step: int, cfg: Gen4TrainConfig) -> float:
@@ -215,6 +216,8 @@ class Gen4Step:
                 parts["l_gemd"].detach(),
                 parts["l_lp"].detach(),
                 parts["l_js"].detach(),
+                parts["l_js_cs"].detach(),
+                parts["l_js_sg"].detach(),
                 grad_norm.detach(),
             ]
         ).cpu().tolist()
@@ -228,7 +231,9 @@ class Gen4Step:
             "l_gemd": vals[4],
             "l_lp": vals[5],
             "l_js": vals[6],
-            "grad_norm": vals[7],
+            "l_js_cs": vals[7],
+            "l_js_sg": vals[8],
+            "grad_norm": vals[9],
             "lr": cur_lr,
             "coefficient": proposal.coefficient,
             "probe": probe,

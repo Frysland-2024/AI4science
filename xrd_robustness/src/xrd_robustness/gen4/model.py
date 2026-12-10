@@ -6,6 +6,8 @@ Supports:
     LayerScale, and position-preserving flattened representation across 7,000 bins.
   - ``resnet18_mt``: regularized ML4pXRDs-style ResNet-18-GN upgraded with AvgPool
     stem, DropPath, Head Dropout, and multi-task heads for controlled comparisons.
+  - ``resnet18_mp9_mt``: regularized ResNet-18-GN restoring MaxPool stem (k=7) and
+    uniform k=9 residual kernels (matching Gen3 peak-top resilience) with multi-task heads.
 
 Both backbones expose a unified three-head output contract:
   - ``cs_logits``: [B, 7]   crystal system logits
@@ -63,7 +65,7 @@ class Gen4ModelConfig:
     lp_hidden: tuple[int, ...] = (512, 256)
 
     def validate(self) -> None:
-        if self.backbone not in ("convnext_mt", "resnet18_mt"):
+        if self.backbone not in ("convnext_mt", "resnet18_mt", "resnet18_mp9_mt"):
             raise ValueError(f"unsupported Gen4 backbone: {self.backbone!r}")
         if self.input_length < 128:
             raise ValueError("input_length must be >= 128")
@@ -261,19 +263,28 @@ class Gen4MultiTaskModel(nn.Module):
             self.stages = nn.ModuleList(stages)
             self.head_proj: nn.Module = nn.Identity()
         else:
-            # Regularized multi-scale large-kernel ResNet-18-GN with AvgPool stem & 1x1 bottleneck
+            is_mp9 = config.backbone == "resnet18_mp9_mt"
+            # Regularized ResNet-18-GN: resnet18_mt (AvgPool + tapering large kernels)
+            # or resnet18_mp9_mt (MaxPool stem k=7 + uniform k=9 residual kernels).
+            stem_k = 7 if is_mp9 else 11
+            stem_pool: nn.Module = (
+                nn.MaxPool1d(kernel_size=3, stride=2, padding=1)
+                if is_mp9
+                else nn.AvgPool1d(kernel_size=3, stride=2, padding=1)
+            )
+            stage_kernels = (9, 9, 9, 9) if is_mp9 else config.resnet_kernel_sizes
             self.stem = nn.Sequential(
-                nn.Conv1d(1, 64, kernel_size=11, stride=2, padding=5, bias=False),
+                nn.Conv1d(1, 64, kernel_size=stem_k, stride=2, padding=stem_k // 2, bias=False),
                 nn.GroupNorm(32, 64),
                 nn.GELU(),
-                nn.AvgPool1d(kernel_size=3, stride=2, padding=1),
+                stem_pool,
             )
             specs = ((64, 1, 2), (128, 4, 2), (256, 4, 2), (512, 4, 2))
             dpr = torch.linspace(0.0, config.drop_path_rate, steps=8).tolist()
             stages = []
             in_ch = 64
             cursor = 0
-            for (out_ch, s, nb), ksz in zip(specs, config.resnet_kernel_sizes):
+            for (out_ch, s, nb), ksz in zip(specs, stage_kernels):
                 blocks = [_RegResBlock1D(in_ch, out_ch, s, ksz, dpr[cursor])]
                 cursor += 1
                 for _ in range(1, nb):
@@ -309,7 +320,7 @@ class Gen4MultiTaskModel(nn.Module):
         x = self.stem(x)
         for stage in self.stages:
             x = stage(x)
-        if self.config.backbone == "resnet18_mt" and x.shape[-1] > 16:
+        if self.config.backbone in ("resnet18_mt", "resnet18_mp9_mt") and x.shape[-1] > 16:
             x = F.avg_pool1d(x, kernel_size=2, stride=2, ceil_mode=True)
         return self.head_proj(x)
 
