@@ -139,15 +139,23 @@ def test_p1_multitask_models_gemd_adaptive_js_and_early_stop(tmp_path):
     assert float(gemd.diagonal().abs().max()) == 0.0
     assert float(gemd.max()) > 1.0
 
-    # Test both convnext_mt and upgraded tapering large-kernel resnet18_mt (both aligned at feat_dim=3584)
+    # Test convnext_mt, resnet18_mt, and resnet18_mp9_mt (all aligned at feat_dim=3584)
     for backbone, expect_dim, max_params in (
         ("convnext_mt", 3584, 14_000_000),
         ("resnet18_mt", 3584, 20_000_000),
+        ("resnet18_mp9_mt", 3584, 25_000_000),
     ):
         mcfg = Gen4ModelConfig(backbone=backbone, input_length=GRID_BINS)
         model = Gen4MultiTaskModel(mcfg)
         assert model.feat_dim == expect_dim
         assert model.parameter_count < max_params
+        if backbone == "resnet18_mp9_mt":
+            assert any(isinstance(m, torch.nn.MaxPool1d) for m in model.stem)
+            assert not any(isinstance(m, torch.nn.AvgPool1d) for m in model.stem)
+            assert model.stem[0].kernel_size == (7,)
+            for st in model.stages:
+                for blk in st:
+                    assert blk.conv1.kernel_size == (9,) and blk.conv2.kernel_size == (9,)
         x = torch.randn(2, 1, GRID_BINS)
         out = model(x)
         assert out["cs_logits"].shape == (2, 7)
@@ -162,7 +170,8 @@ def test_p1_multitask_models_gemd_adaptive_js_and_early_stop(tmp_path):
     c1 = compute_contract_hash("r1", Gen4TrainConfig(model=Gen4ModelConfig(backbone="convnext_mt")), "a" * 64)
     c2 = compute_contract_hash("r1", Gen4TrainConfig(model=Gen4ModelConfig(backbone="convnext_mt")), "a" * 64)
     c3 = compute_contract_hash("r1", Gen4TrainConfig(model=Gen4ModelConfig(backbone="resnet18_mt")), "a" * 64)
-    assert c1 == c2 and c1 != c3
+    c4 = compute_contract_hash("r1", Gen4TrainConfig(model=Gen4ModelConfig(backbone="resnet18_mp9_mt")), "a" * 64)
+    assert c1 == c2 and c1 != c3 and c4 != c3 and c4 != c1
 
     # Test Adaptive JS probe zero RNG mutation + exact gradient reuse + checkpoint replay
     mcfg = Gen4ModelConfig(
@@ -400,3 +409,40 @@ def test_gen4_night_clock_temperature_fit_and_comparison_report(tmp_path):
     bad["domains"]["cnrs_461"] = {}
     with pytest.raises(ValueError):
         sanitize_public_comparison(bad)
+
+
+def test_resnet18_mp9_mt_sg_js_consistency_and_replay(tmp_path):
+    mcfg = Gen4ModelConfig(
+        backbone="resnet18_mp9_mt",
+        input_length=500,
+        cs_hidden=(32,),
+        sg_hidden=(32,),
+        lp_hidden=(32,),
+    )
+    tcfg = Gen4TrainConfig(train_n=64, batch_size=4, max_epochs=35, lr_warmup_epochs=1, model=mcfg)
+    assert tcfg.make_loss_config().w_sg_js == 0.5
+
+    lcfg = Gen4LossConfig(js_warmup_steps=1, js_probe_every=1, w_sg_js=0.5)
+    step_a = Gen4Step("cpu", tcfg, lcfg)
+
+    views = torch.randn(3, 4, 500)
+    y_cs = torch.tensor([0, 2, 5, 6], dtype=torch.long)
+    y_sg = torch.tensor([1, 61, 193, 224], dtype=torch.long)
+    lp = torch.tensor([[5.0, 6.0, 7.0, 90.0, 90.0, 90.0]] * 4, dtype=torch.float32).unsqueeze(0).repeat(3, 1, 1)
+
+    m0 = step_a.train_step(views, y_cs, y_sg, lp)
+    assert m0["l_js_sg"] > 0.0
+    assert m0["l_js"] == pytest.approx(m0["l_js_cs"] + 0.5 * m0["l_js_sg"], abs=1e-6)
+
+    ckpt = tmp_path / "mp9.pt"
+    step_a.save(ckpt, "gen4-mp9-unit", "d" * 64)
+
+    m1 = step_a.train_step(views, y_cs, y_sg, lp)
+    assert m1["probe"] is not None and m1["coefficient"] > 0.0
+    assert m1["probe"]["effective_ratio"] == pytest.approx(0.3, abs=1e-4)
+
+    step_b = Gen4Step("cpu", tcfg, lcfg)
+    assert step_b.restore(ckpt, "gen4-mp9-unit", "d" * 64) == (False, None)
+    m1_b = step_b.train_step(views, y_cs, y_sg, lp)
+    assert m1_b["loss"] == pytest.approx(m1["loss"], abs=1e-6)
+    assert state_hash(step_a.model) == state_hash(step_b.model)

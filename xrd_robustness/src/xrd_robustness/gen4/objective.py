@@ -84,6 +84,7 @@ class Gen4LossConfig:
     mu_gemd: float = 0.5
     w_lp: float = 2.0
     lp_huber_beta: float = 0.1
+    w_sg_js: float = 0.0
     js_warmup_steps: int = 2 * 7749  # 2 epochs for 80% split (123,974 / 16 = 7,749 steps/epoch)
     js_probe_every: int = 32
     js_beta: float = 0.9
@@ -167,10 +168,18 @@ def multitask_and_js_losses(
 
         l_sup = cfg.w_cs * l_cs + cfg.w_sg * (l_sg + cfg.mu_gemd * l_gemd) + cfg.w_lp * l_lp
 
-        # 3-view symmetric non-detached JS on crystal-system predictions
+        # 3-view symmetric non-detached JS on crystal-system predictions (and optionally space-group logits)
         log_p = z_cs.log_softmax(dim=-1)
         log_m = torch.logsumexp(log_p, dim=0) - math.log(3.0)
-        l_js = (log_p.exp() * (log_p - log_m.unsqueeze(0))).sum(dim=-1).mean()
+        l_js_cs = (log_p.exp() * (log_p - log_m.unsqueeze(0))).sum(dim=-1).mean()
+        if cfg.w_sg_js > 0.0:
+            log_p_sg = z_sg.log_softmax(dim=-1)
+            log_m_sg = torch.logsumexp(log_p_sg, dim=0) - math.log(3.0)
+            l_js_sg = (log_p_sg.exp() * (log_p_sg - log_m_sg.unsqueeze(0))).sum(dim=-1).mean()
+            l_js = l_js_cs + float(cfg.w_sg_js) * l_js_sg
+        else:
+            l_js_sg = z_cs.new_zeros(())
+            l_js = l_js_cs
 
     return {
         "l_sup": l_sup,
@@ -179,6 +188,8 @@ def multitask_and_js_losses(
         "l_gemd": l_gemd,
         "l_lp": l_lp,
         "l_js": l_js,
+        "l_js_cs": l_js_cs,
+        "l_js_sg": l_js_sg,
     }
 
 

@@ -9,7 +9,7 @@ Strict data-isolation contract:
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -274,19 +274,7 @@ def run_stage0_acceptance(
     mcfg = Gen4ModelConfig(backbone=backbone)
     tcfg = Gen4TrainConfig(seed=seed, train_n=train_n, batch_size=16, max_epochs=max_epochs, model=mcfg)
     lcfg = tcfg.make_loss_config()
-    lcfg_stage0 = type(lcfg)(
-        w_cs=lcfg.w_cs,
-        w_sg=lcfg.w_sg,
-        mu_gemd=lcfg.mu_gemd,
-        w_lp=lcfg.w_lp,
-        lp_huber_beta=lcfg.lp_huber_beta,
-        js_warmup_steps=4,
-        js_probe_every=100,
-        js_beta=lcfg.js_beta,
-        js_target_ratio=lcfg.js_target_ratio,
-        js_cap=lcfg.js_cap,
-        eps=lcfg.eps,
-    )
+    lcfg_stage0 = replace(lcfg, js_warmup_steps=4, js_probe_every=100)
 
     panel = Gen4Panel(device=device, cfg=DEFAULT_PHYSICS)
     parity = _verify_warp_ballot_parity(store, panel)
@@ -556,6 +544,8 @@ def run_formal_training(
             ep_gemd_sum = 0.0
             ep_lp_sum = 0.0
             ep_js_sum = 0.0
+            ep_js_cs_sum = 0.0
+            ep_js_sg_sum = 0.0
             ep_steps = 0
 
             idxs0, _ = order.get(cur_step)
@@ -604,6 +594,8 @@ def run_formal_training(
                 ep_gemd_sum += m["l_gemd"]
                 ep_lp_sum += m["l_lp"]
                 ep_js_sum += m["l_js"]
+                ep_js_cs_sum += m["l_js_cs"]
+                ep_js_sg_sum += m["l_js_sg"]
                 ep_steps += 1
                 if m["probe"] is not None:
                     _append_jsonl(probes_log, {"timestamp_utc": _utc_now(), "epoch": ep + 1, **m["probe"]})
@@ -628,6 +620,8 @@ def run_formal_training(
                             "l_gemd": round(ep_gemd_sum / max(1, ep_steps), 6),
                             "l_lp": round(ep_lp_sum / max(1, ep_steps), 6),
                             "l_js": round(ep_js_sum / max(1, ep_steps), 6),
+                            "l_js_cs": round(ep_js_cs_sum / max(1, ep_steps), 6),
+                            "l_js_sg": round(ep_js_sg_sum / max(1, ep_steps), 6),
                             "lr": m["lr"],
                             "js_coefficient": m["coefficient"],
                             "gpu": query_gpu_telemetry(),
@@ -655,7 +649,7 @@ def run_formal_training(
                             break
                     # Reset epoch accumulators
                     ep_t0 = time.perf_counter()
-                    ep_loss_sum = ep_sup_sum = ep_cs_sum = ep_sg_sum = ep_gemd_sum = ep_lp_sum = ep_js_sum = 0.0
+                    ep_loss_sum = ep_sup_sum = ep_cs_sum = ep_sg_sum = ep_gemd_sum = ep_lp_sum = ep_js_sum = ep_js_cs_sum = ep_js_sg_sum = 0.0
                     ep_steps = 0
 
             if status == "RUNNING":
@@ -722,7 +716,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--run-training", action="store_true")
     parser.add_argument("--run-id", type=str, default="gen4-formal")
     parser.add_argument("--run-dir", type=Path, default=None)
-    parser.add_argument("--backbone", type=str, default="convnext_mt", choices=("convnext_mt", "resnet18_mt"))
+    parser.add_argument(
+        "--backbone", type=str, default="convnext_mt", choices=("convnext_mt", "resnet18_mt", "resnet18_mp9_mt")
+    )
     parser.add_argument("--device", type=str, default="cuda:0")
     parser.add_argument("--seed", type=int, default=20261209)
     parser.add_argument("--max-epochs", type=int, default=60)
