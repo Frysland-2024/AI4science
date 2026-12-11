@@ -13,6 +13,8 @@
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
+Current campaign status (2026-12-11): V11 paired campaign TERMINATED; Gen3 completed and frozen; Gen4 LK aggregate results recorded on the isolated research branch; Gen4.1 MP9 indefinitely DEFERRED, not launched; Gen4.2 is a future candidate only. No new training or scoring is authorized. The schema-4 generated block above describes the legacy V10-V11 campaign, not the later generations. See docs/CURRENT_STATE.md for the current decision and evidence boundaries.
+
 **2026-12-10 研究者决定：Gen4.1 无限期推迟，未启动。** 原定北京时间 12 月 11、12 日凌晨 01:00 的两次自动执行均已禁用，不另排期、不自动恢复。实验代码、验收和计划作为历史保留；恢复须等研究者明确通知，再确认新的训练窗口。本条不授权训练或评分。
 
 **Gen4.2 仅保留未来候选。** 等 Gen4.1 完成并看过结果，再决定是否试用当前已经与 GSAS-II 数值核对过的 March–Dollase 择优取向实现，以及借鉴 Bin Cao / SimXRD 的**保晶系晶格微变形**（约束晶胞自由度，不照搬任意剪切，不等同于微应变展宽）。两项均未获实施或训练授权，现有模拟器、固定平底、整谱噪声和评价协议不变。

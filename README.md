@@ -10,7 +10,7 @@ Different simulated measurements of the same parent crystal share the same cryst
 
 ![Method overview](xrd_robustness/figures/figure_1_method_overview.png)
 
-Phase 1 asks whether simulator-known parent provenance can provide extra supervision; Phase 2 pairs scaled V11 Dynamic JS with matched Dynamic ERM and evaluates robustness and real-spectrum performance. See the [Phase 1 scientific narrative](docs/PXRD_SUPERVISION_FRAMING.md) for the literature context and evidence boundaries.
+Phase 1 asks whether simulator-known parent provenance can provide extra supervision; Phase 2 originally paired scaled V11 Dynamic JS with matched Dynamic ERM; that campaign was terminated, and later generations pursue competitive real-spectrum performance. See the [Phase 1 scientific narrative](docs/PXRD_SUPERVISION_FRAMING.md) for the literature context and evidence boundaries.
 
 ## Phase 1: completed interim evidence
 
@@ -35,6 +35,8 @@ Read the [full results and caveats](xrd_robustness/reports/RESULTS.md), [calibra
 - Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_TERMINATED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
+
+Current campaign status (2026-12-11): V11 paired campaign TERMINATED; Gen3 completed and frozen; Gen4 LK aggregate results recorded on the isolated research branch; Gen4.1 MP9 indefinitely DEFERRED, not launched; Gen4.2 is a future candidate only. No new training or scoring is authorized. The schema-4 generated block above describes the legacy V10-V11 campaign, not the later generations. See docs/CURRENT_STATE.md for the current decision and evidence boundaries.
 
 The main branch tracks the two-phase PXRD recognition project only. The completed YIXIN ceramic-XRD collaboration is a separate branch and is not part of PXRD phase progress.
 

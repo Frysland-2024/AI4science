@@ -1,5 +1,9 @@
 # Project History — Public Research Timeline
 
+## 2026-12-10: Gen4.1 indefinitely postponed
+
+Gen3 completed and frozen on December 9. Gen4.1 MP9 remains unlaunched and indefinitely deferred pending explicit owner authorization. Gen4.2 is only a future candidate: existing March-Dollase and crystal-system-preserving lattice microdeformation may be considered after Gen4.1 results. Keep the fixed flat background and existing whole-pattern noise; no additional background, training or scoring authorized. See [current state](CURRENT_STATE.md) and [simulator audit](SIMULATOR_FORENSICS_20261207.md).
+
 ## 2026-12-08: Confirm Gen3 three-view Adaptive JS delivery design
 
 Research decision: to reduce the time and scope of thesis delivery, the owner supersedes the earlier ERM-first proposal with a single fresh A0 Gen3 model, one nominal and two independently perturbed views, equal CE on the three views plus adaptive JS. Keep the selected AlphaDiffract/GSAS-II physics and Bin Cao input protocol, frozen splits, and earlier evidence. Fix the 100-parent-epoch cap, full Validation every five epochs, four-check patience beginning after epoch 50, and two 01:00–12:00 windows (Beijing time), contingent on a fresh Gen3 Stage 0 and explicitly authorized execution. No new independent ERM/HPO, no causal claim from a cross-generation comparison, and no automatic extra night. The old JS12 continuation and its Test are canceled, not pending. This decision confirms design only; it does not claim implementation, training, held-out scoring, Phase 2 completion, or manuscript readiness. [Execution plan](GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md).
