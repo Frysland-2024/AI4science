@@ -15,7 +15,7 @@
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-Current campaign status (2026-12-11): V11 paired campaign TERMINATED; Gen3 completed and frozen; Gen4 LK aggregate results recorded on the isolated research branch; Gen4.1 MP9 indefinitely DEFERRED, not launched; Gen4.2 is a future candidate only. No new training or scoring is authorized. The schema-4 generated block above describes the legacy V10-V11 campaign, not the later generations. See docs/CURRENT_STATE.md for the current decision and evidence boundaries.
+Current campaign status (2026-12-12): V11 paired campaign TERMINATED; Gen3 completed and frozen; Gen4 LK aggregate results recorded on the isolated research branch; Gen4.1 MP9 owner-authorized resumption SCHEDULED_NOT_STARTED for 2026-12-13 01:00 Beijing time (2026-12-14 fallback, 01:00-12:00 windows). Only the previously approved 35-epoch Gen4.1 campaign, default post-freeze Synthetic Test and its previously approved public external comparisons are authorized; Gen4.2 remains a future candidate only. The schema-4 generated block above describes the legacy V10-V11 campaign, not the later generations. See docs/CURRENT_STATE.md for the current decision and evidence boundaries.
 
 For structured status changes, edit `research_state.json` only after owner approval and evidence review, then run `python scripts/sync_docs.py --write`. Do not edit generated blocks manually. Scientific interpretation remains in `docs/CURRENT_STATE.md`; frozen artifacts remain authoritative for results. Use `docs/PXRD_SUPERVISION_FRAMING.md` for manuscript framing.
 
