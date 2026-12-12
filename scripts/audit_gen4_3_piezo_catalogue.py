@@ -138,6 +138,8 @@ def archive_index(comps,known):
 
 def analyse():
     proto=json.loads(RULE.read_text(encoding='utf-8-sig'))
+    if proto.get('schema')!='ai4science.gen4_3_data_protocol.v1':
+        raise SystemExit('Historical v1 audit: current protocol is v2. Use scripts/audit_gen4_3_piezo_catalogue_v2.py; do not overwrite v1 receipts or v2 authority.')
     assert proto['execution']['training'] is False and proto['execution']['formal_splits_frozen'] is False
     historical=R/'legacy_manifest_before_gen43.csv'
     m=read(historical if historical.exists() else D/'manifest.csv')

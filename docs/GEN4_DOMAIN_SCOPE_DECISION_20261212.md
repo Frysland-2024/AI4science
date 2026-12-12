@@ -16,3 +16,7 @@ GEN4.1 原授权、验证、早停及评分协议不变。GEN4.2 暂定为通用
 GEN2 审计发现训练谱展宽增加、弱峰可分辨性下降，因果贡献尚未完全隔离。避免未经实验标定叠加扰动。极端展宽在 PIEZO 中的频率尚待统计。
 
 保留历史结果及冻结协议，不使用冻结测试集调参。本决策不授权新增训练、评分、预算、数据划分或模拟器变更。
+
+## 2026-12-13 owner-confirmed GEN4.3 evaluation scope correction
+
+Independent measured PXRD accuracy, stability and practical usability are the core endpoint. Known and independently sourced equivalent structures, including those seen by pretraining, are permitted as domain training candidates; known-structure independent-view development validation is permitted under the separate protocol. Unseen-structure, composition and family generalization are optional evidence only. See [GEN4.3 data protocol v2](GEN4_3_DATA_PROTOCOL.md) for the actual candidate audit, direct real-test information exclusions and source/quality gates. This is not a formal split, training, scoring or simulator campaign authorization; no change to earlier general or frozen real-test protocols.
