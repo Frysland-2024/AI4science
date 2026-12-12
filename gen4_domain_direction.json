@@ -1,14 +1,16 @@
 {
-  "date": "2026-12-12",
-  "status": "OWNER_CONFIRMED_DIRECTION_ONLY",
-  "target": "measured PIEZO and related ABO3 seven-crystal-system classification",
-  "general_model_role": "pretraining infrastructure",
-  "opxrd98": "historical and already authorized evaluation; no dedicated optimization",
-  "extreme_ood": "diagnostic; future domain weighting requires independent evidence",
-  "gen41": "existing authorization and protocol unchanged",
-  "gen42": "closure audit candidate; implementation and training require separate approval",
-  "gen43": "domain adaptation planning and data preparation",
-  "auxiliary_tasks": "Space-group recognition and lattice-parameter prediction remain optional independent domain research extensions, subject to evidence, resources and separate authorization; not mandatory thesis deliverables.",
-  "new_execution_authorized": false,
-  "frozen_protocols_unchanged": true
+    "date":  "2026-12-13",
+    "status":  "OWNER_CONFIRMED_DIRECTION_ONLY",
+    "target":  "measured PIEZO and related ABO3 seven-crystal-system classification",
+    "general_model_role":  "pretraining infrastructure",
+    "opxrd98":  "historical and already authorized evaluation; no dedicated optimization",
+    "extreme_ood":  "RETIRED: zero weight in all new model selection, early stopping, acceptance and optimization; historical diagnostics only, no routine new runs",
+    "gen41":  "Live legacy run unchanged; independent retrospective normal-validation selection authorized and deployed; results pending",
+    "gen42":  "Physical correctness and evaluation closure audit; no legacy OOD repair target",
+    "gen43":  "domain adaptation planning and data preparation",
+    "auxiliary_tasks":  "Space-group recognition and lattice-parameter prediction remain optional independent domain research extensions, subject to evidence, resources and separate authorization; not mandatory thesis deliverables.",
+    "new_execution_authorized":  false,
+    "frozen_protocols_unchanged":  true,
+    "selection_policy":  "In-range single-spectrum crystal-system macro-F1 primary; nominal diagnostic; validation only; no held-out test selection",
+    "selection_revision_authorized":  true
 }
