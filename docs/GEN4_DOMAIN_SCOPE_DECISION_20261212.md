@@ -1,5 +1,7 @@
 # 2026-12-12 导师反馈与科研目标收敛
 
+**2026-12-13 closure update:** GEN3 semi-retired; full GEN4 split retained for normal Val/Test; legacy OOD historical only; independent MD diagnostic retained. See docs/GEN4_2_CLOSURE_AUDIT_20261213.md. No new held-out scoring or training authorized.
+
 **2026-12-13 OWNER DECISION: LEGACY SIX-PROFILE OOD RETIRED.** Supersedes all earlier prospective selection and optimization instructions. The six artificial OOD profiles have zero weight in new model selection, early stopping, simulator acceptance and optimization. No routine new legacy OOD campaigns. Preserve historical code, frozen scores and protocols for reproducibility; the already running Gen4.1 legacy campaign is not hot-patched. Its independent retrospective selection uses fixed normal train-law validation spectra, pooled single-spectrum crystal-system Macro-F1, lower NLL then earlier step for ties; nominal is diagnostic. This is a mid-run exploratory revision, not preregistered evidence or instrument calibration. No held-out Test or real test data for selection. Gen4.2 must not optimize legacy OOD scores. Future training must explicitly implement the new validation contract before launch. No extra training epochs or new test scoring authorized by this decision.
 
 
