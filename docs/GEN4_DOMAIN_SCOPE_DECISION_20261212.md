@@ -1,5 +1,8 @@
 # 2026-12-12 导师反馈与科研目标收敛
 
+**2026-12-13 OWNER DECISION: LEGACY SIX-PROFILE OOD RETIRED.** Supersedes all earlier prospective selection and optimization instructions. The six artificial OOD profiles have zero weight in new model selection, early stopping, simulator acceptance and optimization. No routine new legacy OOD campaigns. Preserve historical code, frozen scores and protocols for reproducibility; the already running Gen4.1 legacy campaign is not hot-patched. Its independent retrospective selection uses fixed normal train-law validation spectra, pooled single-spectrum crystal-system Macro-F1, lower NLL then earlier step for ties; nominal is diagnostic. This is a mid-run exploratory revision, not preregistered evidence or instrument calibration. No held-out Test or real test data for selection. Gen4.2 must not optimize legacy OOD scores. Future training must explicitly implement the new validation contract before launch. No extra training epochs or new test scoring authorized by this decision.
+
+
 导师反馈（研究者转述，非独立核实的逐字会议记录）：“做不到通用模型很正常，你那些无机晶体矿物，甚至有机晶体啥的我也不关心。”
 
 最终目标为铁电、压电及相关 ABO3 材料的实测 PXRD 七晶系识别。通用模型是预训练基础设施。允许非目标域性能下降，但不得掩盖目标域退化。
