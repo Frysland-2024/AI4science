@@ -1,0 +1,82 @@
+{
+  "schema": "ai4science.gen4_3_data_protocol.v1",
+  "status": "EFFECTIVE_FOR_AUDIT_AND_CANDIDATE_ADMISSION_ONLY",
+  "target": "Measured ferroelectric/piezoelectric/related ABO3 PXRD seven-crystal-system classification",
+  "optional_tasks": [
+    "space-group recognition",
+    "lattice-parameter prediction"
+  ],
+  "existing_general_protocols_unchanged": true,
+  "execution": {
+    "training": false,
+    "formal_splits_frozen": false,
+    "formal_scoring": false,
+    "structure_generation": false,
+    "large_scale_render": false
+  },
+  "gates": {
+    "dataset_roles": [
+      "simulator_calibration",
+      "development",
+      "final_real_test"
+    ],
+    "disjoint_roles": true,
+    "grouping": [
+      "duplicate_geometry",
+      "original_source_study",
+      "temperature_series",
+      "continuous_composition_and_solid_solution",
+      "generated_parent",
+      "whole_family_for_family_holdout"
+    ],
+    "synthetic_eval_exclude": [
+      "pretraining_ids",
+      "canonical_aliases",
+      "equivalent_structures",
+      "near_lineage",
+      "unresolved_exposure"
+    ],
+    "old_general_hold_only_can_be_reassessed": true,
+    "legacy_benchmarks_after_overlap": "not independent for adapted model",
+    "a4": {
+      "protected": true,
+      "exact_nominal_composition_hold_pending_explicit_independent_source_decision": true,
+      "exclude_same_batch_or_test_derived_structure_calibration_and_parameters": true
+    },
+    "evaluation_claims": [
+      "same_chemistry_sim_to_real",
+      "unseen_composition_sim_to_real",
+      "unseen_material_family"
+    ],
+    "single_phase_and_pressure_queues_separate": true
+  },
+  "explicit_no_publish": [
+    "private spectra",
+    "restricted CIF",
+    "weights",
+    "private paths or identifiers"
+  ],
+  "structure": {
+    "use_existing_dedup_receipts": true,
+    "strict_cross_version": {
+      "ltol": 0.03,
+      "stol": 0.08,
+      "angle_tolerance_deg": 1,
+      "scale": false,
+      "same_space_group": true,
+      "exact_fractional_composition": true
+    },
+    "archive_near": {
+      "ltol": 0.08,
+      "stol": 0.2,
+      "angle_tolerance_deg": 3,
+      "scale": true
+    },
+    "preserve_fractional_occupancy": true,
+    "train_candidate_verified_license_values": [
+      "COD_CC0",
+      "IUCr_RESEARCH_ONLY_ATTRIBUTE"
+    ],
+    "train_candidate_is_not_training_or_formal_split": true
+  }
+}
