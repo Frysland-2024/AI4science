@@ -711,3 +711,7 @@ The formerly proposed parent-budget experiment is complete: 4 budgets (984/2460/
 Research-role clarification (reported by project lead): Across the project, **Frysland-2024 has been the principal designer and planner of the scientific approach**, responsible for overall research direction, experimental design and changes in project strategy. This includes the main same-parent JS study, simulated OOD validation, the RRUFF and CNRS real-domain experiments, and the parent-budget/Data Efficiency design. **Cuifa01 participated primarily in executing these plans**, giving auxiliary ideas and feedback, helping collect/organize data, and contributing software implementation, GPU experiments, desktop transfer and other operational work. Supporting ideas and execution should not be presented as joint overall project design or leadership. This clarifies roles without changing original Git authorship, executed data, or independently determining formal manuscript authorship.
 
 Current competition reporting: see the [two-table reporting plan](REAL_DOMAIN_COMPETITION_TABLES_20261207.md).
+
+## GEN4.3 independent data protocol
+
+See [GEN4.3 PIEZO data protocol](GEN4_3_DATA_PROTOCOL.md) and the machine-readable rules. Applies only to source audit and candidate eligibility. No training, scoring, simulation campaign or formal split freeze is authorized by this record. GEN4.1 remains unchanged.
