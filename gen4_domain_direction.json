@@ -8,7 +8,7 @@
   "gen41": "existing authorization and protocol unchanged",
   "gen42": "closure audit candidate; implementation and training require separate approval",
   "gen43": "domain adaptation planning and data preparation",
-  "auxiliary_tasks": "not standalone research goals",
+  "auxiliary_tasks": "Space-group recognition and lattice-parameter prediction remain optional independent domain research extensions, subject to evidence, resources and separate authorization; not mandatory thesis deliverables.",
   "new_execution_authorized": false,
   "frozen_protocols_unchanged": true
 }

@@ -13,7 +13,7 @@
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-**2026-12-12 OWNER DECISION: TARGET-DOMAIN PRIORITY (supersedes conflicting earlier roadmap priorities).** See [advisor feedback and scope decision](GEN4_DOMAIN_SCOPE_DECISION_20261212.md) and `gen4_domain_direction.json` at repository root. PIEZO/ABO3 measured crystal-system recognition is the final goal; OPXRD-98 and extreme OOD are not dedicated optimization targets. Gen4.2 is a conditional closure audit, not mandatory retraining. Gen4.1 existing authorization and frozen protocols remain unchanged. No new execution authorization.
+**2026-12-12 OWNER DECISION: TARGET-DOMAIN PRIORITY (supersedes conflicting earlier roadmap priorities).** See [advisor feedback and scope decision](GEN4_DOMAIN_SCOPE_DECISION_20261212.md) and `gen4_domain_direction.json` at repository root. PIEZO/ABO3 measured crystal-system recognition is the final goal; OPXRD-98 and extreme OOD are not dedicated optimization targets. Gen4.2 is a conditional closure audit, not mandatory retraining. Space-group recognition and lattice-parameter prediction remain optional independent domain extensions, not mandatory thesis deliverables. Gen4.1 existing authorization and frozen protocols remain unchanged. No new execution authorization.
 
 
 
