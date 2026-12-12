@@ -13,6 +13,8 @@
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
+**2026-12-12 导师反馈：明确后续研究的领域目标（ACTIVE）。** 据研究者转述，谭启教授要求后续实现铁电、压电材料，乃至 ABO₃ 型材料的准确晶系预测即可。后续优先发展面向该材料域的 PXRD 晶系分类，并以可靠标注的独立真实实验谱上的晶系预测准确性为核心评价依据；全材料域的最优 Benchmark 成绩并非必要目标，完整物相鉴定、空间群识别及参数反演也不是该要求的必要条件。尚未确定数值化验收阈值。此条收敛科学目标，不改变既有冻结训练/验证/测试划分、实验结果、评价协议或此前单独批准的 Gen4.1 执行安排，也不构成 Gen4.2 或其他新训练及正式评分的授权。
+
 Current campaign status (2026-12-11): V11 paired campaign TERMINATED; Gen3 completed and frozen; Gen4 LK aggregate results recorded on the isolated research branch; Gen4.1 MP9 indefinitely DEFERRED, not launched; Gen4.2 is a future candidate only. No new training or scoring is authorized. The schema-4 generated block above describes the legacy V10-V11 campaign, not the later generations. See docs/CURRENT_STATE.md for the current decision and evidence boundaries.
 
 **2026-12-10 研究者决定：Gen4.1 无限期推迟，未启动。** 原定北京时间 12 月 11、12 日凌晨 01:00 的两次自动执行均已禁用，不另排期、不自动恢复。实验代码、验收和计划作为历史保留；恢复须等研究者明确通知，再确认新的训练窗口。本条不授权训练或评分。

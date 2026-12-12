@@ -1,5 +1,8 @@
 # Project History — Public Research Timeline
 
+## 2026-12-12: Focus the scientific target on ferroelectric/piezoelectric and ABO₃ materials
+
+Research decision: the owner relayed supervisor feedback that accurate PXRD crystal-system prediction for ferroelectric and piezoelectric materials, or the broader ABO₃ material family, is a sufficient target. Prioritize reliable crystal-system accuracy on independent measured spectra within the target domain instead of requiring state-of-the-art scores across all materials. No numerical acceptance threshold was specified; no new training, scoring, dataset changes or experiment authorization follows from this clarification. See [current research goal](CURRENT_STATE.md).
 ## 2026-12-10: Gen4.1 indefinitely postponed
 
 Gen3 completed and frozen on December 9. Gen4.1 MP9 remains unlaunched and indefinitely deferred pending explicit owner authorization. Gen4.2 is only a future candidate: existing March-Dollase and crystal-system-preserving lattice microdeformation may be considered after Gen4.1 results. Keep the fixed flat background and existing whole-pattern noise; no additional background, training or scoring authorized. See [current state](CURRENT_STATE.md) and [simulator audit](SIMULATOR_FORENSICS_20261207.md).
