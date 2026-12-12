@@ -1,5 +1,9 @@
 # Project History — Public Research Timeline
 
+## 2026-12-12: Separate simulator improvement (Gen4.2) from domain-specific learning (Gen4.3)
+
+Research decision: based on the advisor's requirement as reported by the owner, prioritize reliable measured-PXRD crystal-system classification for ferroelectric, piezoelectric and related ABO3 materials over universal benchmark leadership. Gen4.2 remains the simulator-improvement candidate; Gen4.3 is the separately named domain-specific direction, with related functional/nonpolar phases included and optional non-perovskite extensions. This does not authorize new training or scoring or change the Gen4.1 schedule. See [current scope](CURRENT_STATE.md).
+
 ## 2026-12-12: Focus the scientific target on ferroelectric/piezoelectric and ABO₃ materials
 
 Research decision: the owner relayed supervisor feedback that accurate PXRD crystal-system prediction for ferroelectric and piezoelectric materials, or the broader ABO₃ material family, is a sufficient target. Prioritize reliable crystal-system accuracy on independent measured spectra within the target domain instead of requiring state-of-the-art scores across all materials. No numerical acceptance threshold was specified; no new training, scoring, dataset changes or experiment authorization follows from this clarification. See [current research goal](CURRENT_STATE.md).
