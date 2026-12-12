@@ -15,6 +15,10 @@
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
+**2026-12-12 OWNER DECISION: TARGET-DOMAIN PRIORITY (supersedes conflicting earlier roadmap priorities).** See [advisor feedback and scope decision](docs/GEN4_DOMAIN_SCOPE_DECISION_20261212.md) and `gen4_domain_direction.json` at repository root. PIEZO/ABO3 measured crystal-system recognition is the final goal; OPXRD-98 and extreme OOD are not dedicated optimization targets. Gen4.2 is a conditional closure audit, not mandatory retraining. Gen4.1 existing authorization and frozen protocols remain unchanged. No new execution authorization.
+
+
+
 Current campaign status (2026-12-12): V11 paired campaign TERMINATED; Gen3 completed and frozen; Gen4 LK aggregate results recorded on the isolated research branch; Gen4.1 MP9 owner-authorized resumption SCHEDULED_NOT_STARTED for 2026-12-13 01:00 Beijing time (2026-12-14 fallback, 01:00-12:00 windows). Only the previously approved 35-epoch Gen4.1 campaign, default post-freeze Synthetic Test and its previously approved public external comparisons are authorized; Gen4.2 remains a future simulator-improvement candidate only; Gen4.3 is the owner-confirmed domain-specific direction (planning/data preparation only). The schema-4 generated block above describes the legacy V10-V11 campaign, not the later generations. See docs/CURRENT_STATE.md for the current decision and evidence boundaries.
 
 **Gen4 roadmap (owner-confirmed 2026-12-12):** Gen4.2 is reserved for the existing simulator-improvement direction; Gen4.3 is the functional-electroceramics/ABO3 domain-specific crystal-system classification direction. Follow the [Gen4.3 scope and evidence boundaries](docs/CURRENT_STATE.md). This is a research-direction record, not permission for new training, formal scoring, or changes to frozen evaluation sets.

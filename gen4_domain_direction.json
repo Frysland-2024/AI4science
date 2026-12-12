@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-12",
+  "status": "OWNER_CONFIRMED_DIRECTION_ONLY",
+  "target": "measured PIEZO and related ABO3 seven-crystal-system classification",
+  "general_model_role": "pretraining infrastructure",
+  "opxrd98": "historical and already authorized evaluation; no dedicated optimization",
+  "extreme_ood": "diagnostic; future domain weighting requires independent evidence",
+  "gen41": "existing authorization and protocol unchanged",
+  "gen42": "closure audit candidate; implementation and training require separate approval",
+  "gen43": "domain adaptation planning and data preparation",
+  "auxiliary_tasks": "not standalone research goals",
+  "new_execution_authorized": false,
+  "frozen_protocols_unchanged": true
+}
