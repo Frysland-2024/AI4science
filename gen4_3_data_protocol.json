@@ -121,7 +121,8 @@
     "train_candidate_verified_license_values": [
       "COD_CC0",
       "IUCr_RESEARCH_ONLY_ATTRIBUTE",
-      "DRYAD_CC0_SOURCE_DOCUMENTED_ADAPTATION_LOCAL"
+      "DRYAD_CC0_SOURCE_DOCUMENTED_ADAPTATION_LOCAL",
+      "FIGSHARE_V4_DATACITE_CC_BY_4_0_LOCAL_ATTRIBUTION"
     ],
     "train_candidate_is_not_training_or_formal_split": true,
     "fractional_occupancy_admission": {
@@ -132,7 +133,10 @@
       "unresolved_close_split_sites_hold": true,
       "average_bragg_model_only": true,
       "no_forced_ordering": true,
-      "separate_source_rights_gate": true
+      "separate_source_rights_gate": true,
+      "verified_mutually_exclusive_split_sites_allowed": true,
+      "split_cluster_gate": "same-role partial sites, all alternatives partial, sum <=1, compact isolated groups; exact source coordinates/occupancies retained; topology grouping audit-only",
+      "production_renderer_equivalence_before_training": true
     },
     "computed_local_candidate": {
       "require_exact_source_payload_and_provenance": true,
@@ -141,10 +145,18 @@
       "figshare_downstream_license_not_asserted": true,
       "require_attribution": true,
       "no_redistribution": true,
-      "source_type_separate": true
+      "source_type_separate": true,
+      "smidt_exact_version_datacite_cc_by_4_0": true,
+      "smidt_require_exact_deposited_payload_file_md5_and_version": true,
+      "workflow_failure_not_automatic_endpoint_invalidity": true,
+      "workflow_failure_does_not_establish_phase_stability": true
     },
     "candidate_type_aliases": {
       "EXPERIMENTAL_AVERAGE_BRAGG": "EXPERIMENTAL_AVERAGE_OCCUPANCY"
+    },
+    "seven_system_only_candidate_exceptions": {
+      "same_system_space_group_source_conflict": "eligible only if seven-system label stable and documented; exclude space-group supervision",
+      "published_coexistence_component": "independent nominal component simulation only; exclude as pure measured truth"
     }
   },
   "primary_claim": "independent_real_measurement_sim_to_real_in_target_material_domain",
@@ -163,6 +175,19 @@
       "apply_script": "scripts/apply_gen4_3_targeted_supplement.py",
       "verify_script": "scripts/verify_gen4_3_targeted_supplement.py",
       "historical_v2_receipts_immutable": true
+    },
+    "reassessment_46_20261213": {
+      "audit": "scripts/audit_gen4_3_remaining_groups.py",
+      "apply": "scripts/apply_gen4_3_remaining_groups.py",
+      "local_receipts": "_local/PIEZO-Synthetic/gen4_3_audit/reassessment_46_20261213",
+      "candidate_groups_before": 52,
+      "candidate_groups_after": 87,
+      "experimental": 43,
+      "computed": 44,
+      "remaining_unadmitted_from_original_target_groups": 11,
+      "formal_splits": false,
+      "training": false,
+      "final_scoring": false
     }
   }
 }
