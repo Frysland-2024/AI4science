@@ -1,0 +1,24 @@
+{
+  "version": "PiezoAI4-v1.0.0",
+  "status": "deployed_local_research_preview",
+  "primary_task": "crystal_system_classification",
+  "supported_classes": [
+    "orthorhombic",
+    "tetragonal",
+    "trigonal",
+    "cubic"
+  ],
+  "deployment_config": "deployments/PiezoAI_v1.0.0/deployment.json",
+  "deployment_config_sha256": "77de1654f7454b523479014ec0438f28373bec1f4916361174fd624cc795037a",
+  "head_sha256": "3232951664048968dccb5650d61d1281726306e51ad60c876ee7ee93e806f5bc",
+  "encoder_sha256": "14587557f70d09641fbe61b3bed3d128fdd98b02baa948127c7ba2c47b0cbc19",
+  "historical_internal_cv": {
+    "correct": 129,
+    "total": 134,
+    "independent_external": false
+  },
+  "superseded": "three-system PiezoAI",
+  "entrypoint": "deployments/PiezoAI_v1.0.0/app.py",
+  "acceptance": "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md",
+  "deployment_config_sha256_line_endings": "LF"
+}
