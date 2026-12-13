@@ -36,7 +36,7 @@ GRID_STEP: float = 0.02
 GRID_BINS: int = 3500  # exact Gen3 10.00..79.98 deg grid
 UNIFORM_CHANNELS: int = 16
 BG_ORDER: int = 3  # exact Gen3 degree-3 Chebyshev over [0.02, 130.0] deg
-ALL_VAL_PROFILES: tuple[str, ...] = ("nominal",) + PROFILES
+ALL_VAL_PROFILES: tuple[str, ...] = ("nominal",) + PROFILES + ("ood_texture_lattice",)
 
 
 @dataclass(frozen=True)
