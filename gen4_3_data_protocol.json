@@ -1,0 +1,193 @@
+{
+  "schema": "ai4science.gen4_3_data_protocol.v2",
+  "status": "EFFECTIVE_FOR_AUDIT_AND_CANDIDATE_ADMISSION_ONLY",
+  "target": "Accuracy, stability and practical usability on independently measured PIEZO and related ABO3 PXRD seven-crystal-system classification",
+  "optional_tasks": [
+    "space-group recognition",
+    "lattice-parameter prediction"
+  ],
+  "existing_general_protocols_unchanged": true,
+  "execution": {
+    "training": false,
+    "formal_splits_frozen": false,
+    "formal_scoring": false,
+    "structure_generation": false,
+    "large_scale_render": false
+  },
+  "gates": {
+    "dataset_roles": [
+      "simulator_calibration",
+      "development",
+      "final_real_test"
+    ],
+    "disjoint_roles": true,
+    "grouping": [
+      "duplicate_geometry",
+      "original_source_study",
+      "temperature_series",
+      "continuous_composition_and_solid_solution",
+      "generated_parent",
+      "whole_family_for_family_holdout"
+    ],
+    "old_general_hold_only_can_be_reassessed": true,
+    "legacy_benchmarks_after_overlap": "not independent for adapted model; do not modify frozen general protocols",
+    "a4": {
+      "protected": true,
+      "exact_nominal_composition_hold_pending_explicit_independent_source_decision": false,
+      "exclude_same_batch_or_test_derived_structure_calibration_and_parameters": true,
+      "independent_public_exact_composition_or_equivalent_allowed_after_source_and_sample_independence_review": true,
+      "freeze_membership_labels_and_measurement_evidence_unchanged": true,
+      "no_test_derived_information_even_if_same_structure_permitted": true
+    },
+    "evaluation_claims": [
+      "independent_measurement_known_structure_or_chemistry_sim_to_real",
+      "unseen_composition_sim_to_real_optional",
+      "unseen_material_family_optional"
+    ],
+    "single_phase_and_pressure_queues_separate": true,
+    "synthetic_validation": {
+      "known_structure_development": {
+        "allowed_pretraining_exposures": [
+          "seen_or_equivalent",
+          "near_pretraining",
+          "unverified_unseen"
+        ],
+        "same_structure_as_finetuning_train_allowed": true,
+        "future_view_partition_requirements": [
+          "independent deterministic RNG streams and view IDs",
+          "whole coupled view group assigned to one role",
+          "no reused spectra or near-identical perturbation views (hash and numerical similarity audit)",
+          "no shared fitted measured-test statistics",
+          "report parent-cluster sampling and seen structure scope"
+        ],
+        "status": "conditional eligibility only; no assignments or frozen views"
+      },
+      "unseen_structure_optional": {
+        "exclude": [
+          "pretraining_ids",
+          "canonical_aliases",
+          "equivalent_structures",
+          "near_lineage",
+          "unresolved_exposure"
+        ],
+        "also_group_finetuning_train_related_structures": true,
+        "require_verified_checkpoint_exposure": true
+      },
+      "unseen_family_optional": {
+        "whole_family_holdout": true,
+        "require_verified_checkpoint_exposure": true
+      }
+    },
+    "train_structure_exposure_not_standalone_hold": [
+      "pretraining_seen",
+      "legacy_general_eval_same_composition",
+      "legacy_general_eval_equivalent",
+      "independent_public_same_target_composition",
+      "independent_public_same_target_phase_or_equivalent",
+      "same_material_family"
+    ],
+    "real_test_exclusions": [
+      "final_test_spectrum",
+      "test_derived_refinements_or_CIF",
+      "same_sample_or_batch_corresponding_CIF_and_parameters",
+      "test_derived_noise_background_width_statistics",
+      "final_test_used_in_fit_calibration_selection_early_stop"
+    ],
+    "primary_sim_to_real_structure_overlap_allowed": true
+  },
+  "explicit_no_publish": [
+    "private spectra",
+    "restricted CIF",
+    "weights",
+    "private paths or identifiers"
+  ],
+  "structure": {
+    "use_existing_dedup_receipts": true,
+    "strict_cross_version": {
+      "ltol": 0.03,
+      "stol": 0.08,
+      "angle_tolerance_deg": 1,
+      "scale": false,
+      "same_space_group": true,
+      "exact_fractional_composition": true
+    },
+    "archive_near": {
+      "ltol": 0.08,
+      "stol": 0.2,
+      "angle_tolerance_deg": 3,
+      "scale": true
+    },
+    "preserve_fractional_occupancy": true,
+    "train_candidate_verified_license_values": [
+      "COD_CC0",
+      "IUCr_RESEARCH_ONLY_ATTRIBUTE",
+      "DRYAD_CC0_SOURCE_DOCUMENTED_ADAPTATION_LOCAL",
+      "FIGSHARE_V4_DATACITE_CC_BY_4_0_LOCAL_ATTRIBUTION"
+    ],
+    "train_candidate_is_not_training_or_formal_split": true,
+    "fractional_occupancy_admission": {
+      "preserve_source": true,
+      "require_native_cif_atom_coordinate_occupancy_match": true,
+      "require_nominal_gsas_fsq_valid": true,
+      "require_stable_sg_and_BO6_corner_connectivity": true,
+      "unresolved_close_split_sites_hold": true,
+      "average_bragg_model_only": true,
+      "no_forced_ordering": true,
+      "separate_source_rights_gate": true,
+      "verified_mutually_exclusive_split_sites_allowed": true,
+      "split_cluster_gate": "same-role partial sites, all alternatives partial, sum <=1, compact isolated groups; exact source coordinates/occupancies retained; topology grouping audit-only",
+      "production_renderer_equivalence_before_training": true
+    },
+    "computed_local_candidate": {
+      "require_exact_source_payload_and_provenance": true,
+      "require_quality_topology_symmetry_and_rights": true,
+      "matminer_documented_CC0_upstream_adaptation_local_only": true,
+      "figshare_downstream_license_not_asserted": true,
+      "require_attribution": true,
+      "no_redistribution": true,
+      "source_type_separate": true,
+      "smidt_exact_version_datacite_cc_by_4_0": true,
+      "smidt_require_exact_deposited_payload_file_md5_and_version": true,
+      "workflow_failure_not_automatic_endpoint_invalidity": true,
+      "workflow_failure_does_not_establish_phase_stability": true
+    },
+    "candidate_type_aliases": {
+      "EXPERIMENTAL_AVERAGE_BRAGG": "EXPERIMENTAL_AVERAGE_OCCUPANCY"
+    },
+    "seven_system_only_candidate_exceptions": {
+      "same_system_space_group_source_conflict": "eligible only if seven-system label stable and documented; exclude space-group supervision",
+      "published_coexistence_component": "independent nominal component simulation only; exclude as pure measured truth"
+    }
+  },
+  "primary_claim": "independent_real_measurement_sim_to_real_in_target_material_domain",
+  "optional_generalization_claims": [
+    "unseen_structure",
+    "unseen_composition",
+    "unseen_material_family"
+  ],
+  "audit_revision": {
+    "prior_receipts_immutable": true,
+    "v2_incremental_script": "scripts/audit_gen4_3_piezo_catalogue_v2.py",
+    "candidate_eligibility_only": true,
+    "targeted_20261213": {
+      "scope": "targeted COD intake; no formal splits or training",
+      "audit_script": "scripts/audit_gen4_3_targeted_supplement.py",
+      "apply_script": "scripts/apply_gen4_3_targeted_supplement.py",
+      "verify_script": "scripts/verify_gen4_3_targeted_supplement.py",
+      "historical_v2_receipts_immutable": true
+    },
+    "reassessment_46_20261213": {
+      "audit": "scripts/audit_gen4_3_remaining_groups.py",
+      "apply": "scripts/apply_gen4_3_remaining_groups.py",
+      "local_receipts": "_local/PIEZO-Synthetic/gen4_3_audit/reassessment_46_20261213",
+      "candidate_groups_before": 52,
+      "candidate_groups_after": 87,
+      "experimental": 43,
+      "computed": 44,
+      "remaining_unadmitted_from_original_target_groups": 11,
+      "formal_splits": false,
+      "training": false,
+      "final_scoring": false
+    }
+  }
+}

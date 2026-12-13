@@ -14,6 +14,9 @@ This index preserves scientific provenance without turning the public README int
 
 ## Historical work, not active tasks
 
+- PAW module archive (local, not distributed): owner-discontinued auxiliary XRD anomaly-warning module; all historical versions, source assets, calibration and negative findings are retained, with no active deployment or further development.
+
+
 Parameter inversion, DONUT-inspired PXRD, forward reconstruction and AutoLab are retained as historical research evidence, including negative outcomes. See closed PRs #36, #42, #43, #45 and #46 and their linked reports. Their existence does **not** authorize new experiments.
 
 ## Retired GitHub Actions (2026-11-09)
