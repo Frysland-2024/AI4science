@@ -21,6 +21,7 @@ from xrd_robustness.gen3.fcj_reference import fcj_forward
 from xrd_robustness.gen3.keyed_noise import KeyedCudaNoise, view_seed_keys
 
 from .fast_cuda import FastRaggedCudaFCJ, cpu_pack_rows, fast_batch_parameters
+from .texture_axes import lattice_texture_axis_candidates
 from .physics import (
     ALL_VAL_PROFILES,
     DEFAULT_PHYSICS,
@@ -234,12 +235,22 @@ class Gen4Panel:
         off = np.cumsum([0] + lens)
         mids = [r.material_id for r in items]
 
-        # Exact Gen3 rule: only ood_texture requires per-parent texture candidates.
-        if any(prof == "ood_texture" for _, prof in views):
-            grid_hi = self.cfg.grid_lo + (self.cfg.grid_bins - 1) * self.cfg.grid_step
-            t_list, c_list = zip(
-                *[texture_candidates_for_row(r.reflections, grid_lo=self.cfg.grid_lo, grid_hi=grid_hi, wavelength=self.cfg.wavelength) for r in items]
-            )
+        # Legacy ood_texture preserves the historical visible-reflection sampler.
+        # ood_texture_lattice samples crystallographic directions independently of
+        # reflection visibility/structure-factor extinction.
+        has_legacy_texture = any(prof == "ood_texture" for _, prof in views)
+        has_lattice_texture = any(prof == "ood_texture_lattice" for _, prof in views)
+        if has_legacy_texture and has_lattice_texture:
+            raise ValueError("legacy and lattice-axis texture profiles must be rendered in separate calls")
+        if has_legacy_texture or has_lattice_texture:
+            if has_lattice_texture:
+                candidates, count = lattice_texture_axis_candidates(max_index=2, limit=16)
+                t_list, c_list = [candidates] * n, [count] * n
+            else:
+                grid_hi = self.cfg.grid_lo + (self.cfg.grid_bins - 1) * self.cfg.grid_step
+                t_list, c_list = zip(
+                    *[texture_candidates_for_row(r.reflections, grid_lo=self.cfg.grid_lo, grid_hi=grid_hi, wavelength=self.cfg.wavelength) for r in items]
+                )
             axis = self._to_device(np.stack(t_list), torch.float64)
             num = self._to_device(np.array(c_list, dtype=np.int64), torch.long)
         else:
@@ -274,7 +285,8 @@ class Gen4Panel:
             else:
                 u = _cpu_uniform_from_keys(keys, UNIFORM_CHANNELS)
 
-            opt = gen3_draw(u, axis, num, prof)
+            draw_profile = "ood_texture" if prof == "ood_texture_lattice" else prof
+            opt = gen3_draw(u, axis, num, draw_profile)
             chunks_out = []
             for sl, rid, cnt, ids, det_root, prefix in topology:
                 p = PXCViews(**{k: val[sl] for k, val in vars(opt.sample).items()})
