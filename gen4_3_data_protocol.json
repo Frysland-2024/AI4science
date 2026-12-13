@@ -33,8 +33,11 @@
     "legacy_benchmarks_after_overlap": "not independent for adapted model; do not modify frozen general protocols",
     "a4": {
       "protected": true,
-      "exact_nominal_composition_hold_pending_explicit_independent_source_decision": true,
-      "exclude_same_batch_or_test_derived_structure_calibration_and_parameters": true
+      "exact_nominal_composition_hold_pending_explicit_independent_source_decision": false,
+      "exclude_same_batch_or_test_derived_structure_calibration_and_parameters": true,
+      "independent_public_exact_composition_or_equivalent_allowed_after_source_and_sample_independence_review": true,
+      "freeze_membership_labels_and_measurement_evidence_unchanged": true,
+      "no_test_derived_information_even_if_same_structure_permitted": true
     },
     "evaluation_claims": [
       "independent_measurement_known_structure_or_chemistry_sim_to_real",
@@ -89,7 +92,8 @@
       "same_sample_or_batch_corresponding_CIF_and_parameters",
       "test_derived_noise_background_width_statistics",
       "final_test_used_in_fit_calibration_selection_early_stop"
-    ]
+    ],
+    "primary_sim_to_real_structure_overlap_allowed": true
   },
   "explicit_no_publish": [
     "private spectra",
@@ -138,6 +142,9 @@
       "require_attribution": true,
       "no_redistribution": true,
       "source_type_separate": true
+    },
+    "candidate_type_aliases": {
+      "EXPERIMENTAL_AVERAGE_BRAGG": "EXPERIMENTAL_AVERAGE_OCCUPANCY"
     }
   },
   "primary_claim": "independent_real_measurement_sim_to_real_in_target_material_domain",
@@ -149,6 +156,13 @@
   "audit_revision": {
     "prior_receipts_immutable": true,
     "v2_incremental_script": "scripts/audit_gen4_3_piezo_catalogue_v2.py",
-    "candidate_eligibility_only": true
+    "candidate_eligibility_only": true,
+    "targeted_20261213": {
+      "scope": "targeted COD intake; no formal splits or training",
+      "audit_script": "scripts/audit_gen4_3_targeted_supplement.py",
+      "apply_script": "scripts/apply_gen4_3_targeted_supplement.py",
+      "verify_script": "scripts/verify_gen4_3_targeted_supplement.py",
+      "historical_v2_receipts_immutable": true
+    }
   }
 }

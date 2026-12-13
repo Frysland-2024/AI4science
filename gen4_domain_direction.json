@@ -15,5 +15,5 @@
     "selection_revision_authorized": true,
     "synthetic_test_policy": "Preserve full frozen Gen4 80/10/10 Test cohort (15496 parents). Replace prospective six-profile OOD scoring with nominal and fixed in-range single-spectrum evaluation. No intersection or resplit. Gen3 comparisons require separate leakage audit; no new scoring authorized.",
     "gen3": "SEMI_RETIRED: historical reference and mechanism diagnostics only",
-    "gen43_evaluation_scope": "independent measured sample and batch; independently sourced known structures permitted; known-structure independent-perturbation development allowed; unseen-structure/family generalization optional, separate claims; no formal split/training/scoring authorization"
+    "gen43_evaluation_scope": "independent measured sample and batch; independently sourced identical structures and exact compositions permitted after source/sample independence checks; known-structure independent-perturbation development allowed; unseen-structure/family generalization optional; no formal split/training/scoring authorization"
 }
