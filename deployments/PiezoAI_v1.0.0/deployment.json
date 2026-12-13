@@ -1,0 +1,15 @@
+{
+  "version": "PiezoAI4-v1.0.0",
+  "encoder_path": "gen4_v31_encoder.pt",
+  "encoder_sha256": "14587557f70d09641fbe61b3bed3d128fdd98b02baa948127c7ba2c47b0cbc19",
+  "head_path": "piezoai_four_class_head.npz",
+  "head_sha256": "3232951664048968dccb5650d61d1281726306e51ad60c876ee7ee93e806f5bc",
+  "min_observed_training_coverage": 0.8571428571428571,
+  "classes": [
+    "orthorhombic",
+    "tetragonal",
+    "trigonal",
+    "cubic"
+  ],
+  "status": "deployed_local_research_preview"
+}
