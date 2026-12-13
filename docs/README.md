@@ -3,6 +3,7 @@
 **Start here for current research, not with the chronological archive.**
 
 ## Active project
+- [PiezoAI measurement-adaptive design principle](PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md) — owner-confirmed principle for adapting to real laboratory measurement conditions.
 - [Current state](CURRENT_STATE.md) — authoritative scientific status and execution boundaries.
 - [Archived 380-only paired machine plan](../server_migration/phase2_paired_plan.json) — read-only historical record (380-epoch JS campaign terminated on 2026-12-07 pending JS redesign).
 - [Historical V11 HPO plan](PXRD_154975_CLOUD_HPO_EXECUTION_PLAN_20261103.md) — technical reference.
