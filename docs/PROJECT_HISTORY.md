@@ -72,7 +72,7 @@ Owner narrowed Phase 2 to final scaled JS versus published methods on comparable
 
 ## 2026-12-04: Two-phase PXRD research scope and manuscript gate (owner correction)
 
-Phase 1 (through V9 and its subsequent evidence analyses) is complete and establishes method effectiveness, but is interim evidence only and insufficient for a standalone paper. Phase 2 (V10-V11) is incomplete and currently deferred after simulator/data/pipeline preparation and Train-only diagnostics; target Stage 0, HPO, confirmation, final training, synthetic Test and RRUFF-Cu1011 scoring have not run. Phase 2 addresses scale-up and absolute/competitive real-domain performance. Only the combined research after Phase 2 completion and evidence review is the complete contribution eligible for manuscript writing. The owner also clarified that main is the sole active PXRD research branch; the independent YIXIN collaboration branch and its working materials are completed and separate. Earlier interpretations of the November freeze as project closure or manuscript-only work are superseded; no metrics, protocols or execution authorization change. See [CURRENT_STATE](CURRENT_STATE.md).
+Phase 1 (through V9 and its subsequent evidence analyses) is complete and establishes method effectiveness, but is interim evidence only and insufficient for a standalone paper. Phase 2 (V10-V11) is incomplete and currently deferred after simulator/data/pipeline preparation and Train-only diagnostics; target Stage 0, HPO, confirmation, final training, synthetic Test and RRUFF-Cu1011 scoring have not run. Phase 2 addresses scale-up and absolute/competitive real-domain performance. Only the combined research after Phase 2 completion and evidence review is the complete contribution eligible for manuscript writing. The owner also clarified that main is the sole active PXRD research branch; the completed external collaboration remains separate and is not part of this project. Earlier interpretations of the November freeze as project closure or manuscript-only work are superseded; no metrics, protocols or execution authorization change. See [CURRENT_STATE](CURRENT_STATE.md).
 
 ## 2026-12-01: 陶瓷 XRD 协作结项与科研方法复盘
 
@@ -80,7 +80,7 @@ Phase 1 (through V9 and its subsequent evidence analyses) is complete and establ
 
 **第二条方法经验：寻找所需科学证据，而非执着于特定文献。** 1995 年 Nalbandyan 等关于 Na–Sc–Ti–O 的俄语论文未能取得全文；据研究者反馈，文献代购也未找到。研究者主动提出寻找替代文献，将目标从取得指定论文转向获取能够回答材料学问题的独立证据。最终找到的 Reid & Sienko (1967) 原始论文直接报道相同名义组成的合成产物，并提供关键晶胞参数，对当前问题比单纯追索指定论文更直接。替代来源必须按实际内容、相关性和证据等级评估，不可假定与缺失论文完全等价，也不能声称已核实其全文。此案例说明检索路径受阻不等于科学问题无解；应重新界定缺失的信息，沿化学式、结构族、引用链、不同语言及历史研究寻找可验证的独立证据。与领域知识优先的原则共同构成可迁移的科研经验。
 
-**结项决定：** 个人 Milly/YIXIN 协作任务已完成交付，不再主动推进。见[证据与交接](MILLY_SC_XRD_NEGATIVE_RESULTS_2026-11-19.md#2026-12-01-closure-and-handoff)。冻结 PXRD 分类主线不变。
+**结项决定：** 外部陶瓷 XRD 协作已完成交付，不再主动推进。冻结 PXRD 分类主线不变。
 
 ## 2026-11-19: Anthropic 的光谱研究与通用科研 Agent——“手与脑子”以及野牛问题的延续
 

@@ -38,7 +38,6 @@ Read the [full results and caveats](xrd_robustness/reports/RESULTS.md), [calibra
 
 Current campaign status (2026-12-11): V11 paired campaign TERMINATED; Gen3 completed and frozen; Gen4 LK aggregate results recorded on the isolated research branch; Gen4.1 MP9 indefinitely DEFERRED, not launched; Gen4.2 is a future candidate only. No new training or scoring is authorized. The schema-4 generated block above describes the legacy V10-V11 campaign, not the later generations. See docs/CURRENT_STATE.md for the current decision and evidence boundaries.
 
-The main branch tracks the two-phase PXRD recognition project only. The completed YIXIN ceramic-XRD collaboration is a separate branch and is not part of PXRD phase progress.
 
 See [current state](docs/CURRENT_STATE.md) for scientific context and evidence boundaries.
 
