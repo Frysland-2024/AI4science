@@ -1,0 +1,68 @@
+# AI4Science — Physics-Guided PXRD Crystal-System Classification & PiezoAI
+
+Crystal-system identification from powder X-ray diffraction (PXRD) patterns via physics-guided simulation, same-parent consistency supervision, and a frozen general-domain encoder supporting the local PiezoAI v1.0.0 research preview.
+
+![Project Overview](docs/assets/project_overview.svg)
+
+## Current status (2026-12-15)
+
+| Track | Status | Reference |
+|---|---|---|
+| **Phase 1 (V9)** | **COMPLETE / FROZEN** — Controlled Dynamic JS vs matched Dynamic ERM (+5.46 pp Simulated OOD Macro-F1; RRUFF-301 few-shot gains) | [RESULTS.md](xrd_robustness/reports/RESULTS.md) · [Supervision Framing](docs/archive/PXRD_SUPERVISION_FRAMING.md) |
+| **GEN3 → GEN4 / GEN4.2 V3.1** | **FROZEN PHASE-FINAL BASELINE** — 154,975-parent Cu Kα simulator, multi-task supervision, broadening & March–Dollase audits closed | [GEN4.2 Final Freeze](docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) · [Closure Audit](docs/GEN4_2_CLOSURE_AUDIT_20261213.md) |
+| **PiezoAI v1.0.0** | **LOCAL RESEARCH PREVIEW** — Frozen GEN4 V3.1 encoder + 4-class (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) linear head; multi-format parsing (`.rasx/.raw/.ras`/text), `{111}/{200}` zoom, batch export, exploratory entropy review hint; PAW retired | [Deployment Pointer](docs/state/piezoai_current.json) · [ACCEPTANCE.md](deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) |
+
+### PiezoAI v1.0.0 anonymous aggregate metrics (internal retrospective cohort)
+
+- **Category I (single-phase, n = 135):** spectrum-level Top-1 accuracy **132/135 (97.78%)**. All 3 misclassifications occur on pseudocubic patterns (tetragonal predicted as cubic).
+- **Category II (non-single-phase / anomaly, n = 21: 5 MPB + 16 impure/secondary-phase):** evaluated separately and never pooled into single-phase accuracy.
+- **Exploratory pure-entropy review hint (`H > 1.068`):** **5.19% FPR** (7/135) on Category I and **13/21** flagged on Category II. This is a screening review cue, not calibrated OOD rejection or phase-purity certification.
+- **Scope boundary:** These are internal retrospective development-cohort aggregates, not independent external validation. Raw spectra, spectrum-level records, sample/process metadata, model weights, and private lab analyses remain strictly local.
+
+## Phase 1: verified interim method evidence
+
+Simulated measurements derived from the same parent crystal share both the crystal-system label and parent identity. Phase 1 tested whether simulator-known parent provenance provides useful relational supervision (**Dynamic JS** vs matched two-view **Dynamic ERM**):
+
+| Evaluation | Outcome | Limit |
+|---|---|---|
+| Simulated OOD (5 matched seeds) | Macro-F1: ERM **0.6507**, JS **0.7053** (+5.46 pp) | 14,060-parent synthetic study, not real-spectrum accuracy |
+| RRUFF-301 few-shot adaptation | Macro-F1 delta: **+4.33 / +4.60 / +5.45 pp** at K = 1 / 2 / 5 | Few-shot adaptation, not zero-shot |
+| CNRS-318 zero-shot | Paired Macro-F1 delta +1.87 pp; accuracy 0.200 → 0.210 | Below majority baseline; bootstrap CI crosses zero |
+| Simulated parent-budget study | JS higher OOD Macro-F1 across four tested budgets | Post-main supplementary analysis; no quantitative structure-saving claim |
+
+See [RESULTS.md](xrd_robustness/reports/RESULTS.md), [CALIBRATION_ANALYSIS.md](xrd_robustness/reports/CALIBRATION_ANALYSIS.md), and [PARENT_BUDGET_EFFICIENCY.md](xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md).
+
+## Legacy V10–V11 status record (auto-synced)
+
+<!-- DOCS_SYNC:BEGIN research_status -->
+**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+
+- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
+- Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_TERMINATED.
+- Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
+- **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
+- Target Stage 0: PASS; HPO: PASS; Confirmation: NOT_RUN; Final training: PARTIAL_TERMINATED; Synthetic Test: NOT_RUN; RRUFF scoring: PASS; InformedXRD scoring: PASS.
+- This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
+<!-- DOCS_SYNC:END research_status -->
+
+The schema-4 generated block above records the retired V10–V11 campaign. Current campaign status (2026-12-15): GEN3 semi-retired; GEN4.2 V3.1 frozen as the phase-final baseline; PiezoAI v1.0.0 deployed locally; PAW retired; no GEN4.3 campaign or new training/scoring is currently planned. See [CURRENT_STATE.md](docs/CURRENT_STATE.md).
+
+## Repository layout
+
+- `xrd_robustness/` — PXRD simulation, training, evaluation, and non-data-bound tests ([README](xrd_robustness/README.md))
+- `deployments/PiezoAI_v1.0.0/` — Local four-system PiezoAI Streamlit app and parsing/export utilities ([ACCEPTANCE.md](deployments/PiezoAI_v1.0.0/ACCEPTANCE.md))
+- `docs/` — Active status, freeze decisions, design principles, and reproducibility policy ([Guide](docs/README.md) · [Current State](docs/CURRENT_STATE.md) · [Data Policy](docs/DATA_AND_REPRODUCIBILITY.md))
+- `docs/state/` — Machine-readable deployment and direction state JSONs
+- `scripts/` & `tests/` — Documentation sync/consistency checks, public-report preflight, task runner, and unit tests
+- `archive/` & `docs/archive/` — Historical modules (`xrd_inversion`, `xrd_pre_refinement`, `research_bridge`, `pxrd_autolab`, `server_migration`, `gen4_3_intake`) and archived protocols/audits ([Archive Guide](archive/README.md) · [Project History](docs/PROJECT_HISTORY.md))
+
+## Quick verification (fresh clone)
+
+```bash
+python scripts/sync_docs.py --check
+python scripts/check_docs_consistency.py --root .
+python scripts/check_public_report_preflight.py --ref HEAD
+python -m pytest -q tests/ xrd_robustness/tests/ -m "not data_bound"
+```
+
+[License](LICENSE) · [Citation](CITATION.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
