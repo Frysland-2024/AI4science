@@ -7,7 +7,7 @@
     "extreme_ood": "RETIRED: zero weight in all new model selection, early stopping, acceptance and optimization; historical diagnostics only, no routine new runs",
     "gen41": "Live legacy run unchanged; independent retrospective normal-validation selection authorized and deployed; results pending",
     "gen42": "FROZEN_PHASE_FINAL_BASELINE (GEN4.2 V3.1 accepted; active GEN4.2 development closed per docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md)",
-    "gen43": "domain adaptation data preparation; independent measured-spectrum accuracy, stability and practical usability primary",
+    "gen43": "NOT_PLANNED (no current GEN4.3 campaign or expansion planned as of 2026-12-14; historical protocol archived under docs/archive/GEN4_3_DATA_PROTOCOL.md)",
     "auxiliary_tasks": "Space-group recognition and lattice-parameter prediction remain optional independent domain research extensions, subject to evidence, resources and separate authorization; not mandatory thesis deliverables.",
     "new_execution_authorized": false,
     "frozen_protocols_unchanged": true,
@@ -16,5 +16,6 @@
     "synthetic_test_policy": "Preserve full frozen Gen4 80/10/10 Test cohort (15496 parents). Replace prospective six-profile OOD scoring with nominal and fixed in-range single-spectrum evaluation. No intersection or resplit. Gen3 comparisons require separate leakage audit; no new scoring authorized.",
     "gen3": "SEMI_RETIRED: historical reference and mechanism diagnostics only",
     "gen43_evaluation_scope": "independent measured sample and batch; independently sourced identical structures and exact compositions permitted after source/sample independence checks; known-structure independent-perturbation development allowed; unseen-structure/family generalization optional; no formal split/training/scoring authorization",
-    "piezoai_deployment": "PiezoAI4-v1.0.0 local four-system research preview (see piezoai_current.json); PAW discontinued and archived"
+    "piezoai_deployment": "PiezoAI4-v1.0.0 local four-system research preview (see docs/state/piezoai_current.json); PAW discontinued and archived; no further expansion planned",
+    "repository_hygiene": "Public-only hygiene verified (2026-12-14); legacy modules consolidated under archive/; V11 CI retired; cover & README synced"
 }

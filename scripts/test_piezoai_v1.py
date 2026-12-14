@@ -8,7 +8,7 @@ cfg=json.loads((D/"deployment.json").read_text())
 for key in ("encoder_path","head_path"):
  p=D/cfg[key];assert p.is_file(),p
  assert hashlib.sha256(p.read_bytes()).hexdigest()==cfg[key.replace("_path","_sha256")]
-receipt=json.loads((R/"piezoai_current.json").read_text(encoding="utf-8"))
+receipt=json.loads((R/"docs/state/piezoai_current.json").read_text(encoding="utf-8"))
 assert hashlib.sha256((D/"deployment.json").read_bytes().replace(b"\r\n",b"\n")).hexdigest()==receipt["deployment_config_sha256"]
 assert tuple(cfg["classes"])==CLASSES
 h=PiezoLinearHead4(D/cfg["head_path"],cfg["head_sha256"])

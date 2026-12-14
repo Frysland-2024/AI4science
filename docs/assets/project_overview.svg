@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-label="AI4Science PXRD Classification and PiezoAI Pipeline Overview">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font: 700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #ffffff; }
+      .sub { font: 400 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #cbd5e1; }
+      .badge { font: 700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0369a1; letter-spacing: 0.6px; }
+      .badge-green { font: 700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #047857; letter-spacing: 0.6px; }
+      .h { font: 700 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
+      .p { font: 400 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #334155; }
+      .m { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e40af; }
+      .foot { font: 400 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="420" rx="14" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1"/>
+
+  <rect x="0" y="0" width="1120" height="74" rx="14" fill="url(#navy)"/>
+  <rect x="0" y="54" width="1120" height="20" fill="url(#navy)"/>
+  <text x="32" y="34" class="title">AI4Science · Physics-Guided PXRD Crystal-System Classification &amp; PiezoAI</text>
+  <text x="32" y="56" class="sub">From same-parent consistency supervision (Phase 1) to GEN4.2 V3.1 frozen baseline and PiezoAI v1.0.0 local research preview</text>
+
+  <!-- Card 1: Physics Simulator -->
+  <g filter="url(#shadow)">
+    <rect x="32" y="98" width="316" height="244" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  </g>
+  <rect x="50" y="114" width="142" height="22" rx="11" fill="#e0f2fe"/>
+  <text x="61" y="129" class="badge">STAGE 1 · PHYSICS</text>
+  <text x="50" y="160" class="h">Cu Kα PXRD Simulator</text>
+  <text x="50" y="185" class="p">• 154,975 parent crystal structures</text>
+  <text x="50" y="208" class="p">• AlphaDiffract / GSAS-II diffraction physics</text>
+  <text x="50" y="231" class="p">• Cu Kα₁/Kα₂ doublet, peak shift &amp; broadening</text>
+  <text x="50" y="254" class="p">• March–Dollase texture &amp; background noise</text>
+  <rect x="50" y="280" width="280" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="62" y="298" class="m">Same-parent paired views</text>
+  <text x="62" y="315" class="p">Provenance-consistent training supervision</text>
+
+  <line x1="354" y1="220" x2="394" y2="220" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Card 2: GEN4.2 V3.1 Frozen Backbone -->
+  <g filter="url(#shadow)">
+    <rect x="402" y="98" width="316" height="244" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  </g>
+  <rect x="420" y="114" width="160" height="22" rx="11" fill="#dcfce7"/>
+  <text x="431" y="129" class="badge-green">FROZEN BASELINE</text>
+  <text x="420" y="160" class="h">GEN4.2 V3.1 Backbone</text>
+  <text x="420" y="185" class="p">• Multi-task crystal-structure supervision:</text>
+  <text x="432" y="208" class="p">7 crystal systems + 230 space groups + lattice</text>
+  <text x="420" y="231" class="p">• Adaptive JS consistency across paired views</text>
+  <text x="420" y="254" class="p">• Peak-broadening &amp; March–Dollase audits closed</text>
+  <rect x="420" y="280" width="280" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="432" y="298" class="m">GEN4.2 V3.1 (Frozen 2026-12-13)</text>
+  <text x="432" y="315" class="p">Accepted phase-final general-domain encoder</text>
+
+  <line x1="724" y1="220" x2="764" y2="220" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Card 3: PiezoAI v1.0.0 Local Research Preview -->
+  <g filter="url(#shadow)">
+    <rect x="772" y="98" width="316" height="244" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  </g>
+  <rect x="790" y="114" width="144" height="22" rx="11" fill="#dcfce7"/>
+  <text x="801" y="129" class="badge-green">LOCAL PREVIEW</text>
+  <text x="790" y="160" class="h">PiezoAI v1.0.0</text>
+  <text x="790" y="185" class="p">• Frozen GEN4 V3.1 encoder + 4-system head</text>
+  <text x="790" y="208" class="p">• Orthorhombic · Tetragonal · Trigonal · Cubic</text>
+  <text x="790" y="231" class="p">• SHA-256 verified artifacts &amp; Streamlit UI</text>
+  <text x="790" y="254" class="p">• Measurement-adaptive design · PAW retired</text>
+  <rect x="790" y="280" width="280" height="44" rx="6" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="802" y="298" class="m">deployments/PiezoAI_v1.0.0</text>
+  <text x="802" y="315" class="p">Public software only · lab data kept local</text>
+
+  <line x1="32" y1="368" x2="1088" y2="368" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="36" y="394" class="foot">Status (2026-12-14): Phase 1 (V9) &amp; GEN4.2 V3.1 frozen · PiezoAI v1.0.0 deployed locally · PAW retired · No further training or GEN4.3 expansion planned.</text>
+</svg>

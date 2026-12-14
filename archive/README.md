@@ -10,7 +10,7 @@ This index preserves scientific provenance and organizes historical modules and 
 - [Current scientific state](../docs/CURRENT_STATE.md): current evidence and pending work; newer decisions supersede older execution plans.
 - [Frozen classification results](../xrd_robustness/reports/RESULTS.md): Phase 1 evidence and limitations.
 - [Calibration](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) and [parent-budget study](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md).
-- [GEN4.2 final freeze decision](../docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [PiezoAI v1.0.0 deployment pointer](../piezoai_current.json).
+- [GEN4.2 final freeze decision](../docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [PiezoAI v1.0.0 deployment pointer](../docs/state/piezoai_current.json).
 
 ## Archived historical modules (`archive/`)
 

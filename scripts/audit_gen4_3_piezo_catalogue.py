@@ -14,7 +14,7 @@ ROOT=Path.cwd(); L=ROOT/'_local'; D=L/'PIEZO-Synthetic'
 V=L/'piezo_dataset_20261212_v0_3_audit'; V4=L/'piezo_dataset_20261212_v0_4'
 R=D/'gen4_3_audit'; SPL=L/'gen4_multitask_physics_20261209/split_80_10_10'
 ARC=L/'cnrs_expansion_20261205/v11_reference_structures'
-RULE=ROOT/'gen4_3_data_protocol.json'
+RULE=ROOT/'docs/state/gen4_3_data_protocol.json'
 
 SYS=['triclinic','monoclinic','orthorhombic','tetragonal','trigonal','hexagonal','cubic']
 def sha(p):

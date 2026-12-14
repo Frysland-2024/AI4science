@@ -5,7 +5,7 @@ from pathlib import Path
 P=Path(__file__).resolve().parents[1]
 D=P/"_local/PIEZO-Synthetic"; R=D/"gen4_3_audit"; V=R/"revision_v2"
 BASE=R/"independent_geometry_groups.csv"; SNAP=V/"manifest_before_v2.csv"
-RULE=P/"gen4_3_data_protocol.json"
+RULE=P/"docs/state/gen4_3_data_protocol.json"
 SYSTEMS=["triclinic","monoclinic","orthorhombic","tetragonal","trigonal","hexagonal","cubic"]
 RIGHTS={"COD_CC0","IUCr_RESEARCH_ONLY_ATTRIBUTE","DRYAD_CC0_SOURCE_DOCUMENTED_ADAPTATION_LOCAL"}
 def sha(p):
