@@ -444,7 +444,7 @@ These are inspiration and literature leads, not an exhaustive review or a claim 
 
 The owner spontaneously recalled: “我想起来了，一开始搞XRD的时候也是，搞所谓aug only consist only，后来才拉出DYNAMIC和CONSIST的比较”。
 
-The parallel is important: a module-first experimental template can obscure the actual scientific comparison. In PXRD, the established matched Dynamic ERM versus Dynamic JS consistency comparison asks whether simulator-known same-parent measurement relations add useful supervision beyond class labels under matched dynamic data generation. This is more directly connected to the scientific question than simply enumerating augmentation/consistency switches. The historical ablations are not retroactively invalidated; their role is determined by the claims they can support. Consult [PXRD_SUPERVISION_FRAMING.md](PXRD_SUPERVISION_FRAMING.md) for the current scientific framing.
+The parallel is important: a module-first experimental template can obscure the actual scientific comparison. In PXRD, the established matched Dynamic ERM versus Dynamic JS consistency comparison asks whether simulator-known same-parent measurement relations add useful supervision beyond class labels under matched dynamic data generation. This is more directly connected to the scientific question than simply enumerating augmentation/consistency switches. The historical ablations are not retroactively invalidated; their role is determined by the claims they can support. Consult [PXRD_SUPERVISION_FRAMING.md](archive/PXRD_SUPERVISION_FRAMING.md) for the current scientific framing.
 
 The owner's explicit generalization was: “我发现你提方案总是喜欢搞消融实验，很AI，但是实际上在AI+X的领域真正重要的不是消融实验，而是与现有方法的对比”。
 

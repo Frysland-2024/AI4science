@@ -35,8 +35,8 @@ The simulator acts as both a **data generator** and a **relationship supervisor*
 |---|---|---|
 | **2 minutes** | [README](../README.md), [method figure](../xrd_robustness/figures/figure_1_method_overview.png), [paired Test figure](../xrd_robustness/figures/figure_3_simulated_test_paired_ood.png) | What was tested and what changed? |
 | **5 minutes** | [Main results](../xrd_robustness/reports/RESULTS.md), [experiment config](../xrd_robustness/configs/experiment.public.json) | Are the comparison, metrics and evaluation roles clear? |
-| **15 minutes (ML)** | [Training objectives](../xrd_robustness/src/xrd_robustness/training/objectives.py), [online views](../xrd_robustness/src/xrd_robustness/online_views.py), [training runner](../xrd_robustness/src/xrd_robustness/training/runner.py), [method/fairness audit](PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md) | Is the incremental learning-method comparison controlled? |
-| **15 minutes (materials / measurement)** | [PXRD simulation](../xrd_robustness/src/xrd_robustness/simulator.py), [physical perturbation evidence](PXRD_PERTURBATION_EVIDENCE.md), [RRUFF audit](../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.md), [CNRS audit](../xrd_robustness/reports/CNRS_318_DATASET_AUDIT.md) | Are measurements, physics assumptions, source labels and sample identities addressed? |
+| **15 minutes (ML)** | [Training objectives](../xrd_robustness/src/xrd_robustness/training/objectives.py), [online views](../xrd_robustness/src/xrd_robustness/online_views.py), [training runner](../xrd_robustness/src/xrd_robustness/training/runner.py), [method/fairness audit](archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md) | Is the incremental learning-method comparison controlled? |
+| **15 minutes (materials / measurement)** | [PXRD simulation](../xrd_robustness/src/xrd_robustness/simulator.py), [physical perturbation evidence](archive/PXRD_PERTURBATION_EVIDENCE.md), [RRUFF audit](../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.md), [CNRS audit](../xrd_robustness/reports/CNRS_318_DATASET_AUDIT.md) | Are measurements, physics assumptions, source labels and sample identities addressed? |
 | **30 minutes (reproducibility)** | [Data policy](DATA_AND_REPRODUCIBILITY.md), [result JSON](../xrd_robustness/reports/simulated_test_results.json), [test suite](../xrd_robustness/tests/), [CI](../.github/workflows/xrd-tests.yml) | What can be verified from a clone, and what requires external data and checkpoints? |
 
 ## Experimental design: the comparison that matters
@@ -60,7 +60,7 @@ One parent crystal structure s; known crystal-system label y
 
 The controlled difference is **the loss term**. Both methods use the same parent-level split, the same two-view exposure, the same perturbation distribution, the same architecture, and matched seeds/budgets. The public experiment contract specifies **14,060** parent structures, split **9,842 / 2,109 / 2,109**, and **five matched training seeds**. Hyperparameter selection occurs through validation; simulated Test and experimental sources are separate.
 
-For the exact mathematical implementation and fairness checks, use the [method-detail audit](PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md). For the physical construction and limits of measurement transformations, see [simulation config](../xrd_robustness/configs/simulation.method_transfer.frozen.json) and [perturbation evidence](PXRD_PERTURBATION_EVIDENCE.md).
+For the exact mathematical implementation and fairness checks, use the [method-detail audit](archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md). For the physical construction and limits of measurement transformations, see [simulation config](../xrd_robustness/configs/simulation.method_transfer.frozen.json) and [perturbation evidence](archive/PXRD_PERTURBATION_EVIDENCE.md).
 
 ## Phase 1 completed evaluation settings (interim evidence, not new evaluation tasks)
 
@@ -82,7 +82,7 @@ The research-level contribution is the **formulation, implementation, and contro
 - multi-seed simulated OOD and experimental-domain evaluation;
 - dataset/composition auditing, frozen configurations, tests, and result/provenance reporting.
 
-The **ResNet implementation is adapted from ML4pXRDs** under the [third-party notice](../THIRD_PARTY_NOTICES.md). The repository **does not claim** invention of consistency regularization or of an entirely new backbone. Literature precedence and exact novelty boundaries are analyzed in [the lineage document](PXRD_NOVELTY_LITERATURE_LINEAGE.md).
+The **ResNet implementation is adapted from ML4pXRDs** under the [third-party notice](../THIRD_PARTY_NOTICES.md). The repository **does not claim** invention of consistency regularization or of an entirely new backbone. Literature precedence and exact novelty boundaries are analyzed in [the lineage document](archive/PXRD_NOVELTY_LITERATURE_LINEAGE.md).
 
 **Division of project responsibilities:** Per the project lead's clarified attribution, Frysland-2024 was principally responsible for the overall research idea, scientific planning, method selection, and design of the simulation, RRUFF, CNRS, and parent-budget studies. Cuifa01 participated chiefly in execution, providing auxiliary ideas, collecting/organizing data, coding, GPU training and other engineering/experiment support. This is a distinction between *research design leadership* and *implementation/support*, not a claim that Cuifa01 made no intellectual contribution; see [research-role statement](RESEARCH_ROLES.md).
 
@@ -92,7 +92,7 @@ The **ResNet implementation is adapted from ML4pXRDs** under the [third-party no
 - **Archived / inactive numerical-inversion research:** [xrd_inversion](../archive/xrd_inversion/) contains forward-model / recoverability gates; its formal report records **288/288** clean P2-R successes while other nominal-start and nuisance diagnostics fail. **No neural training** was run for those numerical gates, and this is **not** evidence of a validated real-domain ML inversion model.
 - **PR #46 inversion benchmark:** partial synthetic exploration: 42 models, 8,085 primary rows, q-accuracy gate **0/42**, per-DOF cell-MAE constraint **41/42**. PR43 test parents were already opened; new-architecture stress and real RRUFF validation were not run. It does not establish method superiority.
 - **Completed supplementary study:** [parent-structure efficiency results](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) — 40 models across four independent-parent budgets. JS performs better at each matched budget, but no quantitative parent saving is demonstrated; this reuses a previously evaluated Test.
-- **Archived / inactive proposals:** [physics-constrained inversion](FUTURE_UNDERGRAD_THESIS_PLAN.md), [ferroelectric pre-refinement](FERROELECTRIC_PRE_REFINEMENT_12W_PLAN.md), and [Forward Loss design notes](FORWARD_LOSS_V9_PERTURBATION_REUSE_DISCUSSION_20261018.md) remain historical records, not candidate next-stage projects.
+- **Archived / inactive proposals:** [physics-constrained inversion](archive/FUTURE_UNDERGRAD_THESIS_PLAN.md), [ferroelectric pre-refinement](archive/FERROELECTRIC_PRE_REFINEMENT_12W_PLAN.md), and [Forward Loss design notes](archive/FORWARD_LOSS_V9_PERTURBATION_REUSE_DISCUSSION_20261018.md) remain historical records, not candidate next-stage projects.
 - **Archived directions:** see [project history](PROJECT_HISTORY.md) and [factorization NO-GO archive](archive/XRD_FACTORIZATION_STAGE1_ARCHIVED_20260907.md). Failed routes and changes in interpretation are preserved rather than presented as results.
 
 ## Can an external reader reproduce it?
