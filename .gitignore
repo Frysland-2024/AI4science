@@ -115,5 +115,15 @@ xrd_inversion/manifests/week1_structural_near_duplicate_pairs.csv
 xrd_inversion/reports/week1_repaired_smoke_results.json
 
 # Private migration artifacts, never stage them
-/_local/server_migration_20261103/
+/_local/
+
+# Instrument-native diffraction exports; keep intentional public fixtures reviewed separately
+*.[rR][aA][wW]
+*.[rR][aA][sS]
+*.[rR][aA][sS][xX]
+*.[xX][yY]
+*.[xX][yY][eE]
+*.[xX][rR][dD][mM][lL]
+*.[bB][rR][mM][lL]
+*.[uU][xX][dD]
 /External_Benchmarks/

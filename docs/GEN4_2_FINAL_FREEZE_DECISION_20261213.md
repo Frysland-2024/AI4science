@@ -63,3 +63,13 @@ Do not claim “MD has been solved” or “GEN4.2 is fully texture-invariant.�
 ## Scope and integrity
 
 This record freezes the research decision and preserves existing artifacts. It does not modify model weights, benchmark labels, split assignments, the formal Test set, or the official PIEZO manifest. No new training, scoring, cloud spending, or evaluation was authorized by this closure decision.
+
+## Closure audit: scope and diagnostic receipts
+
+Separate A: historical cross-generation low-symmetry bias, from B: controlled Gen4 versus Gen3 width-dependent crossover. Real half-prominence widths confound intrinsic overlap and physical broadening. Do not infer causal architecture or GEMD effects from frozen heads. Gen4.1 changes architecture and SG-JS together.
+
+GEN3 is semi-retired, historical reference only. Preserve full Gen4 80/10/10 split, 15496 Test parents; normal nominal/in-range scoring replaces prospective legacy OOD. Common 2239 validation is diagnostic only. No new held-out scoring authorized; historical frozen runs remain intact.
+
+Work packages: WP1 normal full Val/Test protocol; WP2 GEMD topology and head audit; WP3 volume/reflection density/overlap; WP4 width and entropy comparison; WP5 independent MD sensitivity test; WP6 PIEZO/ABO3 risk screen. Layer probes and gradients conditional; linear probe requires separate fitting approval. No mandatory retraining or microdeformation. Two-day diagnostic stop limit; do not block Gen4.3 for generic OPXRD optimization. Domain width thresholds require evidence, not assumed calibration.
+
+Initial actual GEMD audit: exact production LUT, uniform all SG median SG5; all monoclinic and centrosymmetric monoclinic median SG12; noncentrosymmetric monoclinic median SG1. Example SG14/15/11/12 medians SG12/14, expected distance .75 vs P-1 1.0. Actual CE + .5 GEMD combined posterior optimum has zero off-support P1/P-1 mass for tested uniform monoclinic cases. This refutes universal P-1 hub claim, not all possible GEMD effects. Detailed receipts remain in the local research archive.

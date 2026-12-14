@@ -110,3 +110,13 @@ The public tree contains code, selected configs, compact manifests, results and 
 ## Why did the project change?
 
 The chronological record in [PROJECT_HISTORY.md](PROJECT_HISTORY.md) documents the evolution from earlier materials ML through PXRD measurement simulation, the Residual branch, a PAMPT-versus-ResNet learnability diagnosis, and eventual convergence on a **JS-only same-parent supervision** comparison. It distinguishes **scientific discoveries**, **negative results**, and **future ideas** rather than retroactively describing the current method as the initial plan.
+
+## Five-minute reading path
+
+| Time | Read | What it establishes |
+|---|---|---|
+| 0–1 min | [Repository README](../README.md) | Active project, completed findings, and deferred execution gates |
+| 1–2 min | [Same-parent method figure](../xrd_robustness/figures/figure_1_method_overview.png) | How simulator-retained parent identity becomes relationship supervision |
+| 2–3 min | [Frozen results](../xrd_robustness/reports/RESULTS.md) | Exact simulated, RRUFF few-shot, and CNRS results and limits |
+| 3–4 min | [Calibration analysis](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) and [parent-budget analysis](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) | Existing reliability and data-efficiency evidence; neither establishes RRUFF calibration or structures saved |
+| 4–5 min | [Current state](CURRENT_STATE.md) and [project history](PROJECT_HISTORY.md) | Current decision, research transitions, and historical proposals |
