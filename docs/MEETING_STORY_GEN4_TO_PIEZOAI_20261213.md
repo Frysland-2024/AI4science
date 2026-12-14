@@ -9,11 +9,11 @@ Explain the mismatch between a general-purpose PXRD model and the target electro
 
 ### 1. RRUFF and PIEZO pattern characteristics
 
-Show representative patterns side by side. RRUFF examples tend to have denser and sharper diffraction features, while some PIEZO laboratory scans have fewer, broader and more overlapping features. Use actual examples and do not imply this applies to every sample.
+Show representative patterns side by side. Use public examples or measurements explicitly cleared for release; do not disclose unapproved laboratory scans or generalize from selected examples.
 
 ### 2. GEN4 failure mode
 
-Show the measured change in classification accuracy as peak width increases. The controlled broadening diagnostic indicates reduced recognition stability for broad-peak patterns. Relate this to the broader features observed in PIEZO scans, while avoiding the unsupported claim that peak width alone explains the entire RRUFF-to-PIEZO performance gap.
+Show the measured change in classification accuracy as peak width increases. The controlled broadening diagnostic indicates reduced recognition stability for broad-peak patterns. Treat any connection to target-domain measurements as a hypothesis unless supported by data cleared for release; do not claim that peak width alone explains the entire domain-performance gap.
 
 ### 3. Next-stage objective
 
