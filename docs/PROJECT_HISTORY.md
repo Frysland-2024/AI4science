@@ -74,13 +74,9 @@ Owner narrowed Phase 2 to final scaled JS versus published methods on comparable
 
 Phase 1 (through V9 and its subsequent evidence analyses) is complete and establishes method effectiveness, but is interim evidence only and insufficient for a standalone paper. Phase 2 (V10-V11) is incomplete and currently deferred after simulator/data/pipeline preparation and Train-only diagnostics; target Stage 0, HPO, confirmation, final training, synthetic Test and RRUFF-Cu1011 scoring have not run. Phase 2 addresses scale-up and absolute/competitive real-domain performance. Only the combined research after Phase 2 completion and evidence review is the complete contribution eligible for manuscript writing. The owner also clarified that main is the sole active PXRD research branch; the completed external collaboration remains separate and is not part of this project. Earlier interpretations of the November freeze as project closure or manuscript-only work are superseded; no metrics, protocols or execution authorization change. See [CURRENT_STATE](CURRENT_STATE.md).
 
-## 2026-12-01: 陶瓷 XRD 协作结项与科研方法复盘
+## 2026-12-01: Evidence-led materials analysis
 
-**研究者反思（非新增实验结果）：** 用户认为这次转向材料学家的思考方式是一次有价值的成功经验。根据现有记录回溯，前期大量结构搜索、索引和谱图匹配无法可靠确定物相；后期从名义组成、烧结过程、元素守恒和可能的反应产物出发，追踪 Na–Sc–Ti–O 历史合成文献，找到 Reid & Sienko (1967) 关于相同名义组成的直接合成先例，再用计算检验候选物相。关键是领域知识约束假设空间，而非无止境增加搜索规模。负结果用于缩小假设空间，不能被当作所有结构均不可能的证明。计算工具服务于材料学问题，不能以自由拟合替代结构证据；停止条件应服从真实证据和协作目标。此为依据已有研究记录重建的方法转折，不宣称准确还原研究者当时的每一步心理过程，也不把共同发现归为独占成果。
-
-**第二条方法经验：寻找所需科学证据，而非执着于特定文献。** 1995 年 Nalbandyan 等关于 Na–Sc–Ti–O 的俄语论文未能取得全文；据研究者反馈，文献代购也未找到。研究者主动提出寻找替代文献，将目标从取得指定论文转向获取能够回答材料学问题的独立证据。最终找到的 Reid & Sienko (1967) 原始论文直接报道相同名义组成的合成产物，并提供关键晶胞参数，对当前问题比单纯追索指定论文更直接。替代来源必须按实际内容、相关性和证据等级评估，不可假定与缺失论文完全等价，也不能声称已核实其全文。此案例说明检索路径受阻不等于科学问题无解；应重新界定缺失的信息，沿化学式、结构族、引用链、不同语言及历史研究寻找可验证的独立证据。与领域知识优先的原则共同构成可迁移的科研经验。
-
-**结项决定：** 外部陶瓷 XRD 协作已完成交付，不再主动推进。冻结 PXRD 分类主线不变。
+For materials-analysis problems, start from the physical and chemical constraints and identify the independent evidence needed. Use literature, databases, and computational fits to screen hypotheses; do not treat a better fit as proof of phase identity. When one source is unavailable, seek another source that answers the same scientific question. Preserve uncertainty and distinguish a bounded negative result from proof that no explanation exists. Case-specific measurements and analyses remain outside this repository.
 
 ## 2026-11-19: Anthropic 的光谱研究与通用科研 Agent——“手与脑子”以及野牛问题的延续
 
