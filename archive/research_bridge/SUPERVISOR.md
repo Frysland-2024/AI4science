@@ -21,10 +21,10 @@ Statuses: RUNNING, REVIEW_PENDING, FAILED, BLOCKED, STOPPED, STALE_UNCERTAIN, NE
 
 ## Safe deployment on Windows
 
-After PR is reviewed, merged, and main updated in E:\AI4science:
+After PR is reviewed, merged, and main updated in <repo_root>:
 
 ~~~powershell
-cd E:\AI4science
+cd <repo_root>
 python -m unittest discover -s research_bridge/tests -v
 python -m research_bridge.supervisor --once --dry-run
 python -m research_bridge.supervisor --bootstrap

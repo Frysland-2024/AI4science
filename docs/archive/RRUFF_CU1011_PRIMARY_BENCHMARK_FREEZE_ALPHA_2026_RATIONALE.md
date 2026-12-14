@@ -93,7 +93,7 @@ Cross-paper context is valid; strict comparative accuracy requires reevaluating 
 
 The source snapshot and source-only benchmark membership are FROZEN; the future checkpoint, model selection and RRUFF metric evaluation are NOT done.
 
-Private E:/AI4science/_local/rruff_benchmark_prospective_20261104/:
+Private <repo_root>/_local/rruff_benchmark_prospective_20261104/:
 - RRUFF_1011_CUKA_MAIN_SOURCE_PRELOCK_20261104.csv — exact ordered 1011 IDs/labels/source: SHA256 **75c98cb7ff244121fddd79360ac853c1844661621baacc6cac36258b38f2ab37**.
 - RRUFF_1011_CU_FULL_10_80_DENSE_V11_SOURCE_PREPROC_NOT_FROZEN_20261104.npz — exact 1011×3501 source-array bytes: SHA256 **19198cfd4b7e1825522658b1a32b0072557a8a1ed705725c838b9f424d9c9179** (filename historically says NOT_FROZEN but now made source-frozen by the separate owner record; original file remains untouched).
 - RRUFF_CU1011_PRIMARY_SELECTION_FREEZE_20261104.json — freeze metadata and SHA256 **d258e3f85506e91867e2d9aebd73b77e2f777636bc6a8b722ebe28bf52129455**.

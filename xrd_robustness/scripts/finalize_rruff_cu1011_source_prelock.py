@@ -93,7 +93,7 @@ contract={
   "source_provenance_verify":"1034 per-source RAW and DIF SHA256, exact ID, local RRUFF URL, sample owner/source and DIF space group metadata; 1011 full-window Cu compatibility",
   "main_caveat":"Original RAW wavelength often not explicit; Cu assumed from paired DIF and peak-location correspondence. 134 alias SG symbols within 1011 validated by symmetry family and raw class but still may need independent canonical setting review. 2 admitted mildly mixed source specimens have source quality flags; do not call exact Lee-threshold-certified.",
   "source_preprocessing_protocol":{
-      "source_zip":"E:/AI4science/RRUFF/XY_RAW.zip",
+      "source_zip":"RRUFF/XY_RAW.zip",
       "parse_numeric_lines":"Only after ##FILETYPE=... before ##END=, exponential numeric notation accepted; 0<2theta<180; isolated impossible negative 2theta discarded but source bytes preserved",
       "axis_repair":"19 source rows have x coordinate obvious lost-leading-digit typo repaired using neighbouring native sampling; 1 duplicate theta pair averaged (source and corrected values in repair JSON)",
       "reference_wavelength":"Original Cu-compatible source group only; V11 wavelength 1.54184A",

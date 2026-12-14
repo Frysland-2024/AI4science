@@ -18,9 +18,9 @@
 
 ## 2. 环境锚点
 
-- 仓库：`E:\AI4science`（main 分支）
-- Gen2 工作树：`E:\AI4science\_local\gpu_native_gen2_20261205`（分支 `perf/v11-gen2-20261205`，封存提交 `025ae04`）
-- Python：`E:\AI4science\.venvs\xrd_test\Scripts\python.exe`（Python 3.11.9, torch 2.13.0+cu126）
+- 仓库：`<repo_root>`（main 分支）
+- Gen2 工作树：`<repo_root>\_local\gpu_native_gen2_20261205`（分支 `perf/v11-gen2-20261205`，封存提交 `025ae04`）
+- Python：`<repo_root>\.venvs\xrd_test\Scripts\python.exe`（Python 3.11.9, torch 2.13.0+cu126）
 - 原始 pilot checkpoint（只读，勿改）：`_local/gen2_continuation_receipts_20261205/pilot/`
 
 ## 3. 状态文件映射（字段清单 → 权威文件）
@@ -55,7 +55,7 @@
 ## 5. resume_command（新 Agent 接管第一步）
 
 ```bash
-cd E:\AI4science
+cd <repo_root>
 .venvs\xrd_test\Scripts\python.exe scripts\task.py context          # 全局任务状态 + git 状态
 .venvs\xrd_test\Scripts\python.exe scripts\task.py status _local/tasks/gen2_integration   # 查看任务
 ```

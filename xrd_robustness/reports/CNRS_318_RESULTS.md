@@ -8,7 +8,7 @@
 > **Reporting role:** this file preserves the complete performance details, integrity
 > checks and strict bootstrap audit. The current cross-domain headline follows the
 > three-layer policy in
-> [`../../docs/PXRD_RESULT_REPORTING_STANDARD.md`](../../docs/PXRD_RESULT_REPORTING_STANDARD.md)
+> [`../../docs/archive/PXRD_RESULT_REPORTING_STANDARD.md`](../../docs/archive/PXRD_RESULT_REPORTING_STANDARD.md)
 > and [`RESULTS.md`](RESULTS.md). The frozen protocol's historical
 > `directional support / stable replication` category is retained below for provenance;
 > it is not the current pass/fail criterion for the scientific result.

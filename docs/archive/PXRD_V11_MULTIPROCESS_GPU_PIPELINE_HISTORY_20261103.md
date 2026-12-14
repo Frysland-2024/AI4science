@@ -43,7 +43,7 @@ GPU HPO、独立 seed 验证与最终三 seed 训练**。这不是修改研究�
 - 新增 `smoke_prefetch.py`：在真实数据上比对原串行 V11 与预取 V11
   的 paired XRD 数组，逐元素一致才允许启动正式云端训练。
 - **由于本地电脑暂时离线，尚未执行这份新版代码的本地性能测试，也没有重打
-  E:\AI4science\_local\server_migration_20261103 的私有 ZIP。**
+  <repo_root>\_local\server_migration_20261103 的私有 ZIP。**
   不应据此宣称已测得加速比例、云端运行成本、完整验证吞吐或断点恢复实测。
 - 电脑重新在线后：更新主项目工作树和私有 ZIP，确认 SHA256；
   执行串行/并行 V11 谱一致性测试、GPU batch / full Validation 与

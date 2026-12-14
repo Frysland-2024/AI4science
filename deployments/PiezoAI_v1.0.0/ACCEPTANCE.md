@@ -1,52 +1,38 @@
 # PiezoAI v1.0.0 本地部署与验收记录
 
-**日期：2026-12-13**
-**状态：DEPLOYED_LOCAL_RESEARCH_PREVIEW**
-**部署位置：** repository-relative deployments/PiezoAI_v1.0.0
+- **日期：** 2026-12-13（界面与解析功能更新：2026-12-14）
+- **状态：** `DEPLOYED_LOCAL_RESEARCH_PREVIEW`
+- **部署路径：** 仓库相对路径 `deployments/PiezoAI_v1.0.0`
 
-## 冻结内容
+## 1. 冻结模型与校验哈希
 
-- Encoder：GEN4 V3.1 frozen checkpoint
-- 分类头：PiezoAI 四晶系 v0.9.4 候选头（冻结为 v1.0.0 部署权重）
-- 支持类别：Orthorhombic / Tetragonal / Trigonal / Cubic
-- 不部署五晶系候选头；单斜相扩展未通过独立模拟 lineage 验证。
-- 不部署电池分类头。
-- 当前版本不启用 OOD/异常谱线自动判定。异常/混相提示留待后续研究，不将未经验证的距离阈值包装成检测能力。
+- **Encoder：** GEN4 V3.1 冻结权重 `gen4_v31_encoder.pt`
+  - SHA-256: `14587557f70d09641fbe61b3bed3d128fdd98b02baa948127c7ba2c47b0cbc19`
+- **分类头：** 四晶系线性头 `piezoai_four_class_head.npz`（`Orthorhombic` / `Tetragonal` / `Trigonal` / `Cubic`）
+  - SHA-256: `3232951664048968dccb5650d61d1281726306e51ad60c876ee7ee93e806f5bc`
+- **配置文件：** `deployment.json`（启动时自动校验 Encoder、分类头哈希、四类顺序与 3584 维输入形状）。
+- 不部署五晶系候选头，不部署电池分类头；PAW 模块已退役且未集成。
 
-## 冻结权重与 SHA-256
+## 2. 应用功能（`app.py` / `piezoai_utils.py`）
 
-- `gen4_v31_encoder.pt`: `14587557f70d09641fbe61b3bed3d128fdd98b02baa948127c7ba2c47b0cbc19`
-- `piezoai_four_class_head.npz`: `3232951664048968dccb5650d61d1281726306e51ad60c876ee7ee93e806f5bc`
+- **多格式解析：** 直接读取 `.rasx`、`.raw`（Rigaku FI / Bruker RAW1.01）、`.ras` 以及 `.csv` / `.txt` / `.xy` / `.xye` / `.dat`（单文件 ≤ 20 MB，自动提取最长单调递增 2θ 段）。
+- **批量推理与导出：** 支持单条或批量上传，一键导出 UTF-8 BOM CSV 与纯 Python 生成的 XLSX 汇总表。
+- **局部峰形放大：** 提供钙钛矿 `{111}`（默认 37.0°–40.0°）与 `{200}`（默认 43.5°–46.5°）可调局部放大视图，辅助人工核查劈裂峰。
+- **探索性输出熵复核提示：** 基于四类相对分数的香农熵 `H`（默认阈值 `DEFAULT_ENTROPY_THRESHOLD = 1.068`，侧边栏可调）给出人工复核提示；冻结权重与四类打分逻辑未作修改。
 
-部署配置：`deployment.json`。应用启动时校验 Encoder 与分类头哈希；分类头同时校验四类标签顺序、3584 维输入及参数形状。
+## 3. 验收与回归检查
 
-## 验收结果
+- [x] Encoder strict `state_dict` 加载与 SHA-256 校验
+- [x] 四分类头加载、标签顺序与 3584 维输入形状校验
+- [x] 推理 smoke test（输出 `N × 4`、有限、非负、归一化为 1）
+- [x] `scripts/test_piezoai_v1.py` 与 `tests/test_piezoai_app_utils.py` 单元测试通过
+- [x] 启动路径由 `Path(__file__).resolve().parent` 解析，不依赖 `PIEZOAI_ASSET_DIR` 环境变量
+- [x] 本机 Streamlit 服务启动与健康检查通过（`Launch_PiezoAI.bat`，`http://127.0.0.1:8501`）
 
-- [x] Encoder checkpoint strict state_dict load
-- [x] Four-class head load and schema validation
-- [x] 3584 维特征输入 smoke test
-- [x] 输出形状为 N×4、分数有限且归一化和为 1
-- [x] App Python syntax compile
-- [x] 新增四分类头单元测试：3 项通过
-- [x] 原三分类头回归测试：1 项通过
-- [x] Streamlit 服务启动
-- [x] HTTP health endpoint 返回 `ok`
-- [x] HTTP 首页返回 200
+## 4. 匿名汇总口径与使用限制
 
-本机访问：`http://127.0.0.1:8501`
-启动脚本：`Launch_PiezoAI.bat`
-
-## 科研口径与限制
-
-Internal grouped development used private records. Its scores are not distributed and do not constitute independent external validation.
-
-界面输出的是四个支持晶系之间的未校准相对分数，不是正确概率。当前不支持单斜、六方、三斜，也不保证单相/纯相判定；遇到支持类别之外的样品应由实验人员结合物相证据复核。当前部署是本机科研预览，不是对外生产服务。
-
-## 暂停范围
-
-本次完成部署验收后，暂时停止继续扩展 PiezoAI：不启动五晶系扩展、不开发 EnergyAI 电池头、不追加新的模型优化或异常检测任务。后续如需恢复，从本目录的冻结权重、配置、哈希及本验收记录继续。
-
-
-## 启动路径修复（2026-12-13 16:49）
-
-首次启动暴露出应用依赖 `PIEZOAI_ASSET_DIR` 环境变量的问题。已修复为从 `app.py` 自身位置解析部署目录（`Path(__file__).resolve().parent`），不再依赖外部环境变量；同步简化 `Launch_PiezoAI.bat`。使用未设置该环境变量的独立 Streamlit 实例在 8502 端口重新验证：配置文件解析成功、版本号正确、health 返回 `ok`、首页 HTTP 200。原 8501 服务亦返回 health `ok`、HTTP 200。
+- **内部回顾性开发队列（统一口径：135 条单相 Category I + 21 条异常 Category II [5 MPB + 16 杂相]）：**
+  - Category I 谱级 Top-1 准确率：**132/135（97.78%）**；全部 3 例错分均为准立方四方→立方混淆。
+  - Category II（21 条）单独分析，不并入单相准确率。
+  - 纯熵复核提示（`H > 1.068`）：Category I 误报率 **5.19%（7/135）**，Category II 检出 **13/21**。
+- **限制：** 以上为内部回顾性结果，不构成独立外部验证。模型输出为四晶系间的未校准相对分数，不是正确概率；不支持单斜、六方、三斜晶系。输出熵提示仅用于提醒人工复核，不构成经校准的 OOD 拒识或纯相保证。原谱、逐谱明细与样品记录仅留本地。

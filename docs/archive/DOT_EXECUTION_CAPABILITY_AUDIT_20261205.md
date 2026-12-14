@@ -3,7 +3,7 @@
 
 | 项目 | 结果与工具 | 实测证据与限制 |
 |---|---|---|
-| 1. Windows 本地读取 | 通过。Desktop Commander、PowerShell、Git 只读命令 | 读取 E:/AI4science 的工作树状态及 research_state.json。需要已绑定且在线的电脑、已有目录访问权限；仍受命令和目录限制，不代表管理员权限。 |
+| 1. Windows 本地读取 | 通过。Desktop Commander、PowerShell、Git 只读命令 | 读取 <repo_root> 的工作树状态及 research_state.json。需要已绑定且在线的电脑、已有目录访问权限；仍受命令和目录限制，不代表管理员权限。 |
 | 2. 私有 GitHub | 通过。GitHub 连接器 | 直接解析 main 到 a43c27b8ef5e6d4e1c3d0eaf9e93d6f0b51b3c17、读取 research_state.json 和 docs/CURRENT_STATE.md。需要现有仓库授权；读取不等于有写入权限。 |
 | 3. 云端 Python | 通过。Dot 云电脑、终端、Python 3 | 写出 JSON、读回并校验 1² 至 100² 的和 338350，记录 SHA-256。测试中共享挂载实际不可写，临时目录可写；临时目录不可当长期存档。 |
 | 4. 公开论文、PDF | 通过。网页搜索 → curl → Poppler pdftotext | [Oviedo 等人的预印本](https://arxiv.org/abs/1811.08425)，下载 PDF 39 页、1,555,688 字节，提取文本 61,528 字节。论文案例是 115 个薄膜样本；交叉验证的晶体维度／空间群准确率为 93%／89%，不能当作 PXRD 七晶系 RRUFF 对照。没有验证付费、登录限制或扫描件 OCR。 |

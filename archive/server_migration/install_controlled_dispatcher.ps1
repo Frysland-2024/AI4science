@@ -3,7 +3,7 @@
 param(
     [ValidateSet("Status", "Install", "Disable")]
     [string]$Mode = "Status",
-    [string]$RepoRoot = "E:\AI4science"
+    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 )
 $ErrorActionPreference = "Stop"
 $taskName = "AI4science-Controlled-Dispatcher"

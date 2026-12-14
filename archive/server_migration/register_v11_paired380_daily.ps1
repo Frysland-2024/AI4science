@@ -4,7 +4,7 @@ param(
   [ValidateSet("Status","Preview","Install","Disable")]
   [string]$Mode="Status",
   [string]$RepoRoot=(Join-Path $PSScriptRoot ".."),
-  [string]$PythonExe="E:\AI4science\.venvs\xrd_test\Scripts\python.exe",
+  [string]$PythonExe=(Join-Path (Resolve-Path (Join-Path $PSScriptRoot "..\..")) ".venvs\xrd_test\Scripts\python.exe"),
   [string]$Approval,
   [string]$Stage0
 )

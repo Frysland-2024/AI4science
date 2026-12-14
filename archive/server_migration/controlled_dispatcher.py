@@ -1,6 +1,6 @@
 """Bounded, owner-approved Codex review / V11 HPO dispatcher.
 
-Private queue lives only under E:/AI4science/_local/controlled_dispatcher.
+Private queue lives only under <repo_root>/_local/controlled_dispatcher.
 It does not read GitHub Issues for executable instructions, auto-create PRs,
 approve research stages, invoke the retired research_bridge, or launch final,
 Test, RRUFF, cloud rental, or other arbitrary shell commands.

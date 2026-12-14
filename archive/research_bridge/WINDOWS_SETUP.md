@@ -3,7 +3,7 @@
 Run the setup from the intended AI4science checkout in an elevated PowerShell only if your local Task Scheduler policy requires it. This script registers the worker every 30 minutes, preserves `MultipleInstances IgnoreNew`, and sets `ExecutionTimeLimit` to zero (no fixed scheduler kill time).
 
 ```powershell
-cd E:\AI4science
+cd <repo_root>
 python -m research_bridge.worker --doctor
 python -m unittest discover -s research_bridge/tests -v
 python -m research_bridge.worker --setup-labels
@@ -15,7 +15,7 @@ Re-register manually after deploying a bridge update that changes `register_wind
 
 ## GPU Python selection
 
-The GitHub Issue cannot select a Python executable. Set `AI4SCIENCE_GPU_PYTHON` in the worker's administrator-controlled environment to a reviewed interpreter if needed. Otherwise the worker tries `E:\AI4science\.venvs\xrd_test\Scripts\python.exe`, then the Python running the bridge. The worker never writes this absolute path into public results.
+The GitHub Issue cannot select a Python executable. Set `AI4SCIENCE_GPU_PYTHON` in the worker's administrator-controlled environment to a reviewed interpreter if needed. Otherwise the worker tries `<repo_root>\.venvs\xrd_test\Scripts\python.exe`, then the Python running the bridge. The worker never writes this absolute path into public results.
 
 GPU runs keep `stdout.log`, `stderr.log`, and heartbeats under `.git\research_bridge\gpu_runs\<run_id>`. To request cancellation, create the `STOP` file in that run directory. The worker checks the marker periodically and terminates the process tree. The scheduled task uses `IgnoreNew`, so registering again does not start a second worker while one is active.
 

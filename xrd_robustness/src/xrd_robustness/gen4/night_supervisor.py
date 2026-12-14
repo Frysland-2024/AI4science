@@ -491,7 +491,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--auth", type=Path, required=True)
     parser.add_argument("--stage0", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
-    parser.add_argument("--project-root", type=Path, default=Path("E:/AI4science"))
+    parser.add_argument(
+        "--project-root",
+        type=Path,
+        default=Path(__file__).resolve().parents[3],
+    )
     args = parser.parse_args(argv)
     res = supervise_gen4_night(
         run_dir=args.run,

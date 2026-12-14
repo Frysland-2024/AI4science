@@ -51,7 +51,7 @@ Reference framing: Ito et al. (2026), *Enabling single-observation decomposition
 
 ## Local private lists and reproducibility
 
-Local folder: `E:\AI4science\_local\rruff_benchmark_prospective_20261104`
+Local folder: `<repo_root>\_local\rruff_benchmark_prospective_20261104`
 
 - `RRUFF_1030_PRIMARY_CANDIDATE_NOT_FROZEN.csv`: **1030**, SHA256 `1de8ac7d84c2c0526919a9a8f5924b9d72a8fea0a7cfc8e730007f242c838b99`.
 - `RRUFF_19_HARD_CASES_NOT_FROZEN.csv`: **19**, SHA256 `d955b92f20a26f7364efd80633ae1215166a49bec965747a2221bc021f38bed7`.

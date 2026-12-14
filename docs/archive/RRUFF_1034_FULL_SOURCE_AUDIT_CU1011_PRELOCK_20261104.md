@@ -42,7 +42,7 @@ Versioned physical preprocessing for the main 1011:
 
 ## Exact private artifacts and immutable checksums
 
-Local evidence directory: E:\AI4science\_local\rruff_benchmark_prospective_20261104
+Local evidence directory: <repo_root>\_local\rruff_benchmark_prospective_20261104
 
 **Prelocked PRIMARY candidate:**
 - RRUFF_1011_CUKA_MAIN_SOURCE_PRELOCK_20261104.csv — 1011 rows, each with source RAW/DIF file names/hashes, RRUFF ID, seven-class label and model label index, source/processing assumptions; **SHA256 75c98cb7ff244121fddd79360ac853c1844661621baacc6cac36258b38f2ab37**.
@@ -56,7 +56,7 @@ Local evidence directory: E:\AI4science\_local\rruff_benchmark_prospective_20261
 - RRUFF_19_MO_RADIATION_SEPARATE_PROTOCOL_V11_SOURCE_PREPROC_NOT_FROZEN_20261104.npz — theoretical Bragg-equivalent Cu angle mapping diagnostic ONLY, not authentic Cu-measured intensity.
 - RRUFF_3_CU_PARTIAL_10_80_DENSE_V11_SOURCE_PREPROC_NOT_FROZEN_20261104.npz — partial angular data + explicit observation masks.
 - RRUFF_1_QUARANTINE_SPARSE_IRREGULAR_XY_V11_SOURCE_PREPROC_NOT_FROZEN_20261104.npz — no fabricated continuous spectrum.
-- audit_rruff1034_source_physics_v2.py and finalize_rruff1011_source_prelock_contract.py — local, replayable source-only implementation. No original ZIP modified and no new root E:\AI4science directory created.
+- audit_rruff1034_source_physics_v2.py and finalize_rruff1011_source_prelock_contract.py — local, replayable source-only implementation. No original ZIP modified and no new root <repo_root> directory created.
 
 ## What is actually frozen, and what is not
 

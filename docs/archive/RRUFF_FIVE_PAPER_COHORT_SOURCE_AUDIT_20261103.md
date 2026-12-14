@@ -30,7 +30,7 @@ Cao's thesis §4.2.4 (p.52) explicitly explains the distinction between **2,088 
 
 ## Existing project-local RRUFF inventory (read-only verification)
 
-Authorized laptop `E:\AI4science\RRUFF` already contains independently snapshotted official-style ZIPs. 2026-11-03 path/central-directory inspection:
+Authorized laptop `<repo_root>\RRUFF` already contains independently snapshotted official-style ZIPs. 2026-11-03 path/central-directory inspection:
 - `XY_RAW.zip`: **3,019 ZIP entries**, **3,000 distinct six-digit RRUFF IDs**;
 - `XY_Processed.zip`: **1,484 entries**, **1,481 distinct IDs**;
 - `DIF.zip`: **3,013 entries**, **3,006 distinct IDs**.

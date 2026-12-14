@@ -33,7 +33,7 @@ This solves *research task source freshness*, **not automatic self-updating of t
 ## Setup / verification (Windows PowerShell)
 
 ```powershell
-cd E:\AI4science
+cd <repo_root>
 git status --short
 git pull --ff-only
 codex login status
@@ -50,7 +50,7 @@ Use `research_bridge/register_windows_task.ps1` to register 30-minute checks *af
 
 Logs/status:
 - Read/Code tasks are reported back to the originating Issue.
-- `E:\AI4science\.git\research_bridge\issue-N.json` contains local attempts.
+- `<repo_root>\.git\research_bridge\issue-N.json` contains local attempts.
 - `bridge-running`, `bridge-review`, `bridge-failed` indicate state.
 - **Do not clear journals or retry after a crash without inspecting the Issue and local records.**
 

@@ -142,7 +142,7 @@ def test_community_reporting_extensions_are_machine_readable() -> None:
 
 def test_current_pxrd_reporting_policy_has_four_tiers() -> None:
     policy = (
-        REPOSITORY_ROOT / "docs/PXRD_RESULT_REPORTING_STANDARD.md"
+        REPOSITORY_ROOT / "docs/archive/PXRD_RESULT_REPORTING_STANDARD.md"
     ).read_text(encoding="utf-8")
     for heading in (
         "Tier A — XRD community-standard performance",

@@ -60,7 +60,7 @@ CNRS stays **optional second real-domain evidence** and is not a required tuner 
 Keep ResNet-18-GN as the formal historical baseline. Only after the parent corpus and versioned simulator are stable, consider a controlled comparison with **SimXRD CNN11** and, optionally, a **multi-scale 1D CNN**. Preserve paired data/split/training controls and record the trigger for opening this comparison. Do not make a large Transformer or new architecture development a required milestone.
 
 ## Change management and completion
-- Keep one local workspace at `E:\AI4science`; create versioned **subdirectories within it**, not sibling project folders. `formal_14060` and all existing frozen data/results/configs unchanged.
+- Keep one local workspace at `<repo_root>`; create versioned **subdirectories within it**, not sibling project folders. `formal_14060` and all existing frozen data/results/configs unchanged.
 - Track provenance and citations to external code/physical formulas; comply with upstream MIT attribution if code is adapted.
 - **Milestone 1:** source/feature audit + a versioned simulator with physics smoke and throughput numbers.
 - **Milestone 2:** 14k data two-simulator controlled pilot, establish whether new simulation itself contributes.

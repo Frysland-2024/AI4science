@@ -12,7 +12,7 @@ The owner requested a single server workflow for model, simulator and hyperparam
 
 ## What was actually verified
 - 154,975 original structure IDs and 154,968 canonical parent groups have a SHA256-verified parent-disjoint 70/15/15 split; 154,975 ideal PeakTables were fully generated and audited (0 skips).
-- A new private bundle in E:\AI4science\_local\server_migration_20261103 contains code snapshot, structure split, complete PeakTable cache, historical A0_R1 checkpoint, checksums, and Linux bootstrap scripts. Archive SHA256 all verified; source snapshot CRC passed; 154,986 cache ZIP entries enumerated.
+- A new private bundle in <repo_root>\_local\server_migration_20261103 contains code snapshot, structure split, complete PeakTable cache, historical A0_R1 checkpoint, checksums, and Linux bootstrap scripts. Archive SHA256 all verified; source snapshot CRC passed; 154,986 cache ZIP entries enumerated.
 - Extracting the new code package plus a minimal cache fixture successfully ran the exact packaged Python one_click_v11 plan and CPU smoke. Model/simulator/same-parent JS one-batch loss and gradient were finite.
 - Direct local CUDA microtrial of two gradient steps plus six OOD profile validation, checkpoint save, checkpoint file SHA256, and completed-result reuse succeeded. That microtrial used only seven validation parents and must NOT be cited as model accuracy.
 - The full new simulator-to-131,729 train/validation manifest is ready; row-level parent audit confirmed train 108,478 and Validation 23,245 unique parent IDs, 5/1 duplicate aliases removed. Formal selection rejects missing/extra parents, cross-split leakage, conflicting labels, altered hashes, or missing completed Validation cache. Test remains excluded.

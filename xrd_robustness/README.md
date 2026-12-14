@@ -76,10 +76,10 @@ xrd-train --help
 ## Evidence and reproducibility
 
 - [../docs/CURRENT_STATE.md](../docs/CURRENT_STATE.md)
-- [../docs/PXRD_SUPERVISION_FRAMING.md](../docs/PXRD_SUPERVISION_FRAMING.md)
-- [../docs/PXRD_EVIDENCE_CLOSURE.md](../docs/PXRD_EVIDENCE_CLOSURE.md)
-- [../docs/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md](../docs/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md)
-- [../docs/PXRD_PERTURBATION_EVIDENCE.md](../docs/PXRD_PERTURBATION_EVIDENCE.md)
+- [../docs/archive/PXRD_SUPERVISION_FRAMING.md](../docs/archive/PXRD_SUPERVISION_FRAMING.md)
+- [../docs/archive/PXRD_EVIDENCE_CLOSURE.md](../docs/archive/PXRD_EVIDENCE_CLOSURE.md)
+- [../docs/archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md](../docs/archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md)
+- [../docs/archive/PXRD_PERTURBATION_EVIDENCE.md](../docs/archive/PXRD_PERTURBATION_EVIDENCE.md)
 - [../docs/DATA_AND_REPRODUCIBILITY.md](../docs/DATA_AND_REPRODUCIBILITY.md)
 
 Raw datasets, checkpoints, generated spectra, and bulky intermediate outputs are intentionally not tracked.

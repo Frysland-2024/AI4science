@@ -49,7 +49,7 @@ Source: https://doi.org/10.1002/aisy.202300140
 
 No RRUFF model predictions were used in the entire screening. This is a source-only pre-inference audit, NOT a certified multiphase Rietveld refinement and NOT a completed Lee pass/fail decision for the remaining eight cases. Historical RRUFF 70/301/350/371 remain retired for future formal results. The primary 1030 unchanged, with all 15 and four truncated-window samples retained as separate prespecified cases; do not silently add provisional Lee-passes before independent phase confirmation and a versioned owner-approved cohort revision.
 
-Inspect locally: E:/AI4science/_local/rruff_benchmark_prospective_20261104/
+Inspect locally: <repo_root>/_local/rruff_benchmark_prospective_20261104/
 
 - RRUFF_15_LEE_SOURCE_PEAK_ATTRIBUTION_RESULTS.csv; SHA256 621453ac1ea334b352f97b991d90c18dd85d1c06f42aeb88b34d71cf6611b3e6
 - RRUFF_15_LEE_SOURCE_PEAK_ATTRIBUTION_SUMMARY.json

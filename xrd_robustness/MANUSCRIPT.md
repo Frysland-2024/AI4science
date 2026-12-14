@@ -5,9 +5,9 @@
 **Original scaffold:** 2026-08-29; **scope corrected:** 2026-12-04
 
 **Result source:** [`reports/RESULTS.md`](reports/RESULTS.md)  
-**Evidence / framing closure:** [`../docs/PXRD_EVIDENCE_CLOSURE.md`](../docs/PXRD_EVIDENCE_CLOSURE.md)
+**Evidence / framing closure:** [`../docs/archive/PXRD_EVIDENCE_CLOSURE.md`](../docs/archive/PXRD_EVIDENCE_CLOSURE.md)
 
-**Future combined-paper structure (planning note, not a complete draft):** Part A presents the controlled Phase 1 method-effect evidence and its domain limitations; cite Schopmans and Xing as Related Work/Discussion, not benchmark rivals. Part B will present the final scaled JS model versus the established real-RRUFF literature comparison pool after Phase 2. No mandatory new ERM or independent comparison experiments; an approved compute-permitting matched V11 ERM supplement may strengthen the method evidence but is not a manuscript gate. No Phase 2 scores exist. See [Phase 1 narrative](../docs/PXRD_SUPERVISION_FRAMING.md) and [current plan](../docs/CURRENT_STATE.md).
+**Future combined-paper structure (planning note, not a complete draft):** Part A presents the controlled Phase 1 method-effect evidence and its domain limitations; cite Schopmans and Xing as Related Work/Discussion, not benchmark rivals. Part B will present the final scaled JS model versus the established real-RRUFF literature comparison pool after Phase 2. No mandatory new ERM or independent comparison experiments; an approved compute-permitting matched V11 ERM supplement may strengthen the method evidence but is not a manuscript gate. No Phase 2 scores exist. See [Phase 1 narrative](../docs/archive/PXRD_SUPERVISION_FRAMING.md) and [current plan](../docs/CURRENT_STATE.md).
 
 ## Abstract
 
@@ -80,7 +80,7 @@ relationship supervision
 
 Dynamic ERM uses the two views through their common crystal-system label only. Dynamic JS additionally uses their known same-parent relationship by encouraging consistent prediction distributions. In this sense, the online simulator is used not only to generate diverse data but also to supply structured supervision over relationships between measurements.
 
-The five perturbation families and their frozen ranges are documented in [`../docs/PXRD_PERTURBATION_EVIDENCE.md`](../docs/PXRD_PERTURBATION_EVIDENCE.md). Those ranges define a literature-anchored, physically motivated perturbation space rather than an empirical error distribution calibrated to one particular instrument.
+The five perturbation families and their frozen ranges are documented in [`../docs/archive/PXRD_PERTURBATION_EVIDENCE.md`](../docs/archive/PXRD_PERTURBATION_EVIDENCE.md). Those ranges define a literature-anchored, physically motivated perturbation space rather than an empirical error distribution calibrated to one particular instrument.
 
 ### 2.4 Experimental domains
 

@@ -36,7 +36,7 @@ The 1045 provisional seven-system distribution is cubic 121, hexagonal 82, tetra
 
 ## Private, inspectable evidence
 
-All located under E:/AI4science/_local/rruff_benchmark_prospective_20261104/ (do not publish source archives):
+All located under <repo_root>/_local/rruff_benchmark_prospective_20261104/ (do not publish source archives):
 
 - RRUFF_EXPANDED_1049_PROSPECTIVE_NOT_FROZEN.csv, SHA256 af46b914eacf95c541834bfa21f406f85d0fce29c7c5c3081149639ad31a819d.
 - RRUFF_1049_CAO_EXPLICIT_FIELDS_AUDIT.csv + RRUFF_1049_BIN_CAO_CRITERIA_AUDIT.json, per-row criteria and reasons.

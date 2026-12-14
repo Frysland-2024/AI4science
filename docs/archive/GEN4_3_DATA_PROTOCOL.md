@@ -59,7 +59,7 @@ GEN4.3 的核心交付是铁电、压电及相关 ABO₃ 材料独立实测 PXRD
 
 现有 PIEZO-Synthetic 根 manifest.csv 是权威清单。历史 v1 审计文件原样留存，其 v1 manifest 快照和历史 v2 审计矩阵、逐组变化、来源权限及两个物理核验收据位于 gen4_3_audit/revision_v2。候选数量按去重组计算；仅对实际检查的代表放行，不自动释放近重复别名。旧 HOLD 原因和 v1 各项判定均保留。历史 standalone_eval_excluded 字段仅指未见结构独立评价，不禁止已知结构开发验证。
 
-执行入口：`scripts/audit_gen4_3_occupancy.py`（仅显式 --run 时进行有界 CPU 审计），`scripts/audit_gen4_3_piezo_catalogue_v2.py`（默认预览，--apply 才更新权威清单，--recheck-computed 可重检已有计算 payload）。历史 v1 全量程序在 v2 协议下 fail closed，防止覆盖 v1 收据或 v2 清单。24 个 A4 文件与 4 个旧冻结结构库文件按原 SHA256 核验。没有正式划分、训练、测试评分、批量生成、上传私有原始数据或改动其他代模型。
+执行入口：`archive/gen4_3_intake/audit_gen4_3_occupancy.py`（仅显式 --run 时进行有界 CPU 审计），`archive/gen4_3_intake/audit_gen4_3_piezo_catalogue_v2.py`（默认预览，--apply 才更新权威清单，--recheck-computed 可重检已有计算 payload）。历史 v1 全量程序在 v2 协议下 fail closed，防止覆盖 v1 收据或 v2 清单。24 个 A4 文件与 4 个旧冻结结构库文件按原 SHA256 核验。没有正式划分、训练、测试评分、批量生成、上传私有原始数据或改动其他代模型。
 
 ## 6. 定向结构补齐（2026-12-13，已执行）
 
@@ -78,7 +78,7 @@ GEN4.3 的核心交付是铁电、压电及相关 ABO₃ 材料独立实测 PXRD
 
 当前候选覆盖正交 5、四方 9、三方 19、立方 16、单斜 2、三斜 1、六方 0。PZT 11、PbTiO₃ 2、BiFeO₃ 2、KNN 2、BNT 4。COD 精确元素组合查询未找到 PNN-PZT / PLZT；PNN-PZT 独立文献补充材料仅含晶格及相比例，不含完整原子坐标；PLZT 有结构文献线索但尚未获合格完整数据。不得用 PZT 或 PLT 代理冒充这两家族的真实 CIF。补充优先级：原作者 CIF、开放存档或经许可的完整晶体学表（坐标、Wyckoff、占位、温度、相组分）；多相文献模型只做明确标识的候选，不能作为单相样品真值。
 
-现有根 manifest.csv 和 23 个派生家族清单已核对；历史 v2 收据保持不变，当前增量收据和覆盖矩阵位于 gen4_3_audit/targeted_supplement_20261213。执行入口：`scripts/audit_gen4_3_targeted_supplement.py`（仅 v2 基线可运行，生成暂存表）、`scripts/apply_gen4_3_targeted_supplement.py`（显式 --apply，核验基线及占位收据）、`scripts/verify_gen4_3_targeted_supplement.py`（读取现行清单和同步派生视图、核验冻结哈希）。不重跑历史 v2 --apply。已核验 28 个冻结文件及新 CIF 哈希。正式划分、训练及评分仍未授权；小规模迁移候选充足，但全目标范围与独立真实真值覆盖不足。
+现有根 manifest.csv 和 23 个派生家族清单已核对；历史 v2 收据保持不变，当前增量收据和覆盖矩阵位于 gen4_3_audit/targeted_supplement_20261213。执行入口：`archive/gen4_3_intake/audit_gen4_3_targeted_supplement.py`（仅 v2 基线可运行，生成暂存表）、`archive/gen4_3_intake/apply_gen4_3_targeted_supplement.py`（显式 --apply，核验基线及占位收据）、`archive/gen4_3_intake/verify_gen4_3_targeted_supplement.py`（读取现行清单和同步派生视图、核验冻结哈希）。不重跑历史 v2 --apply。已核验 28 个冻结文件及新 CIF 哈希。正式划分、训练及评分仍未授权；小规模迁移候选充足，但全目标范围与独立真实真值覆盖不足。
 
 ## 2026-12-13: Second admission review of the remaining 46 target groups
 
@@ -92,7 +92,7 @@ The previous 52-candidate snapshot is historical. After exact-source, licensing,
 
 The seven-system candidate coverage is triclinic 1, monoclinic 5, orthorhombic 17, tetragonal 13, trigonal 27, hexagonal 0, cubic 24. PNN-PZT and PLZT still have no admitted independent structures. Known-structure development is conditional on independent perturbation views; no certified unseen-structure cohort. Independent final measured spectra and protected sample/batch/derived-information boundaries remain unchanged. All 28 original frozen source hashes were verified.
 
-Execution: `scripts/audit_gen4_3_remaining_groups.py`, followed by small nominal GSAS-II QA, then `scripts/apply_gen4_3_remaining_groups.py --apply` on the verified previous manifest only. Local audit directory `gen4_3_audit/reassessment_46_20261213` includes a complete 46-row decision ledger, prior manifest snapshot, source rights evidence, physical and nominal reflection checks, candidate and coverage matrices. Historical audit snapshots remain immutable.
+Execution: `archive/gen4_3_intake/audit_gen4_3_remaining_groups.py`, followed by small nominal GSAS-II QA, then `archive/gen4_3_intake/apply_gen4_3_remaining_groups.py --apply` on the verified previous manifest only. Local audit directory `gen4_3_audit/reassessment_46_20261213` includes a complete 46-row decision ledger, prior manifest snapshot, source rights evidence, physical and nominal reflection checks, candidate and coverage matrices. Historical audit snapshots remain immutable.
 
 ## 7. Measured-data label and grouping protocol
 

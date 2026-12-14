@@ -15,11 +15,11 @@
 | New parent-library acquisition | **Completed and integrity-checked**; do **not** repeat collection | D-drive external source already exists |
 | New V11 peak-table preprocessing / full-scale cloud HPO | **PLANNED**, gated on data-adapter and full-scale integrity smoke, then a rented GPU machine | Genuine downstream training target |
 
-**Local stop record:** `E:\AI4science\_local\resnet_optuna_20261103\owner_cancelled_20261103.json` and `supervisor_state.json: cancelled_by_owner`. The existing six-cell process is independent. **The hourly progress automation was repurposed to notify on the six-cell archival completion only**, never to resume the cancelled Optuna supervisor.
+**Local stop record:** `<repo_root>\_local\resnet_optuna_20261103\owner_cancelled_20261103.json` and `supervisor_state.json: cancelled_by_owner`. The existing six-cell process is independent. **The hourly progress automation was repurposed to notify on the six-cell archival completion only**, never to resume the cancelled Optuna supervisor.
 
 ## 2. Frozen data provenance: count parents, not rendered spectra
 
-**Path** `D:\AI4science_external_data\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103`.
+**Path** `<external_data_root>\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103`.
 
 - **154,975** unique MP-ID rows; **154,968 canonical parent-structure fingerprint groups**, 7 same-parent MP-ID aliases (handled within one split).
 - **70/15/15**: train **108,483 rows / 108,478 parents**; validation **23,246 rows / 23,245 parents**; synthetic Test **23,246 rows / 23,245 parents**.

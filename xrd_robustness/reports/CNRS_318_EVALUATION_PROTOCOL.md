@@ -126,4 +126,4 @@ Even a negative result does not demote CNRS-318 back to exploratory.
 - Frozen config: [`../configs/real.cnrs318.zero_shot.frozen.json`](../configs/real.cnrs318.zero_shot.frozen.json)
 - Eval manifest: [`../manifests/cnrs318_eval_manifest.csv`](../manifests/cnrs318_eval_manifest.csv)
 - Parent manifest: [`../manifests/cnrs_318_parent_manifest_v2.csv`](../manifests/cnrs_318_parent_manifest_v2.csv)
-- Project history node: [`../../docs/PROJECT_HISTORY_NOTE_2026-08-27_CNRS_RECLASSIFICATION.md`](../../docs/PROJECT_HISTORY_NOTE_2026-08-27_CNRS_RECLASSIFICATION.md)
+- Project history node: [`../../docs/PROJECT_HISTORY.md#2026-10-23-cnrs-becomes-an-optional-secondary-real-domain-result`](../../docs/PROJECT_HISTORY.md#2026-10-23-cnrs-becomes-an-optional-secondary-real-domain-result)

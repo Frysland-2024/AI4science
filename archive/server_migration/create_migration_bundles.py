@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Prepare private reproducible Linux migration archives; never mutate experiment inputs."""
 from pathlib import Path
@@ -14,7 +15,7 @@ from payload_contract import (
 
 ROOT=Path(__file__).resolve().parents[1]
 DEFAULT_DEST=ROOT/"_local"/"server_migration_20261103"
-DEFAULT_SOURCE=Path(r"D:\AI4science_external_data\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103")
+DEFAULT_SOURCE=Path(os.environ.get("AI4SCIENCE_EXTERNAL_DATA_DIR", "data/merged_154975_parent_split_20261103"))
 EXCLUDE={"__pycache__", ".pytest_cache", ".git", ".venvs", ".mypy_cache", "data", "outputs"}
 NO_EXT={".ckpt",".npz",".npy",".db",".sqlite",".pt",".pth",".pkl",".zip",".tar",".gz",".csv"}
 EXPECTED={"train":108483,"validation":23246,"test":23246}
@@ -186,7 +187,7 @@ def main():
         "source_git_commit":git("rev-parse","HEAD"),
         "source_git_status_lines":git("status","--short").splitlines(),
         "source_is_dirty":bool(git("status","--porcelain")),
-        "data_original_source_drive":"D:/AI4science_external_data/pxrd_scale_sources_20261103/processed/merged_154975_parent_split_20261103",
+        "data_original_source_drive":"<external_data_root>/pxrd_scale_sources_20261103/processed/merged_154975_parent_split_20261103",
         "dataset_ids":154975,
         "dataset_parent_groups":154968,
         "dataset_split_counts":EXPECTED,

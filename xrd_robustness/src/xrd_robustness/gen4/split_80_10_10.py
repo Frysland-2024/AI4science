@@ -144,7 +144,7 @@ def extract_conventional_lattice(structure_dict: dict, z_map: dict[str, int]) ->
                 params = lattice_matrix_to_params(np.asarray(res[0], dtype=np.float64))
                 if all(math.isfinite(v) and v > 0.0 for v in params):
                     return params, f"spglib_conventional_symprec_{symprec}"
-        except Exception:
+        except (ValueError, TypeError, RuntimeError):
             continue
     raw = (
         float(lat["a"]),

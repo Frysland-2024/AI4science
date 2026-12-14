@@ -280,7 +280,7 @@ def read_formal_index(path: Path | None) -> tuple[set[str], set[str]]:
             if raw:
                 try:
                     formulas.add(Composition(raw).reduced_formula)
-                except Exception:
+                except (ValueError, TypeError):
                     continue
             fingerprint = row.get("structure_fingerprint", "").strip()
             if fingerprint:
@@ -430,7 +430,7 @@ def annotate_formal_structure_matches(
             record = json.loads(line)
             try:
                 formula = Composition(str(record.get("formula", ""))).reduced_formula
-            except Exception:
+            except (ValueError, TypeError):
                 continue
             if formula not in candidate_formulas:
                 continue

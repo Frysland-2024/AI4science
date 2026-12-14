@@ -75,4 +75,4 @@ CNRS-318 from being a formal second experimental domain.
 
 - Evaluation protocol: [`CNRS_318_EVALUATION_PROTOCOL.md`](CNRS_318_EVALUATION_PROTOCOL.md)
 - Parent manifest: [`../manifests/cnrs_318_parent_manifest_v2.csv`](../manifests/cnrs_318_parent_manifest_v2.csv)
-- Project history node: [`../../docs/PROJECT_HISTORY_NOTE_2026-08-27_CNRS_RECLASSIFICATION.md`](../../docs/PROJECT_HISTORY_NOTE_2026-08-27_CNRS_RECLASSIFICATION.md)
+- Project history node: [`../../docs/PROJECT_HISTORY.md#2026-10-23-cnrs-becomes-an-optional-secondary-real-domain-result`](../../docs/PROJECT_HISTORY.md#2026-10-23-cnrs-becomes-an-optional-secondary-real-domain-result)

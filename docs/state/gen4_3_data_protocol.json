@@ -167,18 +167,18 @@
   ],
   "audit_revision": {
     "prior_receipts_immutable": true,
-    "v2_incremental_script": "scripts/audit_gen4_3_piezo_catalogue_v2.py",
+    "v2_incremental_script": "archive/gen4_3_intake/audit_gen4_3_piezo_catalogue_v2.py",
     "candidate_eligibility_only": true,
     "targeted_20261213": {
       "scope": "targeted COD intake; no formal splits or training",
-      "audit_script": "scripts/audit_gen4_3_targeted_supplement.py",
-      "apply_script": "scripts/apply_gen4_3_targeted_supplement.py",
-      "verify_script": "scripts/verify_gen4_3_targeted_supplement.py",
+      "audit_script": "archive/gen4_3_intake/audit_gen4_3_targeted_supplement.py",
+      "apply_script": "archive/gen4_3_intake/apply_gen4_3_targeted_supplement.py",
+      "verify_script": "archive/gen4_3_intake/verify_gen4_3_targeted_supplement.py",
       "historical_v2_receipts_immutable": true
     },
     "reassessment_46_20261213": {
-      "audit": "scripts/audit_gen4_3_remaining_groups.py",
-      "apply": "scripts/apply_gen4_3_remaining_groups.py",
+      "audit": "archive/gen4_3_intake/audit_gen4_3_remaining_groups.py",
+      "apply": "archive/gen4_3_intake/apply_gen4_3_remaining_groups.py",
       "local_receipts": "_local/PIEZO-Synthetic/gen4_3_audit/reassessment_46_20261213",
       "candidate_groups_before": 52,
       "candidate_groups_after": 87,

@@ -42,7 +42,7 @@
 
 本次分库文件位于外部数据目录：
 
-`D:\AI4science_external_data\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103`
+`<external_data_root>\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103`
 
 | 文件 | SHA-256 |
 | --- | --- |
@@ -58,5 +58,5 @@ Git tracks this evidence record and its checksums; the large compressed structur
 - Split implementation: [`structure_split.py`](../xrd_robustness/src/xrd_robustness/structure_split.py)
 - Current project status: [`CURRENT_STATE.md`](CURRENT_STATE.md)
 - Decision history: [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md)
-- External delivery readme: `D:\AI4science_external_data\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103\README.md`
-- External machine-readable integrity record: `D:\AI4science_external_data\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103\delivery_validation.json`
+- External delivery readme: `<external_data_root>\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103\README.md`
+- External machine-readable integrity record: `<external_data_root>\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103\delivery_validation.json`

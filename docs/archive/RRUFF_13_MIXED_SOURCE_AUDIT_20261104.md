@@ -53,7 +53,7 @@ The ratios are **independently attributed impurity diagnostic measured peak / ma
 The original source archive's RAW wavelength metadata is not always explicit, and full two-phase quantitative Rietveld/Pawley refinement is not available for unnamed phases; thus this audit is the most comprehensive source-only cross-reference check under the currently available evidence, **not** a complete experimental phase-separation determination.
 
 **Private reproducible evidence, not uploaded to GitHub:**
-- E:/AI4science/_local/rruff_benchmark_prospective_20261104/RRUFF_13_LEE_20261104_SOURCE_SCREENING_RECHECK.csv (13 rows), SHA256 **59fec0bc1dc34d0b8e8c6795bdc7e2fbb129239e9a8904c29a883e799aabda30**.
+- <repo_root>/_local/rruff_benchmark_prospective_20261104/RRUFF_13_LEE_20261104_SOURCE_SCREENING_RECHECK.csv (13 rows), SHA256 **59fec0bc1dc34d0b8e8c6795bdc7e2fbb129239e9a8904c29a883e799aabda30**.
 - RRUFF_13_LEE_20261104_DIAGNOSTIC_PNG/ (13 original experimental RAW vs calculated main/secondary reference figures).
 - RRUFF_REMAINING13_FULL_REFERENCE_DIAGNOSTIC_AUDIT_20261104.json (source-reference-variant details, 3 preprocessing settings).
 - RRUFF_SIX_UNKNOWN_13_ADDITIONAL_SOURCE_BOUNDS_20261104.json (six hard cases, phase-intensity upper/proxy calculations).

@@ -26,7 +26,7 @@ Use independently observed corundum diagnostic markers (25.59, 43.38, 52.58, 66.
 
 ## Versioned private artifacts
 
-All under E:/AI4science/_local/rruff_benchmark_prospective_20261104/:
+All under <repo_root>/_local/rruff_benchmark_prospective_20261104/:
 
 - RRUFF_TWO_LEE_UPPER_BOUND_GRID_20261104.json — all six quartz references x three baselines x four tolerance checks (plus all corundum refs).
 - RRUFF_R060215_CORUNDUM_OVERLAP_TEMPLATE_SENSITIVITY_20261104.json — 39 reference/template settings with worst 9.33%.

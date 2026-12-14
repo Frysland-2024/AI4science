@@ -109,7 +109,7 @@ def _utc_now():
 def _run_python():
     """Resolve a local administrator-selected Python; Issues cannot select executables."""
     configured = os.environ.get("AI4SCIENCE_GPU_PYTHON")
-    default = Path(r"E:\AI4science\.venvs\xrd_test\Scripts\python.exe")
+    default = Path(__file__).resolve().parents[2] / ".venvs" / "xrd_test" / "Scripts" / "python.exe"
     candidate = Path(configured).expanduser() if configured else default
     if configured and not candidate.is_file():
         raise w.BridgeError("AI4SCIENCE_GPU_PYTHON does not name an existing file")
