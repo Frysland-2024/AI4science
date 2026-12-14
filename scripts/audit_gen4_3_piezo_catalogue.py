@@ -15,7 +15,7 @@ V=L/'piezo_dataset_20261212_v0_3_audit'; V4=L/'piezo_dataset_20261212_v0_4'
 R=D/'gen4_3_audit'; SPL=L/'gen4_multitask_physics_20261209/split_80_10_10'
 ARC=L/'cnrs_expansion_20261205/v11_reference_structures'
 RULE=ROOT/'gen4_3_data_protocol.json'
-G=ROOT/'04_external_lab_data/GTIIT/datasets/GTIIT_PZT93-7_A4_v1'
+
 SYS=['triclinic','monoclinic','orthorhombic','tetragonal','trigonal','hexagonal','cubic']
 def sha(p):
     h=hashlib.sha256()
@@ -136,10 +136,12 @@ def archive_index(comps,known):
                     x=json.loads(line);selected[m[1]]=(Structure.from_dict(x['structure']),int(x.get('spacegroup_number') or 0))
     return receipt,splits,aliases,famcomp,selected,hash_
 
-def analyse():
+def analyse(frozen_eval_dir):
     proto=json.loads(RULE.read_text(encoding='utf-8-sig'))
     if proto.get('schema')!='ai4science.gen4_3_data_protocol.v1':
         raise SystemExit('Historical v1 audit: current protocol is v2. Use scripts/audit_gen4_3_piezo_catalogue_v2.py; do not overwrite v1 receipts or v2 authority.')
+    if frozen_eval_dir is None:
+        raise SystemExit('Provide the local-only frozen evaluation directory with --frozen-eval-dir or AI4SCIENCE_FROZEN_EVAL_DIR.')
     assert proto['execution']['training'] is False and proto['execution']['formal_splits_frozen'] is False
     historical=R/'legacy_manifest_before_gen43.csv'
     m=read(historical if historical.exists() else D/'manifest.csv')
@@ -231,7 +233,7 @@ def analyse():
             except (ValueError,TypeError,ArithmeticError) as e:failed.update([k,j]);warnings_.append(dict(stage='cross_version',a=k,b=j,why=str(e)))
     print('dedup cross-version edges',len(ed),flush=True)
     # A4 is used only as a scope rule, not read into calculations. Hash the existing frozen files for preservation check.
-    guard={str(f):sha(f) for f in G.rglob('*') if f.is_file()}
+    guard={str(f):sha(f) for f in frozen_eval_dir.rglob('*') if f.is_file()}
     core={'BaTiO3','PbTiO3','PZT','PNN-PZT','PLZT','PbZrO3','KNbO3','NaNbO3','KNN','BNT','BiFeO3','BNT-BT'}
     related={'KNN-derived','PZT-derived','PZN','PZN-PT','PMN','PMN-PT'}
     separate={'LiNbO3','LiTaO3','AlN','ZnO','SiO2'}
@@ -369,7 +371,8 @@ def analyse():
     return m,list(res.values()),distinct,ed,newedges,warnings_,guard,hashes,rec,qaref,splits,sel
 
 def output(args):
-    m,rows,reps,edges,old_edges,errors,guard,hashes,src,qaref,splits,sel=analyse()
+    frozen_eval_dir=Path(args.frozen_eval_dir).expanduser() if args.frozen_eval_dir else None
+    m,rows,reps,edges,old_edges,errors,guard,hashes,src,qaref,splits,sel=analyse(frozen_eval_dir)
     target=[x for x in reps if x['domain_relevance'] in ('Core','Related')]
     train=[x for x in target if x['gen4_3_admission']=='TRAIN_CANDIDATE_LOCAL']
     study=lambda x:x['DOI'] or x['source_id']
@@ -474,4 +477,5 @@ The root manifest.csv is authoritative; family manifests are derived views. Sour
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--apply',action='store_true',help='Update the existing local authority without modifying historical inputs.')
+    ap.add_argument('--frozen-eval-dir',default=os.environ.get('AI4SCIENCE_FROZEN_EVAL_DIR'),help='Local-only directory to hash for the frozen-evaluation preservation check; can also be set with AI4SCIENCE_FROZEN_EVAL_DIR.')
     output(ap.parse_args())
