@@ -3,7 +3,7 @@
 **Start here for current research, not with the chronological archive.**
 
 ## Active project
-- [Shiyi PZT 2021 historical measurement group](SHIYI_PZT_2021_CATEGORY2_PROJECT_NOTE.md) ? four recovered same-lab cross-instrument scans registered in PIEZO v0.9.8.
+- [Historical measurement archive](SHIYI_PZT_2021_CATEGORY2_PROJECT_NOTE.md): local-only records.
 - [PiezoAI current deployment](../piezoai_current.json) ? authoritative four-system v1.0.0 pointer; historical three-system records are superseded.
 - [GEN4.3 PIEZO data protocol](GEN4_3_DATA_PROTOCOL.md) ? current measured-data labels and crystal-system evaluation scope.
 - [PiezoAI measurement-adaptive design principle](PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md) — owner-confirmed principle for adapting to real laboratory measurement conditions.

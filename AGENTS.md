@@ -35,14 +35,9 @@ For structured status changes, edit `research_state.json` only after owner appro
 
 **Historical:** earlier V11 HPO, training and benchmark plans below preserve their original context and evidence. They are not current execution instructions unless a new owner decision explicitly reactivates them.
 
-## Milly Sc-XRD sample identity: owner-confirmed interpretation (2026-11-19)
+## Completed external collaboration
 
-- **Sc-1**: nominal Na0.5Sc0.5TiO3, calcined at 1000°C and sintered at **1175°C**. **Sc-2**: same nominal composition, calcined at 1000°C and sintered at **1200°C**. Treat these as **two distinct sintered samples / conditions**, as the owner has expressly directed.
-- Both Rigaku exports contain the instrument field `*FILE_SAMPLE "SC54-260915C1"`. This is **not** a basis for questioning whether they are distinct samples: the La/Eu/Ho/Lu exports also reuse a single instrument sample field across different compositions. Keep original metadata intact; do not infer physical sample identity from an operator-entered label.
-- **Standing owner correction:** Do **not** revisit, speculate about, or ask the owner/Milly/YIXIN to re-prove whether Sc-1 and Sc-2 are different sintered samples. Previous agent claims that identical instrument IDs created a sample-identity blocker were an overinterpretation and are **superseded**.
-- **2026-12-01 owner decision: Milly/YIXIN ceramic-XRD assistance is CLOSED / HANDED OFF.** Do not initiate further literature searches, CIF screening, fitting, experiments or proactive follow-up. Reopen only on a new explicit owner decision. Preserve the sample-identity rule above and uncertainty about phase assignments. See [evidence and handoff](docs/MILLY_SC_XRD_NEGATIVE_RESULTS_2026-11-19.md#2026-12-01-closure-and-handoff). The separate two-phase PXRD project is unchanged: Phase 1 evidence is preserved; Phase 2 is deferred.
-
-**Phase 1 narrative rule (2026-12-04):** use [the scientific narrative](docs/PXRD_SUPERVISION_FRAMING.md) and frozen results: known parent provenance as extra supervision, controlled two-view ERM vs JS, gains with limitations. Schopmans 2023 and Xing 2025 are methodology/interpretation references only, not Phase 2 scoring targets; no new experiments to reproduce them. Do not equate percentage gains with publication criteria.
+The collaboration is closed and must not be reopened or merged without owner direction. Preserve its separate local archive, original metadata and established sample identity. Do not upload laboratory data, derived results, sample-level records or case evidence to any GitHub repository, including private repositories.
 
 ## Phase 2 operating principle (2026-12-05 paired revision — TERMINATED 2026-12-07)
 

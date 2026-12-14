@@ -12,15 +12,9 @@ Command:
 
 Result: **50 passed in 6.48s**. Console output is preserved in `pytest_20261103.txt`.
 
-## Actual CIF to V9 reference + V11 dynamic pair
+## CIF-to-spectrum reproducibility method
 
-Command:
-
-```powershell
-& E:\AI4science\.venvs\xrd_test\Scripts\python.exe xrd_robustness\scripts\generate_dynamic_pair.py --cif E:\AI4science\milly_ceramics_xrd_20261023\reference-CIF\Na0.5Eu0.5TiO3_R-3c_start.cif --simulation-config xrd_robustness\configs\simulation.v11_tch_pseudo_voigt.json --material-id Na0.5Eu0.5TiO3_R-3c --seed 20261103 --epoch 2 --global-step 19
-```
-
-Result: trigonal label retained by both views; shape `[3501]`; views are distinct and fixed-seed replay is exact. Output is preserved in `cif_pair_example_20261103.json`.
+Generate two simulated views from the same licensed CIF, verify the crystal-system label and array shape, and check exact replay at a fixed seed. Use an independently public CIF when reproducing the procedure. The original lab-associated example is retained only in the local archive.
 
 ## Seven-system physical acceptance and timing
 

@@ -22,7 +22,7 @@ GEN4.3 的核心交付是铁电、压电及相关 ABO₃ 材料独立实测 PXRD
 - 禁止最终测试谱参与训练、筛选、早停、超参和模型选择、模拟器标定或任何测试后优化。
 - 禁止测试谱精修/反演结构、同样品/同批次 CIF、对应真值及噪声、展宽、背景参数进入训练/开发。
 - 同样品、制备批次及重复扫描整体分组，标定、开发、最终实测测试角色分离。
-- GTIIT PZT93/7 A4 冻结评价完全保留。2026-12-13 OWNER 明确纠偏：核心实测评价不要求结构互斥。独立公开来源的精确名义 93/7 或等价结构也不因组成/几何重叠单独 HOLD；仍须逐源核对独立发表、许可、物理质量及非同测试样品/批次证据。禁止用 A4 派生材料、修改 A4 或用其信息做开发；新协议不改变旧 GEN4/GEN4.1 冻结评价含义。
+- The existing frozen laboratory evaluation set remains protected. Independently sourced public structures are conditionally eligible after provenance and sample/batch overlap checks. Do not use measurements or derived information from the frozen test samples or batches for development; no existing protocol is changed.
 - 单相真值评价与多相、杂相、共存及相界压力测试分仓；无唯一可信单相标签不纳入其准确率。
 - 同研究、变温、组分系列、近重复及生成父体继续记录谱系，不随机拆分用于未见结构泛化；本审计不实际分配数据。
 
@@ -94,41 +94,10 @@ The seven-system candidate coverage is triclinic 1, monoclinic 5, orthorhombic 1
 
 Execution: `scripts/audit_gen4_3_remaining_groups.py`, followed by small nominal GSAS-II QA, then `scripts/apply_gen4_3_remaining_groups.py --apply` on the verified previous manifest only. Local audit directory `gen4_3_audit/reassessment_46_20261213` includes a complete 46-row decision ledger, prior manifest snapshot, source rights evidence, physical and nominal reflection checks, candidate and coverage matrices. Historical audit snapshots remain immutable.
 
-## 7. GTIIT PIEZO measured-data inventory and Category II records (current v0.9.8)
+## 7. Measured-data label and grouping protocol
 
-The current local PIEZO inventory is v0.9.8: **156 primary scans** plus one auxiliary Zoom-in record ([private sample]), which remains linked to its parent and excluded from primary-scan/category counts. Current primary-scan counts are **Category I 135, Category II 21, Category III 0**. The immediately preceding v0.9.7 snapshot remains immutable at 152 primary scans (Category I 134, Category II 18, Category III 0).
+Category I is a supported dominant crystal-system assignment, not proof of absolute single-phase purity. Category II represents coexistence or unresolved competing phases and is not a strict single-system target. Keep related measurements grouped, exclude auxiliary zooms from independent-scan counts, and do not use model predictions to assign ground truth. Inventory, labels and empirical results remain local.
 
-Category I denotes a supported dominant crystal-system label; it does not require proof of absolute single-phase purity. Unconfirmed minor contributions should remain caveats and must not automatically force Category II. Category II includes supported target-phase coexistence and unresolved low-symmetry/multiphase competition; it is not synonymous with unusable data or confirmed foreign impurity.
+## 8. Retired phase-anomaly research
 
-The four recovered historical PZT scans are assigned to one unallocated same-lab cross-instrument group; one is tetragonal-dominant (Category I), and three are Category II. See the aggregate project note. Do not allocate scans from this group across splits.
-
-The primary research task remains crystal-system recognition. Category II records can support evaluation of whether the predicted crystal system corresponds to a physically supported constituent/main phase, while preserving coexistence uncertainty. Do not silently convert a mixed-phase sample into a unique phase-fraction or space-group label. The private local evidence ledger and original scans remain local; do not copy sample-level private provenance into public materials.
-
-Current authoritative local release: _local/piezo_dataset_20261213_v0_9_8/ (manifest, evidence ledger, Category I/II review tables, phase decisions, report and validation receipt). Current pointer: _local/PIEZO_DATASET_CURRENT.json. Historical versions remain immutable.
-
-## 8. PIEZO Phase-Anomaly Warning (PAW) PoC v0.1 (2026-12-13)
-
-> **PAW MODULE RETIRED; THE FOLLOWING IS HISTORICAL ONLY.** The owner discontinued the standalone PAW module and CIF/host-reference deployment path. Do not treat the experiments below as active product requirements or continue PAW optimization/integration without a new explicit decision. The primary task remains crystal-system prediction.
-
-
-The user-facing module has exactly two states:
-- No apparent phase anomaly ? ???????????
-- Phase anomaly suspected ? ??????????
-
-This is a risk warning only. It does not identify the phase, diagnose impurity chemistry, estimate phase fractions, or replace phase adjudication. Do not expose a third state.
-
-A frozen-feature feasibility PoC reuses GEN4 V3.1 without training or modifying its Encoder, seven-class head, benchmark, or splits. It analyzes 152 independent primary scans: Category I=134 reference candidates, Category II=18 known warning-positive cases, Category III=0; one auxiliary Zoom-in is excluded. Each query's Category-I reference pool excludes its own sample_group.
-
-The strongest individual exploratory signal is kNN feature distance (AUC 0.955), followed by LOF-like local density ratio (0.925) and diagonal Mahalanobis distance (0.887). Frozen softmax confidence (0.454) and normalized entropy (0.290) are not suitable standalone warning triggers. A provisional OR rule across group-excluded 95th-percentile Category-I thresholds for kNN, LOF-like density, Mahalanobis distance and top-2 class competition flags 14/18 Category II cases (77.8%) and 15/134 Category I reference candidates (11.2%). [private sample] and [private sample] are both flagged. Four Category II cases are missed.
-
-Category I is a reference candidate pool, not a certified anomaly-free negative set; its 15 alerts must be treated as review candidates, not confirmed false positives. The PoC is not an independent external validation and thresholds are not deployment-ready. Preserve the two-state user interface while continuing validation. Local artifacts are in _local/piezo_phase_anomaly_warning_20261213/. See PAW_v0.1_audit.json for detailed metrics and limitations.
-
-## 2026-12-13: PAW v0.2 group-calibrated warning optimization
-
-The user-facing contract remains exactly two states: **No apparent phase anomaly** / ???????????; **Phase anomaly suspected** / ??????????. v0.1 artifacts and results remain immutable for comparison.
-
-v0.2 reuses the frozen GEN4 V3.1 Encoder features; no retraining, checkpoint changes, source-label edits, benchmark changes or split changes. It removes top-2 classifier competition from the anomaly decision because class ambiguity is not physical evidence of a second phase. The risk score is the maximum of out-of-sample-group empirical percentile ranks for kNN feature distance, LOF-like local density and diagonal Mahalanobis distance. Calibration is performed on the **maximum scan score per pure Category-I sample_group**, not on 134 scans treated as independent negatives. Four mixed I/II groups are excluded from negative calibration.
-
-At the selected conservative 90th-percentile group-maximum operating point (60 pure-I calibration groups; threshold 0.984962), v0.2 flags 4/134 Category-I scans (3.0%) and 11/18 Category-II scans (61.1%). At group level it flags 4/60 pure-I groups (6.7%) and detects 11/17 positive-or-mixed groups (64.7%). Group-bootstrap 95% intervals: pure-I group alert rate [0.015873015873015872, 0.13559322033898305]; positive-or-mixed group detection [0.4, 0.875].
-
-This trades sensitivity for substantially fewer alerts than v0.1's four-metric OR rule. It is a more defensible conservative operating point, not a final optimum. Category I is not certified anomaly-free, and novelty can reflect unusual chemistry or domain shift rather than phase impurity. Seven Category-II scans are missed at this operating point. The threshold sweep is saved as PAW_v0.2_threshold_sweep.json. Continue by auditing false alerts and misses against original diffraction patterns and sample provenance; do not train or change the frozen encoder based on these 152 samples.
+The historical PAW prototype reused frozen features, excluded the query group from its reference pool and evaluated group-wise calibration. Feature novelty and diffraction-residual evidence were distinct signals. The prototype is retired; it is not a supported detection capability. Private experimental evidence and historical performance are not distributed.
