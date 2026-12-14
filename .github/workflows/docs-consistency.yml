@@ -9,7 +9,6 @@ on:
       - "research_state.json"
       - "scripts/sync_docs.py"
       - "tests/test_sync_docs.py"
-      - "server_migration/README.md"
       - "README.md"
       - "AGENTS.md"
       - "docs/CURRENT_STATE.md"

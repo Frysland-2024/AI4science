@@ -106,7 +106,7 @@ desktop.ini
 *_ceramics_xrd_*/
 
 # Public-repository hygiene
-/archive/
+/archive/PAW_*/
 /YIFENG_RRUFF_HANDOFF_AUDIT/
 /YIFENG_RRUFF_HANDOFF_PACKAGE_*/
 xrd_inversion/reports/week1_formal_results.json
