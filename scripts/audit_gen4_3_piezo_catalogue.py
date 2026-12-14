@@ -257,7 +257,7 @@ def analyse(frozen_eval_dir):
         if fam in separate and domain=='Reserve':r['domain_subtrack']='non_perovskite_functional_reference'
         else:r['domain_subtrack']='target_ABO3' if domain in ('Core','Related') else 'not_selected_target'
         protected=(fam in ('PZT','PZT-derived') and 'Zr' in cn and 'Ti' in cn and abs(cn['Zr']/(cn['Zr']+cn['Ti'])-.93)<.0001)
-        r.update(domain_relevance=domain,protected_PZT93_7_exact_composition=protected,
+        r.update(domain_relevance=domain,protected_eval_exact_composition=protected,
                  source_model_is_pressure_only=press,verified_BO6_topology=motif)
     cmpcomps={r['composition_key'] for r in res.values() if r['domain_relevance'] in ('Core','Related') and r['source_type']!='generated'}
     qaref=read(V4/'records/gen4_full_train_chemistry_parent_QA.csv')
@@ -335,7 +335,7 @@ def analyse(frozen_eval_dir):
         t=r['source_type']; dom=r['domain_relevance']; sig=r['quality_status']
         if dom=='Quarantine' or t=='generated' or k not in ss:
             dec='QUARANTINE' if t!='generated' else 'GENERATED_PARENT_LOCK'
-        elif r['protected_PZT93_7_exact_composition']:dec='HOLD_PZT93_7_FROZEN_BOUNDARY'
+        elif r['protected_eval_exact_composition']:dec='HOLD_EVAL_FROZEN_BOUNDARY'
         elif dom not in ('Core','Related'):dec='KEEP_RESERVE_OR_OUT_OF_SCOPE'
         elif r['phase_source_conflict'] or k in failed:dec='HOLD_PHASE_OR_MATCH_REVIEW'
         elif r['source_model_is_pressure_only']:dec='PRESSURE_STUDY_ONLY'
@@ -346,7 +346,7 @@ def analyse(frozen_eval_dir):
         else:dec='TRAIN_CANDIDATE_LOCAL'
         descr={
           'QUARANTINE':'Missing or invalid payload / overoccupied site', 'GENERATED_PARENT_LOCK':'Existing synthetic variants excluded from independent counts',
-          'HOLD_PZT93_7_FROZEN_BOUNDARY':'Exact nominal 93/7 reserved pending explicit independent-source protocol decision; never use frozen batch or fitted targets',
+          'HOLD_EVAL_FROZEN_BOUNDARY':'Exact frozen evaluation composition reserved pending explicit independent-source protocol decision; never use frozen batch or fitted targets',
           'KEEP_RESERVE_OR_OUT_OF_SCOPE':'Not admitted to core transfer; reserve disposition explicitly retained',
           'HOLD_PHASE_OR_MATCH_REVIEW':'Source phase conflict or matcher error',
           'PRESSURE_STUDY_ONLY':'Published component/coexistence; not a pure-phase target',
@@ -417,7 +417,7 @@ def output(args):
         frozen_A4_verified=len(guard),frozen_split_files_verified=len(hashes),existing_gen4_references=len(extra),
         formal_train_val_test_assignments=0,training=False,scoring=False,data_generation=False)
     assert all(r['standalone_eval_excluded']=='YES' for r in rows)
-    assert all(not x['protected_PZT93_7_exact_composition'] and x['license_status'] in ('COD_CC0','IUCr_RESEARCH_ONLY_ATTRIBUTE') for x in train)
+    assert all(not x['protected_eval_exact_composition'] and x['license_status'] in ('COD_CC0','IUCr_RESEARCH_ONLY_ATTRIBUTE') for x in train)
     assert len({r['structure_id'] for r in rows})==len(m)
     # Preserve the incumbent source table byte-for-byte before replacing the authoritative view.
     if args.apply:

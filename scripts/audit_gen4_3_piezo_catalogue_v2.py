@@ -60,7 +60,7 @@ def decide(r,occ,mat,license_evidence,representative):
         assert q["source_sha256"]==r["source_sha256"] and q["payload_sha256"]==r["payload_sha256"]
         assert sha(Path(r["source_path"]))==q["source_sha256"]
         r["occupancy_renderer_qa"]=q["renderer_status"]
-        if q["geometry_and_occupancy_ready"] and not yes(r["protected_PZT93_7_exact_composition"]) and not yes(r["phase_source_conflict"]) and not yes(r["source_model_is_pressure_only"]):
+        if q["geometry_and_occupancy_ready"] and not yes(r["protected_eval_exact_composition"]) and not yes(r["phase_source_conflict"]) and not yes(r["source_model_is_pressure_only"]):
             r["quality_status"]="PASS_AVERAGE_STRUCTURE_NOMINAL_QA"
             if r["license_status"] in RIGHTS:
                 r["gen4_3_admission"]="TRAIN_CANDIDATE_LOCAL"
@@ -78,14 +78,14 @@ def decide(r,occ,mat,license_evidence,representative):
         r["license_status"]="DRYAD_CC0_SOURCE_DOCUMENTED_ADAPTATION_LOCAL"
         r["source_rights_evidence"]="Exact official Matminer archive checksum and explicit adaptation of CC0 Dryad data; cite both; downstream Figshare license unspecified; local research candidate only, no redistribution."
         # Preserve conservative geometry/label gate; no release solely from source terms.
-        if q["pass"] and not yes(r["protected_PZT93_7_exact_composition"]) and not yes(r["phase_source_conflict"]) and not yes(r["source_model_is_pressure_only"]) and yes(r["verified_BO6_topology"]) and r["quality_status"].startswith("PASS"):
+        if q["pass"] and not yes(r["protected_eval_exact_composition"]) and not yes(r["phase_source_conflict"]) and not yes(r["source_model_is_pressure_only"]) and yes(r["verified_BO6_topology"]) and r["quality_status"].startswith("PASS"):
             r["gen4_3_admission"]="TRAIN_CANDIDATE_LOCAL"
             r["admission_reason"]="v2 ordered DFPT payload source ID/composition/hash, reported symmetry at three tolerances and geometry verified; documented CC0 data lineage for local research; not experimentally measured structure"
         else:
             r["gen4_3_admission"]="HOLD_GEOMETRY_SYMMETRY_OR_TOPOLOGY"
             r["admission_reason"]="v2 documented source data lineage; stricter independent geometry/symmetry review not passed"
     if r["gen4_3_admission"]=="TRAIN_CANDIDATE_LOCAL":
-        assert not yes(r["protected_PZT93_7_exact_composition"]) and not yes(r["phase_source_conflict"]) and not yes(r["source_model_is_pressure_only"])
+        assert not yes(r["protected_eval_exact_composition"]) and not yes(r["phase_source_conflict"]) and not yes(r["source_model_is_pressure_only"])
         assert r["license_status"] in RIGHTS
         r["gen4_3_training_candidate_type"]=("COMPUTED_LOCAL_WITH_ATTRIBUTION" if r["source_type"]=="computed" else "EXPERIMENTAL_AVERAGE_OCCUPANCY" if int(r["disordered_sites"]) else "EXPERIMENTAL_ORDERED")
         r["direct_real_test_risk"]="NO_DIRECT_TEST_DERIVATION_DETECTED_IN_SOURCE_AUDIT__RECHECK_BEFORE_FREEZE"

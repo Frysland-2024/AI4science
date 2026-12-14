@@ -26,7 +26,7 @@ def main(apply):
         if k not in evidence:continue
         q=evidence[k];old=dict(r)
         assert q['review_ok'] and sha(r['source_path'])==q['actual_source_sha256']
-        assert r['record_id']==r['group_representative'] and r['protected_PZT93_7_exact_composition']=='False'
+        assert r['record_id']==r['group_representative'] and r['protected_eval_exact_composition']=='False'
         good=q['finite'] and q['composition_match'] and q['sg_normal_stable']
         yes=False;reason='';typ='';license=r['license_status'];rights=r['source_rights_evidence']
         if r['source']=='Smidt':
