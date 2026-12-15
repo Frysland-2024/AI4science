@@ -10,13 +10,14 @@ Crystal-system identification from powder X-ray diffraction (PXRD) patterns via 
 |---|---|---|
 | **Phase 1 (V9)** | **COMPLETE / FROZEN** — Controlled Dynamic JS vs matched Dynamic ERM (+5.46 pp Simulated OOD Macro-F1; RRUFF-301 few-shot gains) | [RESULTS.md](xrd_robustness/reports/RESULTS.md) · [Supervision Framing](docs/archive/PXRD_SUPERVISION_FRAMING.md) |
 | **GEN3 → GEN4 / GEN4.2 V3.1** | **FROZEN PHASE-FINAL BASELINE** — 154,975-parent Cu Kα simulator, multi-task supervision, broadening & March–Dollase audits closed | [GEN4.2 Final Freeze](docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) · [Closure Audit](docs/GEN4_2_CLOSURE_AUDIT_20261213.md) |
-| **PiezoAI v1.0.0** | **LOCAL RESEARCH PREVIEW** — Frozen GEN4 V3.1 encoder + 4-class (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) linear head; multi-format parsing (`.rasx/.raw/.ras`/text), `{111}/{200}` zoom, batch export, exploratory entropy review hint; PAW retired | [Deployment Pointer](docs/state/piezoai_current.json) · [ACCEPTANCE.md](deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) |
+| **PiezoAI v1.0.0** | **LOCAL RESEARCH PREVIEW** — Frozen GEN4 V3.1 encoder + 4-class (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) linear head; multi-format parsing (`.rasx/.raw/.ras`/text), `{111}/{200}` zoom, batch export, Plan D dual-trigger review (`H > 1.068` OR `[20°, 80°]` sidehead `S > 0.431`, with pure-entropy fallback); PAW retired | [Deployment Pointer](docs/state/piezoai_current.json) · [ACCEPTANCE.md](deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) |
 
 ### PiezoAI v1.0.0 anonymous aggregate metrics (internal retrospective cohort)
 
 - **Category I (single-phase, n = 135):** spectrum-level Top-1 accuracy **132/135 (97.78%)**. All 3 misclassifications occur on pseudocubic patterns (tetragonal predicted as cubic).
 - **Category II (non-single-phase / anomaly, n = 21: 5 MPB + 16 impure/secondary-phase):** evaluated separately and never pooled into single-phase accuracy.
-- **Exploratory pure-entropy review hint (`H > 1.068`):** **5.19% FPR** (7/135) on Category I and **13/21** flagged on Category II. This is a screening review cue, not calibrated OOD rejection or phase-purity certification.
+- **Exploratory pure-entropy fallback (`H > 1.068`):** **5.19% FPR** (7/135) on Category I and **13/21** flagged on Category II.
+- **Plan D dual-trigger review gate (`H > 1.068` OR `[20°, 80°]` 5-seed synthetic sidehead `S > 0.431`, 9-fold LOPO):** **5.93% FPR** (8/135) on Category I and **18/21** flagged on Category II (**4/5 MPB + 14/16 impure/secondary-phase**), without modifying frozen 4-class outputs. Both review cues are screening aids, not calibrated OOD rejection or phase-purity certification.
 - **Scope boundary:** These are internal retrospective development-cohort aggregates, not independent external validation. Raw spectra, spectrum-level records, sample/process metadata, model weights, and private lab analyses remain strictly local.
 
 ## Phase 1: verified interim method evidence

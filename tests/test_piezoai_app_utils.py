@@ -4,6 +4,7 @@ zoom window slicing, and CSV/XLSX summary exports.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import struct
 import sys
@@ -13,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
+from torch import nn
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.0.0"
@@ -21,12 +24,17 @@ if str(DEPLOY_DIR) not in sys.path:
 
 from piezoai_utils import (  # noqa: E402
     DEFAULT_ENTROPY_THRESHOLD,
+    DEFAULT_SIDEHEAD_THRESHOLD,
+    PlanDSideheadEnsemble,
+    SIDEHEAD_V4_FILENAME,
     build_summary_csv_bytes,
     build_summary_xlsx_bytes,
+    compute_energy_score,
     compute_shannon_entropy,
     evaluate_review_hint,
     parse_spectrum_bytes,
     slice_zoom_window,
+    try_load_plan_d_sidehead,
 )
 
 CLASSES = ("orthorhombic", "tetragonal", "trigonal", "cubic")
@@ -209,3 +217,236 @@ def test_export_csv_and_xlsx():
         sheet_xml_str = ET.tostring(sheet_root, encoding="unicode")
         assert "demo_1.rasx" in sheet_xml_str
         assert "1.12" in sheet_xml_str
+
+
+def _make_synthetic_sidehead_state(
+    encoder_sha256: str = "a" * 64,
+    head_sha256: str = "b" * 64,
+    in_dim: int = 1538,
+    hidden_dim: int = 64,
+    bias_val: float = 0.0,
+) -> dict:
+    models = []
+    for seed in range(5):
+        net = nn.Sequential(
+            nn.Linear(in_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(0.30),
+            nn.Linear(hidden_dim, 1),
+        )
+        with torch.no_grad():
+            for p in net.parameters():
+                p.zero_()
+            net[4].bias.fill_(bias_val + 0.01 * seed)
+        models.append(
+            {
+                "seed": 20261214 + seed,
+                "mean": torch.zeros(in_dim, dtype=torch.float32),
+                "sd": torch.ones(in_dim, dtype=torch.float32),
+                "state_dict": net.state_dict(),
+            }
+        )
+    return {
+        "version": "Synthetic-Test-Sidehead",
+        "encoder_sha256": encoder_sha256,
+        "head_sha256": head_sha256,
+        "window_deg": [20.0, 80.0],
+        "in_dim": in_dim,
+        "hidden_dim": hidden_dim,
+        "default_threshold": DEFAULT_SIDEHEAD_THRESHOLD,
+        "models": models,
+    }
+
+
+class _FakeStageEncoder(nn.Module):
+    def __init__(self, fail_forward: bool = False) -> None:
+        super().__init__()
+        self.fail_forward = fail_forward
+        self.stages = nn.ModuleList(
+            [
+                nn.Conv1d(1, 64, kernel_size=3, padding=1),
+                nn.Conv1d(64, 128, kernel_size=3, stride=2, padding=1),
+                nn.Conv1d(128, 256, kernel_size=3, stride=2, padding=1),
+            ]
+        )
+
+    def forward(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
+        if x.ndim == 2:
+            x = x.unsqueeze(1)
+        h = self.stages[0](x)
+        h = self.stages[1](h)
+        h = self.stages[2](h)
+        if self.fail_forward:
+            raise RuntimeError("simulated forward error")
+        b = h.shape[0]
+        feats = torch.zeros((b, 3584), dtype=torch.float32, device=h.device)
+        feats[:, :256] = h.mean(dim=-1)
+        return {"features": feats}
+
+
+class _FakeHead:
+    def logits(self, feats: np.ndarray) -> np.ndarray:
+        out = np.zeros((len(feats), 4), dtype=np.float64)
+        out[:, 1] = 3.0
+        return out
+
+    def scores(self, feats: np.ndarray) -> np.ndarray:
+        z = self.logits(feats)
+        e = np.exp(z - z.max(axis=1, keepdims=True))
+        return e / e.sum(axis=1, keepdims=True)
+
+
+def _dummy_align(x: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    y = x[:, :3500].astype(np.float64)
+    m = mask[:, :3500].copy()
+    lo = np.min(np.where(m, y, np.inf), axis=1, keepdims=True)
+    hi = np.max(np.where(m, y, -np.inf), axis=1, keepdims=True)
+    if not np.all(hi > lo):
+        raise ValueError("flat observed signal")
+    return np.where(m, 100.0 * (y - lo) / (hi - lo), 0.0).astype(np.float32), m
+
+
+def test_compute_energy_score_1d_and_2d():
+    z1 = np.array([1.0, 2.0, 0.5, -1.0], dtype=np.float64)
+    z2 = np.array([[1.0, 2.0, 0.5, -1.0], [0.0, 0.0, 0.0, 0.0]], dtype=np.float64)
+    e1 = compute_energy_score(z1)
+    e2 = compute_energy_score(z2)
+    assert np.isfinite(e1)
+    assert e2.shape == (2,)
+    assert float(e1) == pytest.approx(float(e2[0]))
+    assert float(e2[1]) == pytest.approx(-np.log(4.0))
+
+
+def test_review_hint_plan_d_dual_trigger_and_fallback():
+    confident = [0.03, 0.90, 0.04, 0.03]
+    competing = [0.36, 0.34, 0.18, 0.12]
+
+    # 1. Sidehead present & below both thresholds -> normal
+    r_norm = evaluate_review_hint(
+        confident, CLASSES, coverage=0.95, min_coverage=0.857, sidehead_score=0.10
+    )
+    assert r_norm["level"] == "normal"
+    assert r_norm["sidehead_available"] is True
+    assert r_norm["sidehead_flagged"] is False
+    assert r_norm["trigger_source"] == "未触发"
+
+    # 2. Sidehead-only trigger (low entropy, high [20, 80] impurity logit)
+    r_sh = evaluate_review_hint(
+        confident, CLASSES, coverage=0.95, min_coverage=0.857, sidehead_score=0.65
+    )
+    assert r_sh["level"] == "review"
+    assert r_sh["entropy_flagged"] is False
+    assert r_sh["sidehead_flagged"] is True
+    assert r_sh["trigger_source"] == "20°–80°侧头（局部弱杂峰）"
+    assert any("局部杂相侧头触发" in msg for msg in r_sh["reasons"])
+
+    # 3. Entropy-only trigger (high entropy, low sidehead logit)
+    r_ent = evaluate_review_hint(
+        competing, CLASSES, coverage=0.95, min_coverage=0.857, sidehead_score=0.10
+    )
+    assert r_ent["level"] == "review"
+    assert r_ent["entropy_flagged"] is True
+    assert r_ent["sidehead_flagged"] is False
+    assert r_ent["trigger_source"] == "输出熵（相竞争/MPB）"
+    assert any("相竞争信号触发" in msg for msg in r_ent["reasons"])
+
+    # 4. Dual-channel simultaneous trigger
+    r_dual = evaluate_review_hint(
+        competing, CLASSES, coverage=0.95, min_coverage=0.857, sidehead_score=0.72
+    )
+    assert r_dual["level"] == "review"
+    assert r_dual["entropy_flagged"] is True
+    assert r_dual["sidehead_flagged"] is True
+    assert r_dual["trigger_source"] == "双通道（相竞争+弱杂峰）"
+    assert any("相竞争信号触发" in msg for msg in r_dual["reasons"])
+    assert any("局部杂相侧头触发" in msg for msg in r_dual["reasons"])
+
+    # 5. Missing / non-finite sidehead -> seamless pure-entropy fallback
+    for bad_sh in (None, float("nan"), float("inf")):
+        r_fb = evaluate_review_hint(
+            competing, CLASSES, coverage=0.95, min_coverage=0.857, sidehead_score=bad_sh
+        )
+        assert r_fb["sidehead_available"] is False
+        assert r_fb["sidehead_score"] is None
+        assert r_fb["sidehead_flagged"] is False
+        assert r_fb["entropy_flagged"] is True
+        assert r_fb["trigger_source"] == "输出熵（相竞争/MPB）"
+
+
+def test_try_load_plan_d_sidehead_fallback_and_validation(tmp_path: Path):
+    # Missing optional file returns None for pure-entropy fallback
+    assert (
+        try_load_plan_d_sidehead(
+            tmp_path,
+            expected_encoder_sha256="a" * 64,
+            expected_head_sha256="b" * 64,
+            filename=SIDEHEAD_V4_FILENAME,
+        )
+        is None
+    )
+
+    state = _make_synthetic_sidehead_state(bias_val=0.50)
+    pt_path = tmp_path / SIDEHEAD_V4_FILENAME
+    torch.save(state, pt_path)
+    actual_sha = hashlib.sha256(pt_path.read_bytes()).hexdigest()
+
+    ens = try_load_plan_d_sidehead(
+        tmp_path,
+        expected_encoder_sha256="A" * 64,
+        expected_head_sha256="B" * 64,
+        filename=SIDEHEAD_V4_FILENAME,
+        expected_sidehead_sha256=actual_sha,
+    )
+    assert isinstance(ens, PlanDSideheadEnsemble)
+    assert len(ens.members) == 5
+
+    # Tampered sidehead SHA raises ValueError
+    with pytest.raises(ValueError, match="SHA-256"):
+        try_load_plan_d_sidehead(
+            tmp_path,
+            expected_encoder_sha256="a" * 64,
+            expected_head_sha256="b" * 64,
+            filename=SIDEHEAD_V4_FILENAME,
+            expected_sidehead_sha256="0" * 64,
+        )
+
+    # Mismatched frozen main-model binding raises ValueError
+    with pytest.raises(ValueError, match="哈希"):
+        try_load_plan_d_sidehead(
+            tmp_path,
+            expected_encoder_sha256="c" * 64,
+            expected_head_sha256="b" * 64,
+            filename=SIDEHEAD_V4_FILENAME,
+            expected_sidehead_sha256=actual_sha,
+        )
+
+
+def test_plan_d_sidehead_score_spectra_and_hook_cleanup():
+    state = _make_synthetic_sidehead_state(bias_val=0.60)
+    ens = PlanDSideheadEnsemble(state)
+    grid = 10.0 + 0.02 * np.arange(3501)
+    t_full, v_full = _synthetic_pattern(10.0, 80.0, 0.02)
+    t_short, v_short = _synthetic_pattern(10.0, 21.5, 0.02)
+
+    enc = _FakeStageEncoder().eval().requires_grad_(False)
+    head = _FakeHead()
+    scores = ens.score_spectra_20_80(
+        enc, head, [(t_full, v_full), (t_short, v_short)], grid, _dummy_align
+    )
+    assert scores[0] == pytest.approx(0.62, abs=1e-5)
+    assert scores[1] is None
+    assert len(enc.stages[1]._forward_hooks) == 0
+    assert len(enc.stages[2]._forward_hooks) == 0
+
+    # Hooks are still cleaned up if forward fails mid-call
+    failing_enc = _FakeStageEncoder(fail_forward=True).eval().requires_grad_(False)
+    with pytest.raises(RuntimeError, match="simulated forward error"):
+        ens.score_spectra_20_80(failing_enc, head, [(t_full, v_full)], grid, _dummy_align)
+    assert len(failing_enc.stages[1]._forward_hooks) == 0
+    assert len(failing_enc.stages[2]._forward_hooks) == 0
+
+    # Refuses non-eval encoder
+    train_enc = _FakeStageEncoder().train()
+    with pytest.raises(ValueError, match="eval"):
+        ens.score_spectra_20_80(train_enc, head, [(t_full, v_full)], grid, _dummy_align)

@@ -1,6 +1,8 @@
 """Utilities for PiezoAI v1.0.0 local lab web app: multi-format XRD parsing,
-batch summary export (UTF-8 BOM CSV & pure-Python XLSX), Shannon-entropy review
-hints, and perovskite {111}/{200} local zoom slicing.
+batch summary export (UTF-8 BOM CSV & pure-Python XLSX), Plan D dual-engine
+review hints (four-class Shannon entropy + [20, 80]-deg Stage 1/2 synthetic
+5-seed ensemble sidehead with pure-entropy fallback), and perovskite {111}/{200}
+local zoom slicing.
 
 Frozen model weights, deployment.json, and 4-class scoring logic are untouched.
 """
@@ -8,6 +10,7 @@ Frozen model weights, deployment.json, and 4-class scoring logic are untouched.
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import math
 import re
@@ -15,7 +18,7 @@ import struct
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 from xml.sax.saxutils import escape as xml_escape
 
 import numpy as np
@@ -24,6 +27,12 @@ MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_UNCOMPRESSED_BYTES = 30 * 1024 * 1024
 
 DEFAULT_ENTROPY_THRESHOLD = 1.068
+DEFAULT_SIDEHEAD_THRESHOLD = 0.431
+SIDEHEAD_WINDOW_DEG = (20.0, 80.0)
+SIDEHEAD_MIN_BINS = 150
+SIDEHEAD_V4_FILENAME = "ood_sidehead_v4_s12.pt"
+SIDEHEAD_V4_SHA256 = "9b39073dc844412ec7ecd06ca1a2482edaae5823761f1d65e49b9a67be0b8079"
+
 DEFAULT_WINDOW_111 = (37.0, 40.0)
 DEFAULT_WINDOW_200 = (43.5, 46.5)
 
@@ -242,7 +251,6 @@ def parse_spectrum_bytes(raw: bytes, filename: str = "") -> ParsedSpectrum:
     if ext == ".raw":
         if raw.startswith(b"RAW4."):
             raise ValueError("暂不支持 Bruker RAW4 二进制格式，请在仪器软件中另存为 .xy / .txt / .rasx")
-        # Fall back to text parsing in case a .raw file is actually ASCII
         try:
             text = _decode_text(raw)
             arr = _extract_numeric_pairs_from_lines(text.splitlines())
@@ -268,14 +276,196 @@ def compute_shannon_entropy(scores: Sequence[float] | np.ndarray) -> float:
     return float(-np.sum(arr * np.log(clipped)))
 
 
+def compute_energy_score(logits: np.ndarray) -> np.ndarray:
+    z = np.asarray(logits, dtype=np.float64)
+    m = np.max(z, axis=-1, keepdims=True)
+    return -(np.squeeze(m, axis=-1) + np.log(np.sum(np.exp(z - m), axis=-1)))
+
+
+class PlanDSideheadEnsemble:
+    """Read-only [20, 80]-deg Stage 1+2 synthetic 5-seed sidehead ensemble.
+
+    Never mutates the frozen encoder or 4-class linear head; forward hooks are
+    registered and guaranteed to be removed inside a ``try ... finally`` block.
+    """
+
+    def __init__(self, state: dict[str, Any]) -> None:
+        import torch
+        from torch import nn
+
+        self.version = str(state["version"])
+        self.in_dim = int(state["in_dim"])
+        self.hidden_dim = int(state["hidden_dim"])
+        self.window_deg = (float(state["window_deg"][0]), float(state["window_deg"][1]))
+        self.default_threshold = float(state.get("default_threshold", DEFAULT_SIDEHEAD_THRESHOLD))
+        self.members: list[tuple[Any, Any, Any]] = []
+
+        for entry in state["models"]:
+            mean = entry["mean"].detach().cpu().float()
+            sd = entry["sd"].detach().cpu().float().clamp_min(1e-5)
+            if mean.numel() != self.in_dim or sd.numel() != self.in_dim:
+                raise ValueError("Sidehead normalization shape mismatch")
+            net = nn.Sequential(
+                nn.Linear(self.in_dim, self.hidden_dim),
+                nn.LayerNorm(self.hidden_dim),
+                nn.GELU(),
+                nn.Dropout(0.30),
+                nn.Linear(self.hidden_dim, 1),
+            )
+            net.load_state_dict(entry["state_dict"], strict=True)
+            net.eval()
+            net.requires_grad_(False)
+            self.members.append((net, mean, sd))
+
+        if not self.members:
+            raise ValueError("Empty sidehead ensemble")
+
+    def score_feature_matrix(self, feat_matrix: Any) -> np.ndarray:
+        import torch
+
+        x = torch.as_tensor(feat_matrix, dtype=torch.float32)
+        if x.ndim != 2 or x.shape[1] != self.in_dim:
+            raise ValueError(f"Expected [B, {self.in_dim}] sidehead features, got {tuple(x.shape)}")
+        logits_acc = np.zeros(x.shape[0], dtype=np.float64)
+        with torch.inference_mode():
+            for net, mean, sd in self.members:
+                xn = ((x - mean) / sd).clamp(-6.0, 6.0)
+                lg = net(xn).flatten().cpu().numpy().astype(np.float64)
+                if not np.isfinite(lg).all():
+                    raise ValueError("Non-finite sidehead score")
+                logits_acc += lg
+        return logits_acc / len(self.members)
+
+    def score_spectra_20_80(
+        self,
+        encoder: Any,
+        head: Any,
+        spectra_tv: Sequence[tuple[np.ndarray, np.ndarray]],
+        grid: np.ndarray,
+        align_fn: Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, Any]],
+    ) -> list[float | None]:
+        """Compute [20, 80]-deg sidehead ensemble logits without altering encoder state."""
+        import torch
+        from torch import nn
+
+        if getattr(encoder, "training", False):
+            raise ValueError("Frozen encoder must remain in eval mode")
+
+        lo, hi = self.window_deg
+        valid_pos: list[int] = []
+        batch_aligned: list[np.ndarray] = []
+
+        for idx, (t, v) in enumerate(spectra_tv):
+            keep = (t >= lo) & (t <= hi)
+            if int(keep.sum()) < 20:
+                continue
+            tc, vc = t[keep], v[keep]
+            if float(np.ptp(vc)) <= 0.0:
+                continue
+            mask = (grid >= max(lo, float(tc[0])) - 0.005) & (
+                grid <= min(hi, float(tc[-1])) + 0.005
+            )
+            if int(mask[:-1].sum()) < SIDEHEAD_MIN_BINS:
+                continue
+            try:
+                z, _ = align_fn(np.interp(grid, tc, vc)[None, :], mask[None, :])
+            except ValueError:
+                continue
+            if np.isfinite(z).all():
+                valid_pos.append(idx)
+                batch_aligned.append(z)
+
+        results: list[float | None] = [None] * len(spectra_tv)
+        if not batch_aligned:
+            return results
+
+        stage_buf: dict[int, Any] = {}
+        handles = []
+        try:
+            for si in (1, 2):
+                def _make_hook(stage_idx: int):
+                    def _capture(layer: Any, _inputs: Any, y: Any) -> None:
+                        x = y.detach().float()
+                        st = torch.cat(
+                            [
+                                x.mean(-1),
+                                x.std(-1),
+                                x.amax(-1),
+                                x.diff(dim=-1).abs().mean(-1),
+                            ],
+                            dim=1,
+                        )
+                        stage_buf[stage_idx] = nn.functional.normalize(st, dim=1).cpu()
+
+                    return _capture
+
+                handles.append(encoder.stages[si].register_forward_hook(_make_hook(si)))
+
+            param_device = next((p.device for p in encoder.parameters()), torch.device("cpu"))
+            x_tensor = torch.from_numpy(np.concatenate(batch_aligned, axis=0)).to(param_device)
+            with torch.inference_mode():
+                feats = encoder(x_tensor)["features"].cpu().numpy()
+            logits_4 = head.logits(feats)
+            probs_4 = head.scores(feats)
+            ent_vec = -np.sum(probs_4 * np.log(np.clip(probs_4, 1e-12, 1.0)), axis=1, keepdims=True)
+            eng_vec = compute_energy_score(logits_4)[:, None]
+
+            fx = torch.cat(
+                [
+                    stage_buf[1],
+                    stage_buf[2],
+                    torch.from_numpy(ent_vec.astype(np.float32)),
+                    torch.from_numpy(eng_vec.astype(np.float32)),
+                ],
+                dim=1,
+            )
+            scores = self.score_feature_matrix(fx)
+        finally:
+            for h in handles:
+                h.remove()
+
+        for pos, sc in zip(valid_pos, scores):
+            results[pos] = float(sc)
+        return results
+
+
+def try_load_plan_d_sidehead(
+    deploy_dir: Path,
+    expected_encoder_sha256: str,
+    expected_head_sha256: str,
+    filename: str = SIDEHEAD_V4_FILENAME,
+    expected_sidehead_sha256: str | None = SIDEHEAD_V4_SHA256,
+) -> PlanDSideheadEnsemble | None:
+    """Load optional local Plan D sidehead if present; return None for pure-entropy fallback."""
+    import torch
+
+    path = Path(deploy_dir) / filename
+    if not path.is_file():
+        return None
+    actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    if expected_sidehead_sha256 is not None and actual_sha != expected_sidehead_sha256.lower():
+        raise ValueError(f"侧头权重 SHA-256 校验不匹配：{path.name}")
+    state = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(state, dict):
+        raise ValueError(f"侧头权重格式异常：{path.name}")
+    if (
+        str(state.get("encoder_sha256", "")).lower() != expected_encoder_sha256.lower()
+        or str(state.get("head_sha256", "")).lower() != expected_head_sha256.lower()
+    ):
+        raise ValueError("侧头权重绑定的冻结主模型哈希与当前部署不一致")
+    return PlanDSideheadEnsemble(state)
+
+
 def evaluate_review_hint(
     scores: Sequence[float] | np.ndarray,
     classes: Sequence[str],
     coverage: float,
     min_coverage: float,
     entropy_threshold: float = DEFAULT_ENTROPY_THRESHOLD,
+    sidehead_score: float | None = None,
+    sidehead_threshold: float = DEFAULT_SIDEHEAD_THRESHOLD,
 ) -> dict[str, Any]:
-    """Build lightweight, non-invasive review guidance from frozen 4-class scores."""
+    """Build Plan D complementary dual-trigger review guidance (with pure-entropy fallback)."""
     q = np.asarray(scores, dtype=np.float64)
     order = np.argsort(q)[::-1]
     top1_idx, top2_idx = int(order[0]), int(order[1])
@@ -285,6 +475,12 @@ def evaluate_review_hint(
     entropy = compute_shannon_entropy(q)
 
     entropy_flagged = entropy > float(entropy_threshold)
+    sidehead_available = sidehead_score is not None and math.isfinite(float(sidehead_score))
+    sidehead_val = float(sidehead_score) if sidehead_available else None
+    sidehead_flagged = bool(
+        sidehead_available and sidehead_val > float(sidehead_threshold)  # type: ignore[operator]
+    )
+
     low_coverage = coverage < float(min_coverage)
     pseudocubic_pair = {top1_cls, top2_cls} == {"tetragonal", "cubic"} and (
         entropy_flagged or margin < 0.45
@@ -293,18 +489,33 @@ def evaluate_review_hint(
     reasons: list[str] = []
     if entropy_flagged:
         reasons.append(
-            f"四类输出熵偏高（H={entropy:.3f} > {entropy_threshold:.3f}），可能存在相竞争、共存相（MPB）、杂相或支持晶系外结构，建议人工复核"
+            f"相竞争信号触发（输出熵 H={entropy:.3f} > {entropy_threshold:.3f}）：可能存在共存相（MPB）、相变边界竞争或四晶系外结构，请重点复核 {{111}}/{{200}} 峰形"
+        )
+    if sidehead_flagged and sidehead_val is not None:
+        reasons.append(
+            f"局部杂相侧头触发（20°–80° 杂相分 S={sidehead_val:+.3f} > {sidehead_threshold:+.3f}）：主峰之外检出疑似非宿主附加弱峰（如残余氧化物/烧绿石等），请核查全谱弱峰区"
         )
     if pseudocubic_pair:
         reasons.append(
-            "准立方四方与立方较易混淆，建议重点查看 {200}（43.5–46.5°）局部放大窗核对峰劈裂"
+            "准立方四方与立方较易混淆，建议重点查看 {200}（43.5°–46.5°）局部放大窗核对峰劈裂"
         )
     if low_coverage:
         reasons.append(
-            f"10–80° 窗口覆盖率偏低（{coverage:.1%} < {min_coverage:.1%}），结果仅作初筛参考"
+            f"10°–80° 窗口覆盖率偏低（{coverage:.1%} < {min_coverage:.1%}），结果仅作初筛参考"
         )
 
-    if entropy_flagged:
+    if entropy_flagged and sidehead_flagged:
+        trigger_source = "双通道（相竞争+弱杂峰）"
+    elif entropy_flagged:
+        trigger_source = "输出熵（相竞争/MPB）"
+    elif sidehead_flagged:
+        trigger_source = "20°–80°侧头（局部弱杂峰）"
+    elif pseudocubic_pair or low_coverage:
+        trigger_source = "准立方/覆盖率提示"
+    else:
+        trigger_source = "未触发"
+
+    if entropy_flagged or sidehead_flagged:
         level = "review"
         badge = "建议人工复核"
     elif pseudocubic_pair or low_coverage:
@@ -323,6 +534,11 @@ def evaluate_review_hint(
         "entropy": entropy,
         "entropy_threshold": float(entropy_threshold),
         "entropy_flagged": bool(entropy_flagged),
+        "sidehead_available": bool(sidehead_available),
+        "sidehead_score": sidehead_val,
+        "sidehead_threshold": float(sidehead_threshold),
+        "sidehead_flagged": bool(sidehead_flagged),
+        "trigger_source": trigger_source,
         "low_coverage": bool(low_coverage),
         "pseudocubic_caution": bool(pseudocubic_pair),
         "level": level,
@@ -375,7 +591,6 @@ def build_summary_xlsx_bytes(
     safe_sheet = re.sub(r"[\[\]:*?/\\]", "_", sheet_name)[:31] or "Summary"
 
     sheet_rows_xml: list[str] = []
-    # Header row
     header_cells = []
     for c_idx, col in enumerate(columns, start=1):
         ref = f"{_col_letter(c_idx)}1"
@@ -384,7 +599,6 @@ def build_summary_xlsx_bytes(
         )
     sheet_rows_xml.append(f'<row r="1">{"".join(header_cells)}</row>')
 
-    # Data rows
     for r_idx, row in enumerate(rows, start=2):
         cells = []
         for c_idx, col in enumerate(columns, start=1):

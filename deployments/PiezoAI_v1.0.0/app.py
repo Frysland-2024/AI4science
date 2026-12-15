@@ -17,14 +17,19 @@ import torch
 from piezoai_utils import (
     CLASS_LABELS_ZH,
     DEFAULT_ENTROPY_THRESHOLD,
+    DEFAULT_SIDEHEAD_THRESHOLD,
     DEFAULT_WINDOW_111,
     DEFAULT_WINDOW_200,
+    SIDEHEAD_V4_FILENAME,
+    SIDEHEAD_V4_SHA256,
+    SIDEHEAD_WINDOW_DEG,
     SUPPORTED_EXTENSIONS,
     build_summary_csv_bytes,
     build_summary_xlsx_bytes,
     evaluate_review_hint,
     parse_spectrum_bytes,
     slice_zoom_window,
+    try_load_plan_d_sidehead,
 )
 from xrd_robustness.gen4.model import Gen4ModelConfig, Gen4MultiTaskModel
 from xrd_robustness.gen4.piezo_four_class_head import (
@@ -48,6 +53,8 @@ EXPORT_COLUMNS = [
     "最高相对分(%)",
     "差值Margin(%)",
     "输出熵H",
+    "杂相侧头分S",
+    "触发来源",
     "复核提示",
     "窗口覆盖率(%)",
     "正交(%)",
@@ -75,7 +82,14 @@ def load_model():
     model.requires_grad_(False)
     torch.set_num_threads(4)
     head = PiezoLinearHead(D / CFG["head_path"], CFG["head_sha256"])
-    return model, head
+    sidehead = try_load_plan_d_sidehead(
+        D,
+        expected_encoder_sha256=CFG["encoder_sha256"],
+        expected_head_sha256=CFG["head_sha256"],
+        filename=SIDEHEAD_V4_FILENAME,
+        expected_sidehead_sha256=SIDEHEAD_V4_SHA256,
+    )
+    return model, head, sidehead
 
 
 def _build_zoom_figure(
@@ -286,32 +300,57 @@ def _render_single_detail(
             )
 
         with st.container(border=True):
-            st.markdown(
-                '<div class="eyebrow">02 / 轻量复核提示（四类输出熵）</div>',
-                unsafe_allow_html=True,
-            )
+            if review["sidehead_available"]:
+                st.markdown(
+                    '<div class="eyebrow">02 / 方案 D 双触发复核提示（输出熵 OR 20°–80° 杂相侧头）</div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    '<div class="eyebrow">02 / 轻量复核提示（纯输出熵兜底）</div>',
+                    unsafe_allow_html=True,
+                )
             css_cls = (
                 "alert"
                 if review["level"] == "review"
                 else ("caution" if review["level"] == "caution" else "ok")
             )
             st.markdown(
-                f'<div class="status {css_cls}"><strong>{review["badge"]}</strong></div>',
+                f'<div class="status {css_cls}"><strong>{review["badge"]}</strong>'
+                f' · 触发来源：{review["trigger_source"]}</div>',
                 unsafe_allow_html=True,
             )
-            m1, m2 = st.columns(2)
+            m1, m2, m3 = st.columns(3)
             m1.metric("输出熵 H", f"{review['entropy']:.3f}")
-            m2.metric("10–80° 覆盖率", f"{coverage:.1%}")
-            st.caption(
-                f"当前复核参考阈值：H > {review['entropy_threshold']:.3f}（四类最大熵 ln4 ≈ 1.386）"
+            m2.metric(
+                "20°–80° 侧头分 S",
+                f"{review['sidehead_score']:+.3f}" if review["sidehead_available"] else "未启用",
             )
+            m3.metric("10–80° 覆盖率", f"{coverage:.1%}")
+            ent_tag = "已触发" if review["entropy_flagged"] else "未触发"
+            if review["sidehead_available"]:
+                sh_tag = "已触发" if review["sidehead_flagged"] else "未触发"
+                st.caption(
+                    f"相竞争主通道（H > {review['entropy_threshold']:.3f}）：**{ent_tag}** ｜ "
+                    f"局部杂相侧头（S > {review['sidehead_threshold']:+.3f}）：**{sh_tag}**"
+                )
+            else:
+                st.caption(
+                    f"相竞争主通道（H > {review['entropy_threshold']:.3f}）：**{ent_tag}** ｜ "
+                    "局部杂相侧头：未加载或 20°–80° 覆盖不足，已自动回退纯熵兜底"
+                )
             if review["reasons"]:
                 for r in review["reasons"]:
                     st.warning(r)
             else:
-                st.caption(
-                    "输出分布集中，未触发熵复核提示。低熵不能排除局部微量杂相，重要样品请结合峰形复核。"
-                )
+                if review["sidehead_available"]:
+                    st.caption(
+                        "输出分布集中且 20°–80° 杂相侧头未触发（双通道均通过）。提示仅作复核参考，不构成纯相保证。"
+                    )
+                else:
+                    st.caption(
+                        "输出分布集中，未触发熵复核提示。低熵不能排除局部微量杂相，重要样品请结合峰形复核。"
+                    )
 
         if show_single_export:
             with st.container(border=True):
@@ -366,8 +405,15 @@ st.markdown(
     '<div class="brand">Piezo<span>AI</span></div>',
     unsafe_allow_html=True,
 )
+try:
+    model, head, sidehead = load_model()
+except Exception as exc:
+    st.error(f"冻结模型加载或哈希校验失败：{exc}")
+    st.stop()
+
 st.caption(
-    "实验室压电陶瓷 XRD 晶系快速识别 | GEN4 V3.1 冻结编码器 + 四晶系线性头（O / T / R / C）"
+    "实验室压电陶瓷 XRD 晶系快速识别 | GEN4 V3.1 冻结编码器 + 四晶系线性头（O / T / R / C）· "
+    + ("方案 D 双触发复核已启用" if sidehead is not None else "纯输出熵兜底模式")
 )
 
 with st.sidebar:
@@ -388,13 +434,33 @@ with st.sidebar:
     st.divider()
     st.caption("02 / 复核提示与局部放大设置")
     entropy_threshold = st.slider(
-        "输出熵复核阈值 H",
+        "相竞争主阈值：输出熵 H",
         min_value=0.70,
         max_value=1.35,
         value=float(DEFAULT_ENTROPY_THRESHOLD),
-        step=0.01,
-        help="四类预测分布的香农熵超过该阈值时提示人工复核（默认 1.068；数值越小越敏感）。",
+        step=0.001,
+        format="%.3f",
+        help="主通路四类输出香农熵阈值（默认 1.068，95% 分位），用于捕获相竞争 / MPB / 四晶系外结构。",
     )
+    if sidehead is not None:
+        sh_lo, sh_hi = SIDEHEAD_WINDOW_DEG
+        sidehead_threshold = st.slider(
+            f"杂相侧头阈值 S（{sh_lo:.0f}°–{sh_hi:.0f}°）",
+            min_value=-0.50,
+            max_value=1.50,
+            value=float(DEFAULT_SIDEHEAD_THRESHOLD),
+            step=0.001,
+            format="%.3f",
+            help="20°–80° 5 种子合成侧头集成得分阈值（默认 0.431，98.5% 分位），专门捕获主峰之外的局部弱杂峰；与主通路输出熵构成互补 OR 门。",
+        )
+        st.caption(
+            f"已启用方案 D 侧头：`{SIDEHEAD_V4_FILENAME}`（默认阈值 {DEFAULT_SIDEHEAD_THRESHOLD:.3f}）"
+        )
+    else:
+        sidehead_threshold = float(DEFAULT_SIDEHEAD_THRESHOLD)
+        st.info(
+            f"未检测到可选侧头权重 `{SIDEHEAD_V4_FILENAME}`，已自动回退至纯输出熵复核（H > {entropy_threshold:.3f}）。"
+        )
     with st.expander("调整 {111} / {200} 放大区间", expanded=False):
         w111_low, w111_high = st.slider(
             "{111} 区间 (°)",
@@ -414,20 +480,19 @@ with st.sidebar:
     st.markdown("**测量与部署口径**")
     st.caption(
         "辐射源：Cu Kα\n\n"
-        "模型窗口：10°–80°\n\n"
-        "本地离线推理 · 冻结权重哈希已校验 · 不上传云端"
+        "主模型窗口：10°–80°\n\n"
+        + (
+            "复核机制：方案 D 双触发互补门（输出熵 OR 20°–80° 侧头）\n\n"
+            if sidehead is not None
+            else "复核机制：纯输出熵兜底（未加载侧头权重）\n\n"
+        )
+        + "本地离线推理 · 冻结权重哈希已校验 · 不上传云端"
     )
 
 if not uploads:
     st.info(
         "请在左侧拖入 1 条或多条 XRD 衍射谱图开始识别（直接支持 `.rasx` / `.raw` / `.ras` / `.csv` / `.txt` / `.xy` / `.xye` / `.dat`）。"
     )
-    st.stop()
-
-try:
-    model, head = load_model()
-except Exception as exc:
-    st.error(f"冻结模型加载或哈希校验失败：{exc}")
     st.stop()
 
 min_cov = float(CFG["min_observed_training_coverage"])
@@ -484,6 +549,8 @@ for idx, up in enumerate(uploads):
                     "最高相对分(%)": None,
                     "差值Margin(%)": None,
                     "输出熵H": None,
+                    "杂相侧头分S": None,
+                    "触发来源": "读取/预处理失败",
                     "复核提示": "读取/预处理失败",
                     "窗口覆盖率(%)": None,
                     "正交(%)": None,
@@ -508,6 +575,16 @@ if aligned_batch:
     with torch.inference_mode():
         feats = model(x_tensor)["features"].numpy()
         all_scores = head.scores(feats)
+    if sidehead is not None:
+        spectra_tv = [
+            (parsed_items[i]["two_theta"], parsed_items[i]["intensity"])
+            for i in valid_indices
+        ]
+        sidehead_scores = sidehead.score_spectra_20_80(
+            model, head, spectra_tv, GRID, _to_gen3_aligned
+        )
+    else:
+        sidehead_scores = [None] * len(valid_indices)
     for batch_pos, item_idx in enumerate(valid_indices):
         item = parsed_items[item_idx]
         q = all_scores[batch_pos]
@@ -517,6 +594,8 @@ if aligned_batch:
             coverage=item["coverage"],
             min_coverage=min_cov,
             entropy_threshold=entropy_threshold,
+            sidehead_score=sidehead_scores[batch_pos],
+            sidehead_threshold=sidehead_threshold,
         )
         t = item["two_theta"]
         best_cls = review["top1_class"]
@@ -532,6 +611,12 @@ if aligned_batch:
             "最高相对分(%)": round(review["top1_score"] * 100.0, 2),
             "差值Margin(%)": round(review["margin"] * 100.0, 2),
             "输出熵H": round(review["entropy"], 4),
+            "杂相侧头分S": (
+                round(review["sidehead_score"], 4)
+                if review["sidehead_available"] and review["sidehead_score"] is not None
+                else None
+            ),
+            "触发来源": review["trigger_source"],
             "复核提示": review["badge"],
             "窗口覆盖率(%)": round(item["coverage"] * 100.0, 2),
             "正交(%)": round(float(q[0]) * 100.0, 2),
@@ -556,8 +641,17 @@ if aligned_batch:
             "score_margin": float(review["margin"]),
             "entropy": float(review["entropy"]),
             "entropy_threshold": float(review["entropy_threshold"]),
+            "entropy_flagged": bool(review["entropy_flagged"]),
+            "sidehead_available": bool(review["sidehead_available"]),
+            "sidehead_score": review["sidehead_score"],
+            "sidehead_threshold": float(review["sidehead_threshold"]),
+            "sidehead_flagged": bool(review["sidehead_flagged"]),
+            "trigger_source": review["trigger_source"],
+            "review_mode": (
+                "plan_d_dual_gate" if review["sidehead_available"] else "entropy_only_fallback"
+            ),
             "review_badge": review["badge"],
-            "review_flagged": bool(review["entropy_flagged"]),
+            "review_flagged": bool(review["entropy_flagged"] or review["sidehead_flagged"]),
             "review_reasons": review["reasons"],
             "coverage": float(item["coverage"]),
             "confidence_calibrated": False,
@@ -594,6 +688,23 @@ else:
     k4.metric("建议复核 / 核对", n_review + n_caution)
     k5.metric("解析失败", len(err_items))
 
+    n_ent_only = sum(
+        1 for x in ok_items if x["review"]["entropy_flagged"] and not x["review"]["sidehead_flagged"]
+    )
+    n_sh_only = sum(
+        1 for x in ok_items if x["review"]["sidehead_flagged"] and not x["review"]["entropy_flagged"]
+    )
+    n_dual = sum(
+        1 for x in ok_items if x["review"]["entropy_flagged"] and x["review"]["sidehead_flagged"]
+    )
+    if sidehead is not None:
+        st.caption(
+            f"方案 D 复核拆解：双通道同时触发 {n_dual} 条 · 仅输出熵（相竞争/MPB）{n_ent_only} 条 · "
+            f"仅 20°–80° 侧头（局部弱杂峰）{n_sh_only} 条"
+        )
+    else:
+        st.caption(f"纯输出熵兜底复核触发：{n_ent_only} 条（未加载 20°–80° 侧头权重）")
+
     with st.container(border=True):
         st.markdown("**批量识别汇总表（Batch Summary）**")
         summary_rows = [x["summary_row"] for x in parsed_items]
@@ -619,6 +730,9 @@ else:
             batch_json = {
                 "head_version": CFG["version"],
                 "entropy_threshold": float(entropy_threshold),
+                "sidehead_loaded": bool(sidehead is not None),
+                "sidehead_version": sidehead.version if sidehead is not None else None,
+                "sidehead_threshold": float(sidehead_threshold) if sidehead is not None else None,
                 "total": len(parsed_items),
                 "ok": len(ok_items),
                 "errors": len(err_items),
@@ -643,12 +757,21 @@ else:
         priority_map = {"review": 0, "caution": 1, "normal": 2}
         ordered_ok = sorted(
             ok_items,
-            key=lambda x: (priority_map[x["review"]["level"]], -x["review"]["entropy"]),
+            key=lambda x: (
+                priority_map[x["review"]["level"]],
+                -(int(x["review"]["entropy_flagged"]) + int(x["review"]["sidehead_flagged"])),
+                -x["review"]["entropy"],
+            ),
         )
         labels = [
-            f"[{x['review']['badge']}] {x['sample']} — "
+            f"[{x['review']['badge']} · {x['review']['trigger_source']}] {x['sample']} — "
             f"{CLASS_LABELS_ZH[x['review']['top1_class']]} "
-            f"({x['review']['top1_score']:.1%}, H={x['review']['entropy']:.3f})"
+            f"({x['review']['top1_score']:.1%}, H={x['review']['entropy']:.3f}"
+            + (
+                f", S={x['review']['sidehead_score']:+.3f})"
+                if x["review"]["sidehead_available"]
+                else ")"
+            )
             for x in ordered_ok
         ]
         chosen_idx = st.selectbox(
