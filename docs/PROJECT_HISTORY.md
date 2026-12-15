@@ -1,5 +1,26 @@
 # Project History — Public Research Timeline
 
+## 2026-12-16: Close the exploratory PiezoAI latent-feature study
+
+**Status: CLOSED.** Controlled PXRD probes found that shallow features retain
+information about broadening, but did not establish a reliable advantage over
+conventional peak-shape measurements. The tested weak isolated reflections did
+not provide a dependable readout. An early, matched ERM/JS comparison suggested
+a trade-off between broadening robustness and sensitivity to small distortions;
+it did not establish a general loss of structural information. Cross-series
+material-family retrieval remains unverified because independent evaluation
+groups were insufficient.
+
+For descriptive spectrum quality, distinguish the span between scan endpoints
+from angular intervals actually sampled. Treat the width of unresolved
+overlapping reflections as an envelope, not an individual peak FWHM. Retain the
+negative findings and controls; do not add a prediction head, infer the cause of
+a review alert, or change deployed behavior on this evidence. Reopen only with
+independent, physically grounded references and a reproducible improvement
+over the conventional baseline. Detailed evidence is retained locally and is
+not part of this public timeline.
+
+
 ## 2026-12-12: Separate simulator improvement (Gen4.2) from domain-specific learning (Gen4.3)
 
 Research decision: based on the advisor's requirement as reported by the owner, prioritize reliable measured-PXRD crystal-system classification for ferroelectric, piezoelectric and related ABO3 materials over universal benchmark leadership. Gen4.2 remains the simulator-improvement candidate; Gen4.3 is the separately named domain-specific direction, with related functional/nonpolar phases included and optional non-perovskite extensions. This does not authorize new training or scoring or change the Gen4.1 schedule. See [current scope](CURRENT_STATE.md).
