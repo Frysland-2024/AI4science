@@ -65,7 +65,7 @@ python -m pip install -e ".[science,figures,test]"
 | src/xrd_robustness/training/runner.py | training entry point |
 | scripts/run_simulated_test.py | simulated final evaluation |
 | scripts/run_cnrs318_zero_shot.py | CNRS zero-shot evaluation |
-| scripts/audit_rruff301_composition.py | RRUFF split/composition audit |
+| scripts/build_cnrs318_audit_artifact.py | CNRS-318 zero-shot audit artifact builder |
 
 CLI entry point after installation:
 

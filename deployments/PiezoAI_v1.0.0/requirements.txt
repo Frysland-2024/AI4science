@@ -1,0 +1,7 @@
+# Runtime dependencies for local PiezoAI v1.0.0 Streamlit deployment (Python 3.11)
+# Install torch (CPU or CUDA wheel) compatible with your workstation before or alongside this file.
+numpy>=2.0,<3.0
+pandas>=2.2,<4.0
+plotly>=5.20,<7.0
+streamlit>=1.40,<2.0
+torch>=2.5,<3.0

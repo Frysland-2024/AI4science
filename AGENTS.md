@@ -5,7 +5,7 @@
 - `main` is the sole active branch for the PXRD classification project and the local PiezoAI v1.0.0 research preview.
 - Current baseline (2026-12-15): Phase 1 (V9) **COMPLETE / FROZEN**; V11 paired 380-epoch campaign **TERMINATED (2026-12-07)**; GEN3 **SEMI-RETIRED**; **GEN4.2 V3.1** accepted as the **FROZEN PHASE-FINAL BASELINE (2026-12-13)**; **PiezoAI v1.0.0** deployed locally as a four-system (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) research preview; PAW discontinued/archived; no GEN4.3 campaign or new training/scoring currently planned.
 - Legacy six-profile artificial OOD profiles are **RETIRED** for any future model selection, early stopping, or simulator acceptance; historical frozen scores remain preserved for reproducibility.
-- Closed external ceramic-XRD collaboration: permanently closed (`2026-12-01`). Preserve its separate local archive only; never merge, reopen, or upload laboratory measurements, sample records, or case evidence to GitHub.
+- Closed ceramic-XRD case-study sub-project (`2026-12-01`): permanently closed and handed off. Preserve its separate local archive only and never reopen that case-study track or upload any laboratory measurements, sample records, or case evidence to GitHub. This case-study closure is distinct from the host laboratory's own internal PIEZO powder-XRD measurements retained locally for PiezoAI development.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
 **Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
@@ -37,7 +37,7 @@ The schema-4 generated block above reflects the legacy V10–V11 campaign. For c
   1. `python scripts/check_public_report_preflight.py --ref HEAD`
   2. `python scripts/sync_docs.py --check`
   3. `python scripts/check_docs_consistency.py --root .`
-  4. Affected offline tests (`python -m pytest -q tests/ xrd_robustness/tests/ -m "not data_bound"`)
+  4. Affected offline tests (`python -m pytest -q tests/ xrd_robustness/tests/ -m "not data_bound"`; on local Windows where system Python lacks PyTorch, run via `.venvs/xrd_test/Scripts/python.exe -m pytest ...`)
   Never add unreviewed reports to the allowlist automatically.
 
 ## 4. Scientific ML & experiment-integrity rules

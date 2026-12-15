@@ -43,6 +43,12 @@ GRID = 10.0 + 0.02 * np.arange(3501)
 NAMES_EN = [c.title() for c in CLASSES]
 NAMES_ZH = [CLASS_LABELS_ZH[c] for c in CLASSES]
 CFG = json.loads((D / "deployment.json").read_text(encoding="utf-8"))
+ENTROPY_DEFAULT = float(CFG.get("entropy_default_threshold", DEFAULT_ENTROPY_THRESHOLD))
+SIDEHEAD_FILENAME = str(CFG.get("optional_sidehead_path", SIDEHEAD_V4_FILENAME))
+SIDEHEAD_SHA256 = str(CFG.get("optional_sidehead_sha256", SIDEHEAD_V4_SHA256))
+SIDEHEAD_DEFAULT = float(
+    CFG.get("optional_sidehead_default_threshold", DEFAULT_SIDEHEAD_THRESHOLD)
+)
 
 EXPORT_COLUMNS = [
     "样品名称",
@@ -86,8 +92,8 @@ def load_model():
         D,
         expected_encoder_sha256=CFG["encoder_sha256"],
         expected_head_sha256=CFG["head_sha256"],
-        filename=SIDEHEAD_V4_FILENAME,
-        expected_sidehead_sha256=SIDEHEAD_V4_SHA256,
+        filename=SIDEHEAD_FILENAME,
+        expected_sidehead_sha256=SIDEHEAD_SHA256,
     )
     return model, head, sidehead
 
@@ -437,29 +443,32 @@ with st.sidebar:
         "相竞争主阈值：输出熵 H",
         min_value=0.70,
         max_value=1.35,
-        value=float(DEFAULT_ENTROPY_THRESHOLD),
+        value=ENTROPY_DEFAULT,
         step=0.001,
         format="%.3f",
-        help="主通路四类输出香农熵阈值（默认 1.068，95% 分位），用于捕获相竞争 / MPB / 四晶系外结构。",
+        help=f"主通路四类输出香农熵阈值（默认 {ENTROPY_DEFAULT:.3f}，95% 分位），用于捕获相竞争 / MPB / 四晶系外结构。",
     )
     if sidehead is not None:
         sh_lo, sh_hi = SIDEHEAD_WINDOW_DEG
+        sh_default = float(
+            CFG.get("optional_sidehead_default_threshold", round(sidehead.default_threshold, 3))
+        )
         sidehead_threshold = st.slider(
             f"杂相侧头阈值 S（{sh_lo:.0f}°–{sh_hi:.0f}°）",
             min_value=-0.50,
             max_value=1.50,
-            value=float(DEFAULT_SIDEHEAD_THRESHOLD),
+            value=sh_default,
             step=0.001,
             format="%.3f",
-            help="20°–80° 5 种子合成侧头集成得分阈值（默认 0.431，98.5% 分位），专门捕获主峰之外的局部弱杂峰；与主通路输出熵构成互补 OR 门。",
+            help=f"20°–80° 5 种子合成侧头集成得分阈值（默认 {sh_default:.3f}，98.5% 分位），专门捕获主峰之外的局部弱杂峰；与主通路输出熵构成互补 OR 门。",
         )
         st.caption(
-            f"已启用方案 D 侧头：`{SIDEHEAD_V4_FILENAME}`（默认阈值 {DEFAULT_SIDEHEAD_THRESHOLD:.3f}）"
+            f"已启用方案 D 侧头：`{SIDEHEAD_FILENAME}`（默认阈值 {sh_default:.3f}）"
         )
     else:
-        sidehead_threshold = float(DEFAULT_SIDEHEAD_THRESHOLD)
+        sidehead_threshold = SIDEHEAD_DEFAULT
         st.info(
-            f"未检测到可选侧头权重 `{SIDEHEAD_V4_FILENAME}`，已自动回退至纯输出熵复核（H > {entropy_threshold:.3f}）。"
+            f"未检测到可选侧头权重 `{SIDEHEAD_FILENAME}`，已自动回退至纯输出熵复核（H > {entropy_threshold:.3f}）。"
         )
     with st.expander("调整 {111} / {200} 放大区间", expanded=False):
         w111_low, w111_high = st.slider(

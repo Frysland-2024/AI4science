@@ -6,6 +6,8 @@ semantic AI reviewer. Historical archives are explicitly excluded.
 """
 from __future__ import annotations
 import argparse
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -14,6 +16,11 @@ from urllib.parse import unquote
 PUBLIC_DOCS = ("README.md", "docs/README.md",
                "docs/START_HERE_FOR_SUPERVISORS.md", "docs/REVIEWER_GUIDE.md")
 SOURCES = ("AGENTS.md", "docs/CURRENT_STATE.md")
+OPTIONAL_ACTIVE_DOCS = ("docs/RESEARCH_WORKFLOW.md", "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md")
+LOCAL_ABS_PATH_RE = re.compile(
+    r"(?<![A-Za-z])(?:[A-Za-z]:\\[^\s`\"'<>]+|[A-Za-z]:/(?!/)[^\s`\"'<>]+|/Users/[^\s`\"'<>]+|/home/[^\s`\"'<>]+)",
+    re.I,
+)
 STALE_CLAIMS = (
     (r"\bno new experiments are (?:in scope|in the current thesis scope)\b",
      "Old write-up-only freeze presented as current"),
@@ -95,13 +102,97 @@ def current_facts(agents: str, state: str) -> tuple[str, bool, tuple[str, str]]:
     unrun = "没有启动 HPO" in state[:6000] or "HPO 仍" in state[:6000]
     return benchmark.group(1), unrun, (ready, hpo)
 
-def markdown_links(text: str):
+def markdown_link_targets(text: str):
     text = re.sub(r"(?ms)^(\x60{3}|~~~).*?^\1[^\n]*$", "", text)
     for match in MARKDOWN_LINK.finditer(text):
         target = match.group(1).strip().split(' "', 1)[0].strip("<>")
         if not target or target.startswith(("https://", "http://", "mailto:", "#")):
             continue
-        yield unquote(target.split("#", 1)[0])
+        parts = target.split("#", 1)
+        path_part = unquote(parts[0])
+        anchor = unquote(parts[1]) if len(parts) > 1 and parts[1] else None
+        yield path_part, anchor
+
+
+def markdown_links(text: str):
+    for path_part, _ in markdown_link_targets(text):
+        yield path_part
+
+
+def _heading_slugs(path: Path) -> set[str]:
+    slugs: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            heading = re.sub(r"^#+\s*", "", line).strip().lower()
+            heading = re.sub(r"[^\w\s\u4e00-\u9fff-]", "", heading)
+            heading = re.sub(r"\s+", "-", heading)
+            slugs.add(heading)
+    return slugs
+
+
+def _check_doc_links_and_paths(root: Path, doc: str, content: str) -> list[str]:
+    errs: list[str] = []
+    base = root / doc.rsplit("/", 1)[0] if "/" in doc else root
+    for target, anchor in markdown_link_targets(content):
+        resolved = base / target
+        if not resolved.exists():
+            errs.append(f"{doc}: broken local link {target}")
+        elif anchor and resolved.is_file() and resolved.suffix.lower() == ".md":
+            if anchor.lower() not in _heading_slugs(resolved):
+                errs.append(f"{doc}: broken local anchor {target}#{anchor}")
+    stripped = re.sub(r"(?ms)^(\x60{3}|~~~).*?^\1[^\n]*$", "", content)
+    for number, line in enumerate(stripped.splitlines(), 1):
+        for m in LOCAL_ABS_PATH_RE.finditer(line):
+            val = m.group(0)
+            if val.lower().startswith(("c:\\path", "c:/path")):
+                continue
+            errs.append(f"{doc}:{number}: machine-specific absolute path {val}")
+    return errs
+
+
+def _check_piezoai_metadata(root: Path) -> list[str]:
+    pointer_path = root / "docs/state/piezoai_current.json"
+    if not pointer_path.is_file():
+        return []
+    errs: list[str] = []
+    pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+    cfg_rel = pointer.get("deployment_config")
+    if not cfg_rel:
+        return ["docs/state/piezoai_current.json: missing deployment_config"]
+    cfg_path = root / cfg_rel
+    if not cfg_path.is_file():
+        return [f"docs/state/piezoai_current.json: missing {cfg_rel}"]
+    cfg_lf_sha = hashlib.sha256(
+        cfg_path.read_bytes().replace(b"\r\n", b"\n")
+    ).hexdigest()
+    if cfg_lf_sha != pointer.get("deployment_config_sha256"):
+        errs.append(
+            "docs/state/piezoai_current.json: deployment_config_sha256 does not match LF-normalized deployment.json"
+        )
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    for key in ("encoder_sha256", "head_sha256"):
+        if cfg.get(key) != pointer.get(key):
+            errs.append(f"PiezoAI metadata mismatch for {key} between deployment.json and piezoai_current.json")
+    if "optional_sidehead_sha256" in cfg or "optional_sidehead_sha256" in pointer:
+        if cfg.get("optional_sidehead_sha256") != pointer.get("optional_sidehead_sha256"):
+            errs.append("PiezoAI metadata mismatch for optional_sidehead_sha256 between deployment.json and piezoai_current.json")
+        if cfg.get("optional_sidehead_path") != pointer.get("optional_sidehead_path"):
+            errs.append("PiezoAI metadata mismatch for optional_sidehead_path between deployment.json and piezoai_current.json")
+
+    hashes_path = cfg_path.parent / "artifact_hashes.json"
+    if hashes_path.is_file():
+        hashes = json.loads(hashes_path.read_text(encoding="utf-8"))
+        for p_key, h_key in (
+            ("encoder_path", "encoder_sha256"),
+            ("head_path", "head_sha256"),
+            ("optional_sidehead_path", "optional_sidehead_sha256"),
+        ):
+            if p_key in cfg and h_key in cfg:
+                if hashes.get(cfg[p_key]) != cfg[h_key]:
+                    errs.append(
+                        f"artifact_hashes.json mismatch for {cfg[p_key]} vs deployment.json"
+                    )
+    return errs
 
 def inspect(root: Path) -> list[str]:
     errors = []
@@ -147,10 +238,13 @@ def inspect(root: Path) -> list[str]:
             if re.search(r"\b(?:first|before|then|after)\b|先.*再|首先|之后", line, re.I) and f"#{hpo}" in line and f"#{ready}" in line:
                 if re.search(rf"\bfirst\s+.*#{hpo}|先.*#{hpo}.*再.*#{ready}", line, re.I):
                     errors.append(f"{doc}:{number}: issue order reversed; #{ready} must precede #{hpo}")
-        base = root / doc.rsplit("/", 1)[0] if "/" in doc else root
-        for target in markdown_links(content):
-            if not (base / target).exists():
-                errors.append(f"{doc}: broken local link {target}")
+        errors.extend(_check_doc_links_and_paths(root, doc, content))
+    for doc in SOURCES:
+        errors.extend(_check_doc_links_and_paths(root, doc, read(root, doc)))
+    for doc in OPTIONAL_ACTIVE_DOCS:
+        if (root / doc).is_file():
+            errors.extend(_check_doc_links_and_paths(root, doc, read(root, doc)))
+    errors.extend(_check_piezoai_metadata(root))
     return errors
 
 def main() -> int:

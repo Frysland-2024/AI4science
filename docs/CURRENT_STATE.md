@@ -15,7 +15,7 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 | **PAW module** | **DISCONTINUED / ARCHIVED** (2026-12-13) | Retired and not integrated into PiezoAI. Historical prototypes remain local-only archives. |
 | **GEN3** | **SEMI-RETIRED** (2026-12-13) | Historical reference only; completed epoch-50 checkpoint frozen. See [GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md](archive/GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md). |
 | **GEN4.3 (domain-specific)** | **NO ACTIVE CAMPAIGN** | Domain-priority direction and v2 candidate-admission protocol recorded for provenance only ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [GEN4_3_DATA_PROTOCOL.md](archive/GEN4_3_DATA_PROTOCOL.md)); no formal split, training, or scoring authorized. |
-| **External ceramic-XRD collab** | **CLOSED / HANDED OFF** (2026-12-01) | Generic closure record only ([EXTERNAL_CERAMIC_XRD_COLLABORATION.md](EXTERNAL_CERAMIC_XRD_COLLABORATION.md)). Working materials remain outside this repository. |
+| **Ceramic-XRD case study** | **CLOSED / HANDED OFF** (2026-12-01) | Generic closure record only ([EXTERNAL_CERAMIC_XRD_COLLABORATION.md](EXTERNAL_CERAMIC_XRD_COLLABORATION.md)). Separate archived case-study track, distinct from the host laboratory's internal PIEZO powder-XRD cohort retained locally for PiezoAI. Working materials remain outside this repository. |
 
 ### PiezoAI v1.0.0 unified evaluation口径 (anonymous internal retrospective aggregates)
 

@@ -11,5 +11,10 @@
     "trigonal",
     "cubic"
   ],
+  "entropy_default_threshold": 1.068,
+  "optional_sidehead_path": "ood_sidehead_v4_s12.pt",
+  "optional_sidehead_sha256": "9b39073dc844412ec7ecd06ca1a2482edaae5823761f1d65e49b9a67be0b8079",
+  "optional_sidehead_default_threshold": 0.431,
+  "optional_sidehead_protocol": "Protocol_A_full10_80_train",
   "status": "deployed_local_research_preview"
 }

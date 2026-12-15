@@ -10,10 +10,10 @@
   - SHA-256: `14587557f70d09641fbe61b3bed3d128fdd98b02baa948127c7ba2c47b0cbc19`
 - **分类头：** 四晶系线性头 `piezoai_four_class_head.npz`（`Orthorhombic` / `Tetragonal` / `Trigonal` / `Cubic`）
   - SHA-256: `3232951664048968dccb5650d61d1281726306e51ad60c876ee7ee93e806f5bc`
-- **配置文件：** `deployment.json`（启动时自动校验 Encoder、分类头哈希、四类顺序与 3584 维输入形状）。
-- **可选方案 D 杂相侧头（默认启用，缺失时自动回退）：** `[20°, 80°]` 五种子纯合成集成 `ood_sidehead_v4_s12.pt`（输入为冻结模型 `Stage 1 + Stage 2` L2 归一化特征与 `h4_entropy` / `h4_energy`，共 1538 维）
+- **配置文件：** `deployment.json` 与 `artifact_hashes.json`（启动时自动校验 Encoder、分类头及可选侧头哈希、四类顺序、3584 维输入形状与默认复核阈值；与 `docs/state/piezoai_current.json` 保持单源同步）。
+- **可选方案 D 杂相侧头（默认启用，缺失时自动回退）：** `[20°, 80°]` 五种子纯合成集成 `ood_sidehead_v4_s12.pt`（输入为冻结模型 `Stage 1 + Stage 2` L2 归一化特征与 `h4_entropy` / `h4_energy`，共 1538 维；来源为 `Protocol_A_full10_80_train` 五种子 `20261214–20261218`，可通过 `scripts/export_piezoai_sidehead.py --verify` 逐张量复核打包一致性）
   - SHA-256: `9b39073dc844412ec7ecd06ca1a2482edaae5823761f1d65e49b9a67be0b8079`
-  - 默认阈值：`DEFAULT_SIDEHEAD_THRESHOLD = 0.431`（98.5% 分位，侧边栏可调）
+  - 默认阈值：`DEFAULT_SIDEHEAD_THRESHOLD = 0.431`（权重元数据原始值 `0.430579`，98.5% 分位，侧边栏可调）
   - 安全与隔离约束：采用 `torch.load(..., weights_only=True)` 加载并校验侧头自身及绑定的 Encoder/分类头 SHA-256；受 `.gitignore`（`*.pt`）约束留存本地；`try ... finally` 保证推理后移除全部 forward hook，冻结主模型与四晶系打分输出零改动；当文件缺失或谱图在 `[20°, 80°]` 覆盖不足时自动无缝回退至纯输出熵复核。
 - 不部署五晶系候选头，不部署电池分类头；PAW 模块已退役且未集成。
 
@@ -35,7 +35,7 @@
 - [x] `ood_sidehead_v4_s12.pt` `weights_only=True` 安全加载、SHA-256 绑定校验与 `.gitignore` 忽略校验
 - [x] `scripts/test_piezoai_v1.py` 与 `tests/test_piezoai_app_utils.py` 单元测试及无回归校验通过（覆盖有侧头双触发与无权重纯熵兜底分支，主分类输出零漂移）
 - [x] 启动路径由 `Path(__file__).resolve().parent` 解析，不依赖 `PIEZOAI_ASSET_DIR` 环境变量
-- [x] 本机 Streamlit 服务启动与健康检查通过（`Launch_PiezoAI.bat`，`http://127.0.0.1:8501`）
+- [x] 本机 Streamlit 服务启动与健康检查通过（`Launch_PiezoAI.bat`，依赖 `.venvs/xrd_test` 或按 `requirements.txt` 配置的 Python 3.11 环境，`http://127.0.0.1:8501`；自动化无头检查可设 `PIEZOAI_HEADLESS=1`）
 
 ## 4. 匿名汇总口径与使用限制
 

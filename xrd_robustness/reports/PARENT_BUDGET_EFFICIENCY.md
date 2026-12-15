@@ -193,9 +193,9 @@ Observed completed-cell wall time was 12.24 h, plus 0.59 h for the interrupted p
 - [Frozen protocol config](../configs/parent_budget_efficiency.v1.json)
 - [Nested parent subset manifest](../manifests/parent_budget_efficiency/parent_subsets.v1.json)
 - [Ranked Train-parent list](../manifests/parent_budget_efficiency/ranked_train_parents.v1.csv)
-- [Paired fixed-step runner](../scripts/run_parent_budget_pair.py)
-- [Matrix launcher](../scripts/run_parent_budget_matrix.py)
-- [Result analyzer](../scripts/analyze_parent_budget_matrix.py)
+- `xrd_robustness/scripts/run_parent_budget_pair.py` (historical paired fixed-step runner; retired from `main` in `9ade4ea1`, preserved in Git history at `80c57561`)
+- `xrd_robustness/scripts/run_parent_budget_matrix.py` (historical matrix launcher; retired from `main` in `9ade4ea1`, preserved in Git history at `80c57561`)
+- `xrd_robustness/scripts/analyze_parent_budget_matrix.py` (historical result analyzer; retired from `main` in `9ade4ea1`, preserved in Git history at `80c57561`)
 
 ## Provenance and interpretation limits
 

@@ -9,9 +9,11 @@
     "cubic"
   ],
   "deployment_config": "deployments/PiezoAI_v1.0.0/deployment.json",
-  "deployment_config_sha256": "77de1654f7454b523479014ec0438f28373bec1f4916361174fd624cc795037a",
+  "deployment_config_sha256": "30432df1ea4157df85041f8fde43ad5aaf866e1d11e147e5e375bc33cf32978d",
   "head_sha256": "3232951664048968dccb5650d61d1281726306e51ad60c876ee7ee93e806f5bc",
   "encoder_sha256": "14587557f70d09641fbe61b3bed3d128fdd98b02baa948127c7ba2c47b0cbc19",
+  "optional_sidehead_path": "ood_sidehead_v4_s12.pt",
+  "optional_sidehead_sha256": "9b39073dc844412ec7ecd06ca1a2482edaae5823761f1d65e49b9a67be0b8079",
   "superseded": "three-system PiezoAI",
   "entrypoint": "deployments/PiezoAI_v1.0.0/app.py",
   "acceptance": "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md",

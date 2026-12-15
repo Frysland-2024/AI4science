@@ -30,12 +30,14 @@ def main() -> None:
     from xrd_robustness.gen4.post_freeze_scoring import _to_gen3_aligned
 
     cfg = json.loads((deploy_dir / "deployment.json").read_text(encoding="utf-8"))
+    hashes = json.loads((deploy_dir / "artifact_hashes.json").read_text(encoding="utf-8"))
     for key in ("encoder_path", "head_path"):
         artifact = deploy_dir / cfg[key]
         assert artifact.is_file(), f"Missing artifact: {artifact}"
         expected = cfg[key.replace("_path", "_sha256")]
         actual = hashlib.sha256(artifact.read_bytes()).hexdigest()
         assert actual == expected, f"SHA-256 mismatch for {artifact.name}"
+        assert hashes.get(cfg[key]) == expected, f"artifact_hashes.json mismatch for {cfg[key]}"
 
     receipt = json.loads(
         (repo_root / "docs" / "state" / "piezoai_current.json").read_text(encoding="utf-8")
@@ -44,6 +46,13 @@ def main() -> None:
         (deploy_dir / "deployment.json").read_bytes().replace(b"\r\n", b"\n")
     ).hexdigest()
     assert cfg_lf_sha == receipt["deployment_config_sha256"]
+    assert cfg["encoder_sha256"] == receipt["encoder_sha256"]
+    assert cfg["head_sha256"] == receipt["head_sha256"]
+    assert cfg.get("optional_sidehead_path") == SIDEHEAD_V4_FILENAME == receipt.get("optional_sidehead_path")
+    assert cfg.get("optional_sidehead_sha256") == SIDEHEAD_V4_SHA256 == receipt.get("optional_sidehead_sha256")
+    assert hashes.get(SIDEHEAD_V4_FILENAME) == SIDEHEAD_V4_SHA256
+    assert abs(float(cfg["entropy_default_threshold"]) - DEFAULT_ENTROPY_THRESHOLD) < 1e-9
+    assert abs(float(cfg["optional_sidehead_default_threshold"]) - DEFAULT_SIDEHEAD_THRESHOLD) < 1e-9
     assert tuple(cfg["classes"]) == CLASSES
 
     head = PiezoLinearHead4(deploy_dir / cfg["head_path"], cfg["head_sha256"])

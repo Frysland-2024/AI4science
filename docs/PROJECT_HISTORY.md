@@ -84,7 +84,7 @@ Research-method note, not experimental evidence. Use public examples of AI-assis
 
 ## 2026-11-10: Vibe Research 的双刃剑——“自己不知道、不理解的能力”、思考时间与“野牛”
 
-Decision recorded by the owner: keep machine execution fast within an approved scope, and protect human interpretation time between stages. Do not infer comprehension or permission from tool throughput. The distinct steps and stop conditions are in [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md#9-healthy-vibe-research--human-handoff-2026-11-10).
+Decision recorded by the owner: keep machine execution fast within an approved scope, and protect human interpretation time between stages. Do not infer comprehension or permission from tool throughput. The distinct steps and stop conditions are in [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md#4-three-stage-research-loop-understand--plan--execute).
 
 ## 核对后的完整时间线（2026-11-09 阶段节点）
 

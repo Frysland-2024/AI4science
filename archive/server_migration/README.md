@@ -37,7 +37,7 @@ Cloud operator sequence (provider undecided): select a single CUDA GPU and adequ
 
 **Latest source-only transfer:** After committing the exact code, run
 `python server_migration/create_migration_bundles.py --source-only` in the existing
-`E:\\AI4science` worktree. The code-only archive
+`<repo-root>` worktree. The code-only archive
 `_local/server_migration_20261103/source_snapshot_current.zip` and its
 `source_snapshot_current_receipt.json` are rebuilt and SHA-verified from
 the **current Git commit**. Both immutable Train gradient JSON reports are

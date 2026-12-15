@@ -149,5 +149,56 @@ The old freeze is archived.
         (self.root / "AGENTS.md").unlink()
         self.assertTrue(any("required current document" in x for x in self.issues()))
 
+    def test_broken_link_in_agents_or_current_state_fails(self):
+        self.put(
+            "docs/CURRENT_STATE.md",
+            "2026-11-09: 没有启动 HPO。\n"
+            "**Decision: RRUFF-Cu1011 is the official prospective PRIMARY seven-system real-domain benchmark**.\n"
+            "See [missing](NO_SUCH_DOC.md).\n",
+        )
+        self.assertTrue(any("broken local link NO_SUCH_DOC.md" in x for x in self.issues()))
+
+    def test_broken_cross_file_anchor_fails(self):
+        self.put("docs/TARGET.md", "# Real Heading\n")
+        self.put("README.md", "RRUFF-Cu1011. [bad](docs/TARGET.md#nonexistent-anchor)\n")
+        self.assertTrue(any("broken local anchor" in x for x in self.issues()))
+
+    def test_machine_specific_absolute_path_fails(self):
+        self.put("README.md", "RRUFF-Cu1011. Local checkout at D:\\private_worktree\\data.\n")
+        self.assertTrue(any("machine-specific absolute path" in x for x in self.issues()))
+
+    def test_piezoai_metadata_drift_fails(self):
+        cfg = {
+            "encoder_path": "enc.pt",
+            "encoder_sha256": "a" * 64,
+            "head_path": "head.npz",
+            "head_sha256": "b" * 64,
+            "optional_sidehead_path": "sh.pt",
+            "optional_sidehead_sha256": "c" * 64,
+        }
+        self.put("deployments/PiezoAI_v1.0.0/deployment.json", json.dumps(cfg, indent=2) + "\n")
+        self.put(
+            "deployments/PiezoAI_v1.0.0/artifact_hashes.json",
+            json.dumps({"enc.pt": "a" * 64, "head.npz": "b" * 64, "sh.pt": "d" * 64}, indent=2) + "\n",
+        )
+        self.put(
+            "docs/state/piezoai_current.json",
+            json.dumps(
+                {
+                    "deployment_config": "deployments/PiezoAI_v1.0.0/deployment.json",
+                    "deployment_config_sha256": "0" * 64,
+                    "encoder_sha256": "a" * 64,
+                    "head_sha256": "b" * 64,
+                    "optional_sidehead_path": "sh.pt",
+                    "optional_sidehead_sha256": "c" * 64,
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+        problems = self.issues()
+        self.assertTrue(any("deployment_config_sha256" in x for x in problems))
+        self.assertTrue(any("artifact_hashes.json mismatch for sh.pt" in x for x in problems))
+
 if __name__ == "__main__":
     unittest.main()
