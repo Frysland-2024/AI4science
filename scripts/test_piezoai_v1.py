@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import py_compile
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -17,6 +20,8 @@ def main() -> None:
     deploy_dir = repo_root / "deployments" / "PiezoAI_v1.0.0"
     sys.path[:0] = [str(deploy_dir), str(repo_root / "xrd_robustness" / "src")]
 
+    from export_onnx import verify_onnx_parity
+    from piezoai_predictor import PiezoAIPredictor
     from piezoai_utils import (
         DEFAULT_ENTROPY_THRESHOLD,
         DEFAULT_SIDEHEAD_THRESHOLD,
@@ -129,65 +134,63 @@ def main() -> None:
             scores_after = head.scores(model(x)["features"].numpy())
         assert np.array_equal(scores, scores_after), "Sidehead mutated frozen main scores"
 
-    # Streamlit AppTest regression check: active Plan D branch + missing-weight fallback branch
-    import streamlit as st
-    from streamlit.testing.v1 import AppTest
+    # Legacy Streamlit web UI has been retired in favor of native PySide6 GUI
+    for retired in ("app.py", "Launch_PiezoAI.bat", "requirements.txt"):
+        assert not (deploy_dir / retired).exists(), f"Retired web UI file still present: {retired}"
+    assert (deploy_dir / "icon.png").is_file(), "Missing icon.png asset in deployment directory"
 
-    class _DummyUpload:
-        def __init__(self, name: str, raw: bytes) -> None:
-            self.name = name
-            self._raw = raw
+    # Standalone PiezoAIPredictor + ONNX parity + missing-sidehead fallback check
+    onnx_parity = verify_onnx_parity(deploy_dir / "models")
+    p_onnx = PiezoAIPredictor(backend="onnx")
+    res_onnx = p_onnx.predict_spectrum(t_full, v_full, sample_name="smoke_onnx")
+    assert res_onnx.status == "OK" and res_onnx.alert_enabled is True and res_onnx.sidehead_available is True
+    res_gen = p_onnx.predict_spectrum(t_full, v_full, sample_name="smoke_general", mode="general")
+    assert (
+        res_gen.status == "OK"
+        and res_gen.alert_enabled is False
+        and res_gen.sidehead_available is False
+        and res_gen.review_badge == "N/A"
+        and res_gen.trigger_source == "N/A"
+        and len(res_gen.scores or {}) == 7
+    )
 
-        def getvalue(self) -> bytes:
-            return self._raw
+    with tempfile.TemporaryDirectory() as td:
+        fb_models = Path(td) / "models"
+        fb_models.mkdir()
+        for fname in ("model_bundle.json", "piezoai_backbone.onnx", "piezoai_four_class_head.npz"):
+            shutil.copy2(deploy_dir / "models" / fname, fb_models / fname)
+        p_fb = PiezoAIPredictor(fb_models, backend="onnx")
+        assert p_fb.sidehead_loaded is False
+        res_fb = p_fb.predict_spectrum(t_full, v_full, sample_name="smoke_fallback")
+        assert res_fb.status == "OK" and res_fb.review_mode == "entropy_only_fallback"
 
-    def _xy_bytes(tt: np.ndarray, vv: np.ndarray) -> bytes:
-        return "\n".join(f"{a:.4f} {b:.2f}" for a, b in zip(tt, vv)).encode("utf-8")
+    for py_name in (
+        "piezoai_i18n.py",
+        "piezoai_utils.py",
+        "piezoai_predictor.py",
+        "piezoai_cli.py",
+        "piezoai_gui.py",
+        "export_onnx.py",
+        "build_portable.py",
+    ):
+        py_compile.compile(str(deploy_dir / py_name), doraise=True)
 
-    up_full = _DummyUpload("full_sample.xy", _xy_bytes(t_full, v_full))
-    up_short = _DummyUpload("short_range.xy", _xy_bytes(t_full[t_full <= 21.0], v_full[: len(t_short)]))
-    up_bad = _DummyUpload("bad_empty.xy", b"")
+    gui_env = os.environ.copy()
+    gui_env["QT_QPA_PLATFORM"] = "offscreen"
+    gui_env["PYTHONUTF8"] = "1"
+    gui_proc = subprocess.run(
+        [sys.executable, str(deploy_dir / "piezoai_gui.py"), "--smoke-test"],
+        env=gui_env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    gui_smoke = json.loads(gui_proc.stdout)
+    assert gui_smoke["gui_smoke"] == "PASS"
+    assert gui_smoke["icon_loaded"] is True
+    assert gui_smoke["bilingual_smoke"] == "PASS"
 
-    at_active = AppTest.from_file(str(deploy_dir / "app.py"), default_timeout=30)
-    at_active.run()
-    assert not at_active.exception, f"AppTest active idle failed: {at_active.exception}"
-    slider_labels_active = [s.label for s in at_active.sidebar.slider]
-    assert any("输出熵" in lbl for lbl in slider_labels_active)
-    if sidehead_loaded:
-        assert any("杂相侧头" in lbl for lbl in slider_labels_active)
-        assert any(abs(s.value - DEFAULT_SIDEHEAD_THRESHOLD) < 1e-6 for s in at_active.sidebar.slider)
-    assert any(abs(s.value - DEFAULT_ENTROPY_THRESHOLD) < 1e-6 for s in at_active.sidebar.slider)
-
-    # Single-spectrum & batch upload end-to-end under active Plan D
-    with patch("streamlit.file_uploader", return_value=[up_full]):
-        at_single = AppTest.from_file(str(deploy_dir / "app.py"), default_timeout=30).run()
-        assert not at_single.exception, f"AppTest single upload failed: {at_single.exception}"
-        assert any(m.label == "20°–80° 侧头分 S" for m in at_single.metric)
-
-    with patch("streamlit.file_uploader", return_value=[up_full, up_short, up_bad]):
-        at_batch = AppTest.from_file(str(deploy_dir / "app.py"), default_timeout=30).run()
-        assert not at_batch.exception, f"AppTest batch upload failed: {at_batch.exception}"
-        assert any("方案 D 复核拆解" in c.value for c in at_batch.caption)
-
-    # Clear cached load_model and simulate missing optional sidehead weight (idle + batch fallback)
-    with patch("piezoai_utils.try_load_plan_d_sidehead", return_value=None):
-        st.cache_resource.clear()
-        at_fallback = AppTest.from_file(str(deploy_dir / "app.py"), default_timeout=30).run()
-        assert not at_fallback.exception, f"AppTest fallback idle failed: {at_fallback.exception}"
-        slider_labels_fb = [s.label for s in at_fallback.sidebar.slider]
-        assert any("输出熵" in lbl for lbl in slider_labels_fb)
-        assert not any("杂相侧头" in lbl for lbl in slider_labels_fb)
-        assert any("纯输出熵" in info.value for info in at_fallback.sidebar.info)
-
-        with patch("streamlit.file_uploader", return_value=[up_full]):
-            at_fb_single = AppTest.from_file(str(deploy_dir / "app.py"), default_timeout=30).run()
-            assert not at_fb_single.exception, f"AppTest fallback single failed: {at_fb_single.exception}"
-            sh_metrics = [m for m in at_fb_single.metric if m.label == "20°–80° 侧头分 S"]
-            assert sh_metrics and sh_metrics[0].value == "未启用"
-        st.cache_resource.clear()
-
-    py_compile.compile(str(deploy_dir / "app.py"), doraise=True)
-    py_compile.compile(str(deploy_dir / "piezoai_utils.py"), doraise=True)
     print(
         json.dumps(
             {
@@ -195,13 +198,14 @@ def main() -> None:
                 "head_loaded": True,
                 "sidehead_loaded": sidehead_loaded,
                 "sidehead_scores_smoke": sidehead_scores,
+                "onnx_parity": onnx_parity["max_abs_error"],
+                "gui_smoke": gui_smoke,
                 "feature_shape": list(features.shape),
                 "scores_shape": list(scores.shape),
                 "class_order": list(CLASSES),
                 "scores_sum": scores.sum(1).tolist(),
-                "apptest_active": "PASS",
-                "apptest_fallback": "PASS",
-                "app_syntax": "PASS",
+                "fallback_smoke": "PASS",
+                "syntax_check": "PASS",
             },
             indent=2,
         )

@@ -76,7 +76,7 @@
   <text x="790" y="160" class="h">PiezoAI v1.0.0</text>
   <text x="790" y="185" class="p">• Frozen GEN4 V3.1 encoder + 4-system head</text>
   <text x="790" y="208" class="p">• Orthorhombic · Tetragonal · Trigonal · Cubic</text>
-  <text x="790" y="231" class="p">• SHA-256 verified artifacts &amp; Streamlit UI</text>
+  <text x="790" y="231" class="p">• SHA-256 verified artifacts &amp; PySide6 GUI</text>
   <text x="790" y="254" class="p">• Measurement-adaptive design · PAW retired</text>
   <rect x="790" y="280" width="280" height="44" rx="6" fill="#f0fdf4" stroke="#bbf7d0"/>
   <text x="802" y="298" class="m">deployments/PiezoAI_v1.0.0</text>

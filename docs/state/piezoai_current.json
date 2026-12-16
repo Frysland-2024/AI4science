@@ -15,7 +15,7 @@
   "optional_sidehead_path": "ood_sidehead_v4_s12.pt",
   "optional_sidehead_sha256": "9b39073dc844412ec7ecd06ca1a2482edaae5823761f1d65e49b9a67be0b8079",
   "superseded": "three-system PiezoAI",
-  "entrypoint": "deployments/PiezoAI_v1.0.0/app.py",
+  "entrypoint": "deployments/PiezoAI_v1.0.0/piezoai_gui.py",
   "acceptance": "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md",
   "deployment_config_sha256_line_endings": "LF"
 }

@@ -23,21 +23,29 @@ if str(DEPLOY_DIR) not in sys.path:
     sys.path.insert(0, str(DEPLOY_DIR))
 
 from piezoai_utils import (  # noqa: E402
+    CLASSES_GENERAL,
     DEFAULT_ENTROPY_THRESHOLD,
+    DEFAULT_GENERAL_ENTROPY_THRESHOLD,
     DEFAULT_SIDEHEAD_THRESHOLD,
     PlanDSideheadEnsemble,
     SIDEHEAD_V4_FILENAME,
     build_summary_csv_bytes,
     build_summary_xlsx_bytes,
     compute_energy_score,
+    compute_nice_x_ticks,
     compute_shannon_entropy,
+    detect_plot_peaks,
     evaluate_review_hint,
+    find_top_diffraction_peaks,
     parse_spectrum_bytes,
     slice_zoom_window,
     try_load_plan_d_sidehead,
 )
 
 CLASSES = ("orthorhombic", "tetragonal", "trigonal", "cubic")
+SRC_DIR = REPO_ROOT / "xrd_robustness" / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 
 def _synthetic_pattern(start: float = 10.0, stop: float = 80.0, step: float = 0.02):
@@ -348,7 +356,7 @@ def test_review_hint_plan_d_dual_trigger_and_fallback():
     assert r_ent["level"] == "review"
     assert r_ent["entropy_flagged"] is True
     assert r_ent["sidehead_flagged"] is False
-    assert r_ent["trigger_source"] == "输出熵（相竞争/MPB）"
+    assert r_ent["trigger_source"] == "输出熵（相竞争/相界过渡）"
     assert any("相竞争信号触发" in msg for msg in r_ent["reasons"])
 
     # 4. Dual-channel simultaneous trigger
@@ -371,7 +379,7 @@ def test_review_hint_plan_d_dual_trigger_and_fallback():
         assert r_fb["sidehead_score"] is None
         assert r_fb["sidehead_flagged"] is False
         assert r_fb["entropy_flagged"] is True
-        assert r_fb["trigger_source"] == "输出熵（相竞争/MPB）"
+        assert r_fb["trigger_source"] == "输出熵（相竞争/相界过渡）"
 
 
 def test_try_load_plan_d_sidehead_fallback_and_validation(tmp_path: Path):
@@ -492,3 +500,107 @@ def test_export_piezoai_sidehead_roundtrip_and_verify(tmp_path: Path):
     ens = PlanDSideheadEnsemble(loaded)
     assert len(ens.members) == 5
     assert ens.default_threshold == pytest.approx(0.430579)
+
+
+def test_general7_class_order_matches_health_reports():
+    from xrd_robustness.gen3.health_reports import CLASSES as GEN3_CLASSES_7
+
+    assert CLASSES_GENERAL == GEN3_CLASSES_7
+    assert CLASSES_GENERAL == (
+        "triclinic",
+        "monoclinic",
+        "orthorhombic",
+        "tetragonal",
+        "trigonal",
+        "hexagonal",
+        "cubic",
+    )
+
+
+def test_review_hint_general_mode_uncertainty_and_no_sidehead():
+    confident_7 = [0.01, 0.01, 0.02, 0.02, 0.02, 0.02, 0.90]
+    competing_7 = [0.15, 0.18, 0.16, 0.15, 0.12, 0.12, 0.12]
+    pseudocubic_7 = [0.01, 0.01, 0.02, 0.35, 0.02, 0.02, 0.57]
+
+    # General mode completely disables alerts, pseudocubic cautions, and 3-tier grading
+    for vec, cov in ((confident_7, 0.98), (competing_7, 0.98), (pseudocubic_7, 0.40)):
+        r_gen = evaluate_review_hint(
+            vec,
+            CLASSES_GENERAL,
+            coverage=cov,
+            min_coverage=0.857,
+            sidehead_score=0.95,
+            mode="general",
+        )
+        assert r_gen["mode"] == "general"
+        assert r_gen["alert_enabled"] is False
+        assert r_gen["entropy"] is None
+        assert r_gen["entropy_flagged"] is False
+        assert r_gen["sidehead_available"] is False
+        assert r_gen["sidehead_flagged"] is False
+        assert r_gen["sidehead_score"] is None
+        assert r_gen["pseudocubic_caution"] is False
+        assert r_gen["low_coverage"] is False
+        assert r_gen["level"] == "N/A"
+        assert r_gen["badge"] == "N/A"
+        assert r_gen["reference_grade"] == "N/A"
+        assert r_gen["short_hint"] == "N/A"
+        assert r_gen["trigger_source"] == "N/A"
+        assert r_gen["reasons"] == []
+        assert r_gen["guidance"] == []
+
+
+def test_compute_nice_x_ticks_125_and_zoom():
+    # Full spectrum wide screen -> 5 deg major, 1 deg minor
+    maj_s, min_s, maj_ticks, _ = compute_nice_x_ticks(10.0, 80.0, 720.0, is_zoom_window=False)
+    assert maj_s == 5.0 and min_s == 1.0
+    assert maj_ticks[0] == 10.0 and maj_ticks[-1] == 80.0
+
+    # Full spectrum narrow screen -> 10 deg major, 2 deg minor
+    maj_s_n, min_s_n, _, _ = compute_nice_x_ticks(10.0, 80.0, 360.0, is_zoom_window=False)
+    assert maj_s_n == 10.0 and min_s_n == 2.0
+
+    # Zoom window (~3 deg span) -> forced 0.5 deg major, 0.1 deg minor
+    maj_z, min_z, z_ticks, _ = compute_nice_x_ticks(37.0, 40.0, 380.0, is_zoom_window=True)
+    assert maj_z == 0.5 and min_z == 0.1
+    assert z_ticks == [37.0, 37.5, 38.0, 38.5, 39.0, 39.5, 40.0]
+
+    # Zoomed-in tight window -> 0.2 or 0.1 deg
+    maj_tight, _, _, _ = compute_nice_x_ticks(44.8, 45.8, 380.0, is_zoom_window=True)
+    assert maj_tight in (0.1, 0.2)
+
+
+def test_detect_plot_peaks_multi_peak_and_noise_filter():
+    t = 10.0 + 0.02 * np.arange(3501, dtype=np.float64)
+    rng = np.random.default_rng(123)
+    noise = rng.normal(0.0, 6.0, size=len(t))
+    v = (
+        120.0
+        + noise
+        + 1200.0 * np.exp(-0.5 * ((t - 44.75) / 0.11) ** 2)
+        + 1750.0 * np.exp(-0.5 * ((t - 45.35) / 0.11) ** 2)
+        + 500.0 * np.exp(-0.5 * ((t - 46.10) / 0.12) ** 2)
+    )
+    zoom_peaks = detect_plot_peaks(t, v, 43.5, 46.5, max_peaks=3, min_sep_deg=0.25, min_prominence_frac=0.06)
+    xs = sorted(px for px, _ in zoom_peaks)
+    assert len(xs) == 3
+    assert xs[0] == pytest.approx(44.75, abs=0.05)
+    assert xs[1] == pytest.approx(45.35, abs=0.05)
+    assert xs[2] == pytest.approx(46.10, abs=0.05)
+
+
+def test_find_top_diffraction_peaks_for_non_perovskite():
+    t = 10.0 + 0.02 * np.arange(3501, dtype=np.float64)
+    # Simulate Si-like strongest reflections around 28.44° and 47.30° + weak peak at 56.12° + sloped bg
+    v = (
+        180.0 - 1.2 * (t - 10.0)
+        + 2400.0 * np.exp(-0.5 * ((t - 28.44) / 0.12) ** 2)
+        + 1450.0 * np.exp(-0.5 * ((t - 47.30) / 0.12) ** 2)
+        + 600.0 * np.exp(-0.5 * ((t - 56.12) / 0.12) ** 2)
+    )
+    peaks = find_top_diffraction_peaks(t, v, n_peaks=2, min_separation_deg=2.5, half_width_deg=2.0)
+    assert len(peaks) == 2
+    assert peaks[0][0] == pytest.approx(28.44, abs=0.05)
+    assert peaks[0][2] == pytest.approx((26.4, 30.4), abs=0.1)
+    assert peaks[1][0] == pytest.approx(47.30, abs=0.05)
+    assert peaks[1][2] == pytest.approx((45.3, 49.3), abs=0.1)

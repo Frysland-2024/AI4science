@@ -17,6 +17,17 @@ PUBLIC_DOCS = ("README.md", "docs/README.md",
                "docs/START_HERE_FOR_SUPERVISORS.md", "docs/REVIEWER_GUIDE.md")
 SOURCES = ("AGENTS.md", "docs/CURRENT_STATE.md")
 OPTIONAL_ACTIVE_DOCS = ("docs/RESEARCH_WORKFLOW.md", "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md")
+PIEZOAI_METRIC_DOCS = ("README.md", "docs/CURRENT_STATE.md", "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md")
+SUPERSEDED_PIEZOAI_PATTERNS = (
+    (r"\b132/135\b", "Superseded PiezoAI full-fit resubstitution count 132/135"),
+    (r"\b97\.78%", "Superseded PiezoAI full-fit resubstitution accuracy 97.78%"),
+    (r"\b130/135\b", "Superseded pre-PPT-blind-screen PiezoAI Category I count 130/135"),
+    (r"\b96\.30%", "Superseded pre-PPT-blind-screen PiezoAI Category I accuracy 96.30%"),
+    (r"\b18/21\b", "Superseded pre-PPT-blind-screen PiezoAI Category II count 18/21"),
+    (r"Group-equalized legacy metrics are retired", "Superseded statement retiring grouped CV metrics"),
+    (r"\b12/16\b", "Superseded un-held-out PiezoAI Category II impurity count 12/16"),
+    (r"\b9/13\b.{0,20}69\.23%", "Superseded un-held-out PiezoAI Category II sensitivity 9/13 (69.23%)"),
+)
 LOCAL_ABS_PATH_RE = re.compile(
     r"(?<![A-Za-z])(?:[A-Za-z]:\\[^\s`\"'<>]+|[A-Za-z]:/(?!/)[^\s`\"'<>]+|/Users/[^\s`\"'<>]+|/home/[^\s`\"'<>]+)",
     re.I,
@@ -194,6 +205,25 @@ def _check_piezoai_metadata(root: Path) -> list[str]:
                     )
     return errs
 
+
+def _check_piezoai_authoritative_metrics(root: Path) -> list[str]:
+    errs: list[str] = []
+    acceptance_present = (root / "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md").is_file()
+    for doc in PIEZOAI_METRIC_DOCS:
+        path = root / doc
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for number, line in enumerate(text.splitlines(), 1):
+            for pat, reason in SUPERSEDED_PIEZOAI_PATTERNS:
+                if re.search(pat, line):
+                    errs.append(f"{doc}:{number}: {reason}")
+        if acceptance_present:
+            for required in ("129/133", "96.99%", "4/5", "2/2", "11/16", "68.75%"):
+                if required not in text:
+                    errs.append(f"{doc}: missing authoritative PiezoAI lineage-CV metric {required!r}")
+    return errs
+
 def inspect(root: Path) -> list[str]:
     errors = []
     for name in SOURCES + PUBLIC_DOCS:
@@ -245,6 +275,7 @@ def inspect(root: Path) -> list[str]:
         if (root / doc).is_file():
             errors.extend(_check_doc_links_and_paths(root, doc, read(root, doc)))
     errors.extend(_check_piezoai_metadata(root))
+    errors.extend(_check_piezoai_authoritative_metrics(root))
     return errors
 
 def main() -> int:

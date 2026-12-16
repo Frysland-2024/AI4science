@@ -26,12 +26,32 @@ import numpy as np
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_UNCOMPRESSED_BYTES = 30 * 1024 * 1024
 
+CLASSES: tuple[str, ...] = ("orthorhombic", "tetragonal", "trigonal", "cubic")
+CLASSES_GENERAL: tuple[str, ...] = (
+    "triclinic",
+    "monoclinic",
+    "orthorhombic",
+    "tetragonal",
+    "trigonal",
+    "hexagonal",
+    "cubic",
+)
+MODES: tuple[str, ...] = ("piezo", "general")
+MODEL_GRID_START = 10.0
+MODEL_GRID_STEP = 0.02
+MODEL_GRID_POINTS = 3501
+MODEL_GRID = MODEL_GRID_START + MODEL_GRID_STEP * np.arange(MODEL_GRID_POINTS, dtype=np.float64)
+MIN_COVERAGE_BINS = 150
+DEFAULT_MIN_COVERAGE = 0.8571428571428571
+
 DEFAULT_ENTROPY_THRESHOLD = 1.068
+DEFAULT_GENERAL_ENTROPY_THRESHOLD = 1.150
 DEFAULT_SIDEHEAD_THRESHOLD = 0.431
 SIDEHEAD_WINDOW_DEG = (20.0, 80.0)
 SIDEHEAD_MIN_BINS = 150
 SIDEHEAD_V4_FILENAME = "ood_sidehead_v4_s12.pt"
 SIDEHEAD_V4_SHA256 = "9b39073dc844412ec7ecd06ca1a2482edaae5823761f1d65e49b9a67be0b8079"
+GENERAL7_ONNX_FILENAME = "gen4_general7_head.onnx"
 
 DEFAULT_WINDOW_111 = (37.0, 40.0)
 DEFAULT_WINDOW_200 = (43.5, 46.5)
@@ -48,10 +68,23 @@ SUPPORTED_EXTENSIONS = (
 )
 
 CLASS_LABELS_ZH = {
+    "triclinic": "三斜 (Triclinic)",
+    "monoclinic": "单斜 (Monoclinic)",
     "orthorhombic": "正交 (Orthorhombic)",
     "tetragonal": "四方 (Tetragonal)",
     "trigonal": "三方 (Trigonal)",
+    "hexagonal": "六方 (Hexagonal)",
     "cubic": "立方 (Cubic)",
+}
+
+CLASS_SHORT_ZH = {
+    "triclinic": "三斜",
+    "monoclinic": "单斜",
+    "orthorhombic": "正交",
+    "tetragonal": "四方",
+    "trigonal": "三方",
+    "hexagonal": "六方",
+    "cubic": "立方",
 }
 
 _FLOAT_TOKEN_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
@@ -276,10 +309,147 @@ def compute_shannon_entropy(scores: Sequence[float] | np.ndarray) -> float:
     return float(-np.sum(arr * np.log(clipped)))
 
 
+def softmax_np(logits: np.ndarray) -> np.ndarray:
+    z = np.asarray(logits, dtype=np.float64)
+    shifted = z - np.max(z, axis=-1, keepdims=True)
+    e = np.exp(shifted)
+    return e / np.sum(e, axis=-1, keepdims=True)
+
+
 def compute_energy_score(logits: np.ndarray) -> np.ndarray:
     z = np.asarray(logits, dtype=np.float64)
     m = np.max(z, axis=-1, keepdims=True)
     return -(np.squeeze(m, axis=-1) + np.log(np.sum(np.exp(z - m), axis=-1)))
+
+
+def verify_sha256(path: Path | str, expected_sha256: str) -> str:
+    """Verify file SHA-256 matches the expected lowercase hex digest."""
+    target = Path(path)
+    actual = hashlib.sha256(target.read_bytes()).hexdigest()
+    if actual != expected_sha256.lower():
+        raise ValueError(f"Artifact SHA-256 mismatch: {target.name}")
+    return actual
+
+
+def align_spectrum_to_gen3_grid(
+    x: np.ndarray,
+    mask: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Align [B, 3501] 10-80 deg grids to [B, 3500] float32 with [0, 100] observed scaling."""
+    arr = np.asarray(x)
+    msk = np.asarray(mask)
+    if (
+        arr.ndim != 2
+        or arr.shape[1] != MODEL_GRID_POINTS
+        or msk.shape != arr.shape
+        or msk.dtype != np.bool_
+        or not np.isfinite(arr).all()
+    ):
+        raise ValueError("Invalid 3501-point spectrum or observation mask")
+    y = arr[:, : MODEL_GRID_POINTS - 1].astype(np.float64)
+    m = msk[:, : MODEL_GRID_POINTS - 1].copy()
+    if not m.any(axis=1).all():
+        raise ValueError("No usable observations on an entire case")
+    lo = np.min(np.where(m, y, np.inf), axis=1, keepdims=True)
+    hi = np.max(np.where(m, y, -np.inf), axis=1, keepdims=True)
+    if not np.all(hi > lo):
+        raise ValueError("Flat observed signal")
+    result = np.where(m, 100.0 * (y - lo) / (hi - lo), 0.0).astype(np.float32)
+    return result, m
+
+
+def prepare_main_model_input(
+    two_theta: np.ndarray,
+    intensity: np.ndarray,
+    grid: np.ndarray = MODEL_GRID,
+    min_bins: int = MIN_COVERAGE_BINS,
+) -> tuple[np.ndarray, float]:
+    """Interpolate and scale a validated spectrum onto the 10-80 deg model grid."""
+    mask = (grid >= float(two_theta[0]) - 0.005) & (grid <= float(two_theta[-1]) + 0.005)
+    n_cov = int(mask[:-1].sum())
+    coverage = float(mask[:-1].mean())
+    if n_cov < min_bins:
+        raise ValueError(
+            f"10°–80° 有效覆盖点数不足（仅 {n_cov}/{MODEL_GRID_POINTS - 1} 点，"
+            f"范围 {two_theta[0]:.2f}°–{two_theta[-1]:.2f}°）"
+        )
+    x_aligned, _ = align_spectrum_to_gen3_grid(
+        np.interp(grid, two_theta, intensity)[None, :],
+        mask[None, :],
+    )
+    if not np.isfinite(x_aligned).all():
+        raise ValueError("预处理后的谱图包含非有限值")
+    return x_aligned, coverage
+
+
+def prepare_sidehead_input(
+    two_theta: np.ndarray,
+    intensity: np.ndarray,
+    grid: np.ndarray = MODEL_GRID,
+    window_deg: tuple[float, float] = SIDEHEAD_WINDOW_DEG,
+    min_bins: int = SIDEHEAD_MIN_BINS,
+) -> np.ndarray | None:
+    """Prepare [1, 3500] [20, 80]-deg input for Plan D sidehead, or None if coverage is insufficient."""
+    lo, hi = float(window_deg[0]), float(window_deg[1])
+    keep = (two_theta >= lo) & (two_theta <= hi)
+    if int(keep.sum()) < 20:
+        return None
+    tc, vc = two_theta[keep], intensity[keep]
+    if float(np.ptp(vc)) <= 0.0:
+        return None
+    mask = (grid >= max(lo, float(tc[0])) - 0.005) & (grid <= min(hi, float(tc[-1])) + 0.005)
+    if int(mask[:-1].sum()) < min_bins:
+        return None
+    try:
+        z, _ = align_spectrum_to_gen3_grid(
+            np.interp(grid, tc, vc)[None, :],
+            mask[None, :],
+        )
+    except ValueError:
+        return None
+    if not np.isfinite(z).all():
+        return None
+    return z
+
+
+class PiezoLinearHead4:
+    """Self-contained pure-NumPy loader for the frozen 4-crystal-system linear head."""
+
+    def __init__(self, path: Path | str, sha256: str) -> None:
+        verify_sha256(path, sha256)
+        with np.load(path, allow_pickle=False) as a:
+            self.weight = a["weight"].astype(np.float64)
+            self.bias = a["bias"].astype(np.float64)
+            self.shift = a["shift"].astype(np.float64)
+            self.div = a["div"].astype(np.float64)
+            self.sample_l2 = bool(a["sample_l2"])
+            self.classes = tuple(a["classes"].tolist())
+        if (
+            self.classes != CLASSES
+            or self.weight.shape != (3584, 4)
+            or self.bias.shape != (4,)
+            or self.shift.shape != (3584,)
+            or self.div.shape != (3584,)
+        ):
+            raise ValueError("Unexpected four-class head schema")
+        if (
+            not all(np.isfinite(v).all() for v in (self.weight, self.bias, self.shift, self.div))
+            or np.any(self.div <= 0)
+        ):
+            raise ValueError("Invalid head parameters")
+
+    def logits(self, features: np.ndarray) -> np.ndarray:
+        x = np.asarray(features, dtype=np.float64)
+        if x.ndim != 2 or x.shape[1] != 3584 or not np.isfinite(x).all():
+            raise ValueError("Expected finite N x 3584 frozen features")
+        if self.sample_l2:
+            x = x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)
+        return ((x - self.shift) / self.div) @ self.weight + self.bias
+
+    def scores(self, features: np.ndarray) -> np.ndarray:
+        z = self.logits(features)
+        e = np.exp(z - z.max(axis=1, keepdims=True))
+        return e / e.sum(axis=1, keepdims=True)
 
 
 class PlanDSideheadEnsemble:
@@ -461,11 +631,15 @@ def evaluate_review_hint(
     classes: Sequence[str],
     coverage: float,
     min_coverage: float,
-    entropy_threshold: float = DEFAULT_ENTROPY_THRESHOLD,
+    entropy_threshold: float | None = None,
     sidehead_score: float | None = None,
     sidehead_threshold: float = DEFAULT_SIDEHEAD_THRESHOLD,
+    mode: str = "piezo",
 ) -> dict[str, Any]:
-    """Build Plan D complementary dual-trigger review guidance (with pure-entropy fallback)."""
+    """Build review guidance for piezo (Plan D dual-trigger) or general (7-system uncertainty)."""
+    if mode not in MODES:
+        raise ValueError(f"Unsupported mode {mode!r}; expected one of {MODES}")
+
     q = np.asarray(scores, dtype=np.float64)
     order = np.argsort(q)[::-1]
     top1_idx, top2_idx = int(order[0]), int(order[1])
@@ -474,65 +648,127 @@ def evaluate_review_hint(
     margin = top1_score - top2_score
     entropy = compute_shannon_entropy(q)
 
-    entropy_flagged = entropy > float(entropy_threshold)
-    sidehead_available = sidehead_score is not None and math.isfinite(float(sidehead_score))
-    sidehead_val = float(sidehead_score) if sidehead_available else None
-    sidehead_flagged = bool(
-        sidehead_available and sidehead_val > float(sidehead_threshold)  # type: ignore[operator]
-    )
+    default_eth = DEFAULT_GENERAL_ENTROPY_THRESHOLD if mode == "general" else DEFAULT_ENTROPY_THRESHOLD
+    eth = float(default_eth if entropy_threshold is None else entropy_threshold)
+    entropy_flagged = entropy > eth
 
     low_coverage = coverage < float(min_coverage)
     pseudocubic_pair = {top1_cls, top2_cls} == {"tetragonal", "cubic"} and (
         entropy_flagged or margin < 0.45
     )
 
-    reasons: list[str] = []
+    if mode == "general":
+        return {
+            "mode": mode,
+            "alert_enabled": False,
+            "top1_class": top1_cls,
+            "top2_class": top2_cls,
+            "top1_score": top1_score,
+            "top2_score": top2_score,
+            "margin": margin,
+            "entropy": None,
+            "entropy_threshold": None,
+            "entropy_flagged": False,
+            "sidehead_available": False,
+            "sidehead_score": None,
+            "sidehead_threshold": None,
+            "sidehead_flagged": False,
+            "trigger_source": "N/A",
+            "low_coverage": False,
+            "pseudocubic_caution": False,
+            "level": "N/A",
+            "badge": "N/A",
+            "reference_grade": "N/A",
+            "short_hint": "N/A",
+            "reasons": [],
+            "guidance": [],
+        }
+
+    # Piezo 4-crystal-system mode (Plan D complementary dual-trigger with pure-entropy fallback)
+    sidehead_available = sidehead_score is not None and math.isfinite(float(sidehead_score))
+    sidehead_val = float(sidehead_score) if sidehead_available else None
+    sidehead_flagged = bool(
+        sidehead_available and sidehead_val > float(sidehead_threshold)  # type: ignore[operator]
+    )
+
+    reasons = []
+    guidance = []
     if entropy_flagged:
         reasons.append(
-            f"相竞争信号触发（输出熵 H={entropy:.3f} > {entropy_threshold:.3f}）：可能存在共存相（MPB）、相变边界竞争或四晶系外结构，请重点复核 {{111}}/{{200}} 峰形"
+            f"相竞争信号触发（输出熵 H={entropy:.3f} > {eth:.3f}）：可能存在两相共存/相界过渡（MPB/PPT 相界竞争）或四晶系外结构，请重点复核 {{111}}/{{200}} 峰形"
+        )
+        guidance.append(
+            "谱形存在多晶系竞争，疑似两相共存/相界过渡（组分驱动 MPB 或温度驱动 PPT）或超出当前支持晶系（O/T/R/C），请核查 {111} 与 {200} 主峰劈裂。"
         )
     if sidehead_flagged and sidehead_val is not None:
         reasons.append(
             f"局部杂相侧头触发（20°–80° 杂相分 S={sidehead_val:+.3f} > {sidehead_threshold:+.3f}）：主峰之外检出疑似非宿主附加弱峰（如残余氧化物/烧绿石等），请核查全谱弱峰区"
         )
+        guidance.append(
+            "主峰之外检测到疑似附加弱杂峰（如残余氧化物/烧绿石等第二相），请检查全谱低强度区与背底附近的微弱衍射峰。"
+        )
     if pseudocubic_pair:
         reasons.append(
             "准立方四方与立方较易混淆，建议重点查看 {200}（43.5°–46.5°）局部放大窗核对峰劈裂"
+        )
+        guidance.append(
+            "四方与立方接近（准立方特征），请重点查看 {200}（43.5°–46.5°）峰形是否劈裂或存在肩峰。"
         )
     if low_coverage:
         reasons.append(
             f"10°–80° 窗口覆盖率偏低（{coverage:.1%} < {min_coverage:.1%}），结果仅作初筛参考"
         )
+        guidance.append(
+            f"扫描范围偏窄（10°–80° 覆盖率 {coverage:.1%}），仅作初筛参考。"
+        )
 
     if entropy_flagged and sidehead_flagged:
         trigger_source = "双通道（相竞争+弱杂峰）"
+        short_hint = "相竞争 + 疑似附加弱杂峰"
     elif entropy_flagged:
-        trigger_source = "输出熵（相竞争/MPB）"
+        trigger_source = "输出熵（相竞争/相界过渡）"
+        short_hint = "疑似两相共存 / 相界过渡竞争"
     elif sidehead_flagged:
         trigger_source = "20°–80°侧头（局部弱杂峰）"
+        short_hint = "检出疑似附加弱杂峰"
     elif pseudocubic_pair or low_coverage:
         trigger_source = "准立方/覆盖率提示"
+        short_hint = "准立方特征，请核对 {200}" if pseudocubic_pair else "扫描范围偏窄，仅作初筛"
     else:
         trigger_source = "未触发"
+        short_hint = "未见明显异常"
 
     if entropy_flagged or sidehead_flagged:
         level = "review"
         badge = "建议人工复核"
+        reference_grade = "需人工复核"
     elif pseudocubic_pair or low_coverage:
         level = "caution"
         badge = "建议核对峰形/范围"
+        reference_grade = "中等一致"
     else:
         level = "normal"
         badge = "常规通过"
+        if top1_score < 0.75 or margin < 0.35:
+            reference_grade = "中等一致"
+            top2_zh = CLASS_LABELS_ZH.get(top2_cls, top2_cls.title())
+            short_hint = f"与次选（{CLASS_SHORT_ZH.get(top2_cls, top2_cls)}）有一定接近"
+            guidance.append(
+                f"主晶系领先幅度中等，次选晶系（{top2_zh}）仍有一定匹配度，建议结合 {{111}}/{{200}} 峰形复核。"
+            )
+        else:
+            reference_grade = "高一致"
 
     return {
+        "mode": mode,
+        "alert_enabled": True,
         "top1_class": top1_cls,
         "top2_class": top2_cls,
         "top1_score": top1_score,
         "top2_score": top2_score,
         "margin": margin,
         "entropy": entropy,
-        "entropy_threshold": float(entropy_threshold),
+        "entropy_threshold": eth,
         "entropy_flagged": bool(entropy_flagged),
         "sidehead_available": bool(sidehead_available),
         "sidehead_score": sidehead_val,
@@ -543,8 +779,256 @@ def evaluate_review_hint(
         "pseudocubic_caution": bool(pseudocubic_pair),
         "level": level,
         "badge": badge,
+        "reference_grade": reference_grade,
+        "short_hint": short_hint,
         "reasons": reasons,
+        "guidance": guidance,
     }
+
+
+def find_top_diffraction_peaks(
+    two_theta: np.ndarray,
+    intensity: np.ndarray,
+    *,
+    n_peaks: int = 2,
+    min_separation_deg: float = 2.5,
+    half_width_deg: float = 2.0,
+) -> list[tuple[float, float, tuple[float, float]]]:
+    """Locate up to n_peaks strongest distinct diffraction peaks and ±half_width_deg zoom windows.
+
+    Returns a list of ``(peak_2theta, peak_intensity, (win_lo, win_hi))`` ordered by
+    net peak height descending so non-perovskite patterns (e.g., Ni, Si, minerals)
+    automatically zoom onto real reflections instead of empty background.
+    """
+    t = np.asarray(two_theta, dtype=np.float64)
+    v = np.asarray(intensity, dtype=np.float64)
+    if len(t) < 3 or n_peaks <= 0:
+        return []
+
+    t_min, t_max = float(t[0]), float(t[-1])
+    span = max(t_max - t_min, 1e-6)
+
+    # Smooth coarse baseline via 10th percentile in ~4-deg blocks to suppress sloped backgrounds
+    n_blocks = max(2, min(40, int(round(span / 4.0))))
+    edges = np.linspace(0, len(t), n_blocks + 1, dtype=int)
+    bx: list[float] = []
+    by: list[float] = []
+    for i0, i1 in zip(edges[:-1], edges[1:]):
+        if i1 <= i0:
+            continue
+        bx.append(float(0.5 * (t[i0] + t[i1 - 1])))
+        by.append(float(np.percentile(v[i0:i1], 10)))
+    baseline = np.interp(t, bx, by) if len(bx) >= 2 else np.full_like(v, float(np.min(v)))
+    net = v - baseline
+
+    # Mild 3-point smoothing for stable local-maxima detection
+    smooth = net.copy()
+    if len(net) >= 3:
+        smooth[1:-1] = 0.25 * net[:-2] + 0.5 * net[1:-1] + 0.25 * net[2:]
+
+    is_max = np.zeros(len(t), dtype=bool)
+    is_max[1:-1] = (smooth[1:-1] >= smooth[:-2]) & (smooth[1:-1] >= smooth[2:]) & (smooth[1:-1] > 0.0)
+    cand_indices = np.flatnonzero(is_max)
+    if len(cand_indices) == 0:
+        cand_indices = np.array([int(np.argmax(net))], dtype=int)
+
+    order = cand_indices[np.argsort(net[cand_indices])[::-1]]
+
+    chosen_idx: list[int] = []
+    chosen_pos: list[float] = []
+    for raw_idx in order:
+        # Refine peak to the exact highest raw point within ±0.15 deg
+        center_t = float(t[raw_idx])
+        local_mask = (t >= center_t - 0.15) & (t <= center_t + 0.15)
+        local_ids = np.flatnonzero(local_mask)
+        refined_idx = int(local_ids[int(np.argmax(v[local_ids]))]) if len(local_ids) else int(raw_idx)
+        pk_t = float(t[refined_idx])
+        if all(abs(pk_t - prev_t) >= min_separation_deg for prev_t in chosen_pos):
+            chosen_idx.append(refined_idx)
+            chosen_pos.append(pk_t)
+            if len(chosen_idx) >= n_peaks:
+                break
+
+    # Fallback if fewer than n_peaks separated local maxima were found
+    if len(chosen_idx) < n_peaks:
+        for fallback_idx in np.argsort(net)[::-1]:
+            pk_t = float(t[int(fallback_idx)])
+            if all(abs(pk_t - prev_t) >= min_separation_deg for prev_t in chosen_pos):
+                chosen_idx.append(int(fallback_idx))
+                chosen_pos.append(pk_t)
+                if len(chosen_idx) >= n_peaks:
+                    break
+
+    results: list[tuple[float, float, tuple[float, float]]] = []
+    for idx in chosen_idx:
+        pk_t = float(t[idx])
+        pk_v = float(v[idx])
+        lo = round(max(t_min, pk_t - half_width_deg), 1)
+        hi = round(min(t_max, pk_t + half_width_deg), 1)
+        if hi - lo < 0.5:
+            lo = round(max(t_min, hi - 2.0 * half_width_deg), 1)
+            hi = round(min(t_max, lo + 2.0 * half_width_deg), 1)
+        results.append((pk_t, pk_v, (lo, hi)))
+    return results
+
+
+def compute_nice_x_ticks(
+    x_lo: float,
+    x_hi: float,
+    plot_width_px: float,
+    *,
+    is_zoom_window: bool = False,
+) -> tuple[float, float, list[float], list[float]]:
+    """Compute human-friendly 1-2-5 major/minor 2theta ticks for full or zoom plots."""
+    lo = float(x_lo)
+    hi = float(x_hi)
+    span = max(hi - lo, 1e-6)
+    width = max(120.0, float(plot_width_px))
+
+    if not is_zoom_window and span >= 35.0:
+        if width >= 460.0 and span / 5.0 <= 18.0:
+            major_step, minor_step = 5.0, 1.0
+        else:
+            major_step, minor_step = 10.0, 2.0
+    elif is_zoom_window and 1.8 <= span <= 5.5:
+        major_step, minor_step = 0.5, 0.1
+    else:
+        candidates = (
+            (0.02, 0.005),
+            (0.05, 0.01),
+            (0.1, 0.02),
+            (0.2, 0.05),
+            (0.5, 0.1),
+            (1.0, 0.2),
+            (2.0, 0.5),
+            (5.0, 1.0),
+            (10.0, 2.0),
+            (20.0, 5.0),
+        )
+        max_ticks = max(4, min(13, int(width // 52.0)))
+        major_step, minor_step = candidates[-1]
+        for maj, minr in candidates:
+            if span / maj <= max_ticks:
+                major_step, minor_step = maj, minr
+                break
+
+    eps = 1e-9
+    k0 = math.ceil((lo - eps) / major_step)
+    k1 = math.floor((hi + eps) / major_step)
+    major_ticks = [round(k * major_step, 6) for k in range(k0, k1 + 1)]
+    major_ticks = [v for v in major_ticks if lo - 1e-7 <= v <= hi + 1e-7]
+
+    m0 = math.ceil((lo - eps) / minor_step)
+    m1 = math.floor((hi + eps) / minor_step)
+    major_set = {round(v / minor_step) for v in major_ticks}
+    minor_ticks = [
+        round(k * minor_step, 6)
+        for k in range(m0, m1 + 1)
+        if k not in major_set and (lo - 1e-7 <= k * minor_step <= hi + 1e-7)
+    ]
+    return major_step, minor_step, major_ticks, minor_ticks
+
+
+def detect_plot_peaks(
+    two_theta: np.ndarray,
+    intensity: np.ndarray,
+    x_lo: float,
+    x_hi: float,
+    *,
+    max_peaks: int = 3,
+    min_sep_deg: float = 0.25,
+    min_prominence_frac: float = 0.06,
+) -> list[tuple[float, float]]:
+    """Detect significant local diffraction peaks inside [x_lo, x_hi] sorted by net height."""
+    t_all = np.asarray(two_theta, dtype=np.float64)
+    v_all = np.asarray(intensity, dtype=np.float64)
+    mask = (t_all >= float(x_lo)) & (t_all <= float(x_hi))
+    if int(mask.sum()) < 3 or max_peaks <= 0:
+        return []
+
+    t = t_all[mask]
+    v = v_all[mask]
+    span = max(float(t[-1] - t[0]), 1e-6)
+
+    if span <= 12.0:
+        edge_n = max(2, len(t) // 8)
+        b_lo = float(np.percentile(v[:edge_n], 20))
+        b_hi = float(np.percentile(v[-edge_n:], 20))
+        baseline = np.linspace(b_lo, b_hi, len(t))
+        baseline = np.minimum(baseline, np.percentile(v, 30))
+    else:
+        n_blocks = max(2, min(40, int(round(span / 4.0))))
+        edges = np.linspace(0, len(t), n_blocks + 1, dtype=int)
+        bx: list[float] = []
+        by: list[float] = []
+        for i0, i1 in zip(edges[:-1], edges[1:]):
+            if i1 <= i0:
+                continue
+            bx.append(float(0.5 * (t[i0] + t[i1 - 1])))
+            by.append(float(np.percentile(v[i0:i1], 10)))
+        baseline = np.interp(t, bx, by) if len(bx) >= 2 else np.full_like(v, float(np.min(v)))
+
+    net = np.maximum(v - baseline, 0.0)
+    net_max = float(np.max(net))
+    if net_max <= 0.0:
+        return []
+
+    smooth = net.copy()
+    if len(net) >= 3:
+        smooth[1:-1] = 0.25 * net[:-2] + 0.5 * net[1:-1] + 0.25 * net[2:]
+
+    is_max = np.zeros(len(t), dtype=bool)
+    is_max[1:-1] = (
+        (smooth[1:-1] >= smooth[:-2])
+        & (smooth[1:-1] >= smooth[2:])
+        & (smooth[1:-1] > 0.0)
+    )
+    cand_indices = np.flatnonzero(is_max)
+    if len(cand_indices) == 0:
+        idx_max = int(np.argmax(net))
+        return [(float(t[idx_max]), float(v[idx_max]))]
+
+    refine_r = min(0.15, max(0.05, 0.03 * span))
+    prom_r = min(3.0, max(0.8, 0.45 * span))
+    refined: list[int] = []
+    seen: set[int] = set()
+    for raw_idx in cand_indices:
+        ct = float(t[raw_idx])
+        loc = np.flatnonzero((t >= ct - refine_r) & (t <= ct + refine_r))
+        r_idx = int(loc[int(np.argmax(v[loc]))]) if len(loc) else int(raw_idx)
+        if r_idx not in seen:
+            seen.add(r_idx)
+            refined.append(r_idx)
+
+    scored: list[tuple[float, int]] = []
+    for idx in refined:
+        if net[idx] < 0.08 * net_max:
+            continue
+        pt = float(t[idx])
+        l_mask = (t >= pt - prom_r) & (t < pt)
+        r_mask = (t > pt) & (t <= pt + prom_r)
+        l_min = float(np.min(net[l_mask])) if l_mask.any() else float(net[idx])
+        r_min = float(np.min(net[r_mask])) if r_mask.any() else float(net[idx])
+        near_edge = (pt - float(t[0]) < 0.25) or (float(t[-1]) - pt < 0.25)
+        ref_valley = min(l_min, r_min) if near_edge else max(l_min, r_min)
+        prom = float(net[idx] - ref_valley)
+        if prom >= min_prominence_frac * net_max:
+            scored.append((float(net[idx]), idx))
+
+    if not scored:
+        idx_max = int(np.argmax(net))
+        return [(float(t[idx_max]), float(v[idx_max]))]
+
+    scored.sort(key=lambda item: item[0], reverse=True)
+    chosen: list[tuple[float, float]] = []
+    for _, idx in scored:
+        pk_t = float(t[idx])
+        pk_v = float(v[idx])
+        if all(abs(pk_t - prev_t) >= min_sep_deg for prev_t, _ in chosen):
+            chosen.append((pk_t, pk_v))
+            if len(chosen) >= max_peaks:
+                break
+    return chosen
 
 
 def slice_zoom_window(

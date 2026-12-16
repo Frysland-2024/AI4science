@@ -200,5 +200,26 @@ The old freeze is archived.
         self.assertTrue(any("deployment_config_sha256" in x for x in problems))
         self.assertTrue(any("artifact_hashes.json mismatch for sh.pt" in x for x in problems))
 
+    def test_superseded_piezoai_metrics_fail(self):
+        self.put("README.md", "RRUFF-Cu1011. Category I: 132/135 (97.78%); old 130/135 (96.30%).\n")
+        problems = self.issues()
+        self.assertTrue(any("132/135" in x for x in problems))
+        self.assertTrue(any("97.78%" in x for x in problems))
+        self.assertTrue(any("130/135" in x for x in problems))
+
+    def test_piezoai_authoritative_metrics_alignment(self):
+        ok_summary = "129/133 (96.99%) Cat I; Cat II MPB 4/5, PPT 2/2, Impurity 11/16 (68.75%).\n"
+        self.put("README.md", "RRUFF-Cu1011.\n" + ok_summary)
+        self.put(
+            "docs/CURRENT_STATE.md",
+            "2026-11-09: 没有启动 HPO。\n"
+            "**Decision: RRUFF-Cu1011 is the official prospective PRIMARY seven-system real-domain benchmark**.\n"
+            + ok_summary,
+        )
+        self.put("deployments/PiezoAI_v1.0.0/ACCEPTANCE.md", ok_summary)
+        self.assertEqual(self.issues(), [])
+        self.put("deployments/PiezoAI_v1.0.0/ACCEPTANCE.md", "129/133 (96.99%) only.\n")
+        self.assertTrue(any("missing authoritative PiezoAI lineage-CV metric" in x for x in self.issues()))
+
 if __name__ == "__main__":
     unittest.main()
