@@ -90,4 +90,4 @@ The current `forward_ab` entrypoint is intentionally **blocked**: this source tr
 
 `forward_speed_benchmark` performs actual CUDA float32 matrix multiplication and reports device, VRAM, and throughput. It does not train a scientific model. If CUDA or PyTorch is unavailable or free VRAM is below the preset threshold, it publishes a blocked result instead of substituting a CPU number.
 
-No approval label is added automatically. See [Windows setup](WINDOWS_SETUP.md) for the scheduler re-registration step. CPU-only bridge tests: `python -m unittest discover -s research_bridge/tests -v`.
+No approval label is added automatically. The retired Windows setup and scheduler scripts have been removed from the active tree and remain recoverable from Git history if ever needed.
