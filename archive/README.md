@@ -19,7 +19,7 @@ This index preserves scientific provenance and organizes historical modules and 
 - **`archive/research_bridge/`** — Superseded remote worker/bridge prototype ([README](research_bridge/README.md)).
 - **`archive/pxrd_autolab/`** — Historical autonomous pilot scaffolding ([README](pxrd_autolab/README.md)).
 - **`archive/server_migration/`** — Historical V11 server migration, prefetch, and HPO pipeline (V11 CI retired; frozen gradient evidence preserved; [README](server_migration/README.md)).
-- **`archive/gen4_3_intake/`** — Historical GEN4.3 public-CIF candidate intake and occupancy QA scripts (no GEN4.3 campaign planned).
+- **GEN4.3 intake (historical)** — See the [historical data protocol](../docs/archive/GEN4_3_DATA_PROTOCOL.md). Its dated script paths are provenance, not a current execution entry point.
 - **PAW module archive (local, not distributed)** — Discontinued auxiliary XRD anomaly-warning module; historical assets and negative results retained locally.
 - **Removed presentation & handoff bloat** — Historical 2026-10-23 `docs/showcase/` binaries and one-off Oct 2026 Codex handoff notes remain recoverable from Git history if ever needed.
 
