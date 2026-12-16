@@ -5,7 +5,7 @@
 **汇报边界修订：** 2026-09-13  
 **对外成果表达修订：** 2026-12-02
 
-**2026-12-04 scope clarification:** All presently reported V9 results and supplements are Phase 1 interim evidence, not sufficient for a standalone paper. Potential scientific value of the observed gains does not imply manuscript readiness. Only completion and review of Phase 2 (V10-V11) results establishes the complete research contribution for paper writing. See [current state](CURRENT_STATE.md).
+**2026-12-04 scope clarification:** All presently reported V9 results and supplements are Phase 1 interim evidence, not sufficient for a standalone paper. Potential scientific value of the observed gains does not imply manuscript readiness. Only completion and review of Phase 2 (V10-V11) results establishes the complete research contribution for paper writing. See [current state](../CURRENT_STATE.md).
 
 ## 1. 总原则
 
@@ -44,7 +44,7 @@ Tier C / D 只有在审稿人、读者或内部核查**明确询问统计审计�
 | 模拟域母结构预算补充实验 | 单因素 OOD Macro-F1；10/25/50/100% 独立训练母结构 | 12.99% / 9.96% / 7.18% / 8.35% | **9.62%（约 10%）** |
 | RRUFF-301 真实域历史 few-shot | locked-test Accuracy；每类 1/2/5 个标注样本 | 12.85% / 15.65% / 15.86% | **14.79%（约 15%）** |
 
-数据来源：[母结构预算原始结果 JSON](../xrd_robustness/reports/parent_budget_efficiency/results.json)、[RRUFF-301 few-shot 原始结果 JSON](../xrd_robustness/reports/rruff301_fewshot_results.json)。两个百分比是不同指标、不同任务的预算等权平均，不能合并为一个总提升。
+数据来源：[母结构预算原始结果 JSON](../../xrd_robustness/reports/parent_budget_efficiency/results.json)、[RRUFF-301 few-shot 原始结果 JSON](../../xrd_robustness/reports/rruff301_fewshot_results.json)。两个百分比是不同指标、不同任务的预算等权平均，不能合并为一个总提升。
 
 推荐简洁英文表述：
 

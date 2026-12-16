@@ -8,7 +8,7 @@
 
 ## Reference presentation style (user selection)
 
-![Dark-table recreation based on AlphaDiffract Table 1](assets/alpha_diffract_2026_table1_style_reference.svg)
+![Dark-table recreation based on AlphaDiffract Table 1](../assets/alpha_diffract_2026_table1_style_reference.svg)
 
 The figure is a **readable SVG recreation of the user's screenshot**, not the source paper's native artwork or a direct export of the screenshot. **Figure source:** Andrejevic et al., *AlphaDiffract* (2026), Table 1, [arXiv 2603.23367v1](https://arxiv.org/html/2603.23367v1). Dark charcoal background, white concise text, light horizontal rules, clear model/variant columns, bold only the notable numerical entries. For future supervisor slides, *replace dataset columns with RRUFF-focused columns unless multiple domains are actually evaluated*. Preserve citations and paper/model variant/source protocol footnotes. Never combine simulated and real Accuracies without indicating the dataset.
 

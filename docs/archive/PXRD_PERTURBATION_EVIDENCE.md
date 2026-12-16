@@ -4,7 +4,7 @@
 
 当前最终实验使用的权威配置是：
 
-- [`../xrd_robustness/configs/simulation.method_transfer.frozen.json`](../xrd_robustness/configs/simulation.method_transfer.frozen.json)
+- [`../xrd_robustness/configs/simulation.method_transfer.frozen.json`](../../xrd_robustness/configs/simulation.method_transfer.frozen.json)
 
 ## 1. 当前冻结的五类扰动
 
@@ -71,7 +71,7 @@
 
 当前结果与当前参数仍分别以：
 
-- [`../xrd_robustness/reports/RESULTS.md`](../xrd_robustness/reports/RESULTS.md)
-- [`../xrd_robustness/configs/simulation.method_transfer.frozen.json`](../xrd_robustness/configs/simulation.method_transfer.frozen.json)
+- [`../xrd_robustness/reports/RESULTS.md`](../../xrd_robustness/reports/RESULTS.md)
+- [`../xrd_robustness/configs/simulation.method_transfer.frozen.json`](../../xrd_robustness/configs/simulation.method_transfer.frozen.json)
 
 为准。

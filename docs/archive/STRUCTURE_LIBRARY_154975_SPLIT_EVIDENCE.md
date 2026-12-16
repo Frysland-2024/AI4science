@@ -55,8 +55,8 @@ Git tracks this evidence record and its checksums; the large compressed structur
 
 ## Implementation and related project records
 
-- Split implementation: [`structure_split.py`](../xrd_robustness/src/xrd_robustness/structure_split.py)
-- Current project status: [`CURRENT_STATE.md`](CURRENT_STATE.md)
-- Decision history: [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md)
+- Split implementation: [`structure_split.py`](../../xrd_robustness/src/xrd_robustness/structure_split.py)
+- Current project status: [`CURRENT_STATE.md`](../CURRENT_STATE.md)
+- Decision history: [`PROJECT_HISTORY.md`](../PROJECT_HISTORY.md)
 - External delivery readme: `<external_data_root>\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103\README.md`
 - External machine-readable integrity record: `<external_data_root>\pxrd_scale_sources_20261103\processed\merged_154975_parent_split_20261103\delivery_validation.json`

@@ -30,7 +30,7 @@
 ### 1.2 权威证据入口
 
 - [`PXRD_PERTURBATION_EVIDENCE.md`](PXRD_PERTURBATION_EVIDENCE.md)：当前显式的五类扰动证据索引；
-- [`../xrd_robustness/configs/simulation.method_transfer.frozen.json`](../xrd_robustness/configs/simulation.method_transfer.frozen.json)：当前最终冻结配置；
+- [`../xrd_robustness/configs/simulation.method_transfer.frozen.json`](../../xrd_robustness/configs/simulation.method_transfer.frozen.json)：当前最终冻结配置；
 - 历史详细 evidence table 与参数映射仍可由 `PXRD_PERTURBATION_EVIDENCE.md` 追溯。
 
 ### 1.3 当前可直接使用的写作口径
@@ -60,8 +60,8 @@
 
 权威报告：
 
-- [`../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.md`](../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.md)
-- [`../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.json`](../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.json)
+- [`../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.md`](../../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.md)
+- [`../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.json`](../../xrd_robustness/reports/RRUFF301_COMPOSITION_AUDIT.json)
 
 核心结果：
 

@@ -124,5 +124,5 @@ Avoid `database speed`, `training converges faster`, `requires fewer labels`, or
 
 - Original scope and nested 10/25/50/100% budget, same-step/same-view design, and possible learning-curve left-shift were discussed in the project conversation (July 2026 idea; reconsidered September 2026). This document records that plan in the current public repository; it is **not a claim that these runs were already executed**.
 - Current framing: [PXRD_SUPERVISION_FRAMING.md](PXRD_SUPERVISION_FRAMING.md).
-- Current main results: [../xrd_robustness/reports/RESULTS.md](../xrd_robustness/reports/RESULTS.md).
+- Current main results: [../xrd_robustness/reports/RESULTS.md](../../xrd_robustness/reports/RESULTS.md).
 - Code and training-contract starting points: `../xrd_robustness/src/xrd_robustness/training/runner.py`, `../xrd_robustness/configs/experiment.public.json`.

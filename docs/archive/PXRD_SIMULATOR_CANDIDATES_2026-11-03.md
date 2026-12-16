@@ -71,4 +71,4 @@ Use a **source-to-feature comparison** internally for SimXRD/Pysimxrd, GSAS-II, 
 
 **Integrity constraints:** old splits, checkpoints, test sets and frozen results stay unchanged. Do not select model hyperparameters against the old RRUFF locked test. The 2026-10-26 thesis closure remains a valid historical decision, but the **new 2026-11-03 restart supersedes its "no new research" execution status**.
 
-Related: [current state](CURRENT_STATE.md), [project history](PROJECT_HISTORY.md), [October 23 plan](PXRD_SCALEUP_SIMULATOR_AND_TUNING_PLAN_20261023.md).
+Related: [current state](../CURRENT_STATE.md), [project history](../PROJECT_HISTORY.md), [October 23 plan](PXRD_SCALEUP_SIMULATOR_AND_TUNING_PLAN_20261023.md).

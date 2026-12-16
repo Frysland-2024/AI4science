@@ -101,7 +101,7 @@ Dan Hendrycks et al., [*AugMix: A Simple Data Processing Method to Improve Robus
 
 [*Towards calibration-invariant spectroscopy using deep learning*](https://doi.org/10.1038/s41598-019-38482-1)。
 
-**2026-11-26 本人确认的 EELS／Raman 回忆纠正：** 此前记成 Raman 的早期光谱测量不变性论文实际为上述 EELS 研究。该文提供科学光谱测量不变性的思想参考；AugMix 是 JS 一致性的直接灵感来源。五月确有 Raman 等光谱 ML 讨论，但不另立未经确认的 Raman 论文。此条关闭 [PROJECT_HISTORY.md](PROJECT_HISTORY.md) 早期研究史中的 Raman 待考线索，并覆盖其旧待核表述。仅纠正历史文献来源，不改变现行方法、冻结结果或执行状态。
+**2026-11-26 本人确认的 EELS／Raman 回忆纠正：** 此前记成 Raman 的早期光谱测量不变性论文实际为上述 EELS 研究。该文提供科学光谱测量不变性的思想参考；AugMix 是 JS 一致性的直接灵感来源。五月确有 Raman 等光谱 ML 讨论，但不另立未经确认的 Raman 论文。此条关闭 [PROJECT_HISTORY.md](../PROJECT_HISTORY.md) 早期研究史中的 Raman 待考线索，并覆盖其旧待核表述。仅纠正历史文献来源，不改变现行方法、冻结结果或执行状态。
 
 ### 其他 supporting literature
 
