@@ -10,7 +10,7 @@ Crystal-system identification from powder X-ray diffraction (PXRD) patterns via 
 |---|---|---|
 | **Phase 1 (V9)** | **COMPLETE / FROZEN** — Controlled Dynamic JS vs matched Dynamic ERM (+5.46 pp Simulated OOD Macro-F1; RRUFF-301 few-shot gains) | [RESULTS.md](xrd_robustness/reports/RESULTS.md) · [Supervision Framing](docs/archive/PXRD_SUPERVISION_FRAMING.md) |
 | **GEN3 → GEN4 / GEN4.2 V3.1** | **FROZEN PHASE-FINAL BASELINE** — 154,975-parent Cu Kα simulator, multi-task supervision, broadening & March–Dollase audits closed | [GEN4.2 Final Freeze](docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) · [Closure Audit](docs/GEN4_2_CLOSURE_AUDIT_20261213.md) |
-| **PiezoAI v1.0.0** | **LOCAL RESEARCH PREVIEW** — Frozen GEN4 V3.1 encoder + 4-class (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) linear head; multi-format parsing (`.rasx/.raw/.ras`/text), `{111}/{200}` zoom, batch export, Plan D dual-trigger review (`H > 1.068` OR `[20°, 80°]` sidehead `S > 0.431`, with pure-entropy fallback); PAW retired | [Deployment Pointer](docs/state/piezoai_current.json) · [ACCEPTANCE.md](deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) |
+| **PiezoAI v1.0.0** | **LOCAL RESEARCH PREVIEW** — Standalone PySide6 desktop GUI, CLI, and ONNX Runtime CPU backend (`model_bundle.json`): frozen GEN4 V3.1 encoder with default `piezo` 4-class linear head (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) + optional `general` 7-class inorganic crystal head; multi-format parsing (`.rasx/.raw/.ras`/text), `{111}/{200}` zoom, batch export, Plan D dual-trigger review (`H > 1.068` OR `[20°, 80°]` sidehead `S > 0.431`, with pure-entropy fallback); PAW retired | [Deployment Pointer](docs/state/piezoai_current.json) · [ACCEPTANCE.md](deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) · [README_DEPLOY.md](deployments/PiezoAI_v1.0.0/README_DEPLOY.md) |
 
 ### PiezoAI v1.0.0 anonymous aggregate metrics (strict 19-group lineage-held-out CV)
 
@@ -55,7 +55,7 @@ The schema-4 generated block above records the retired V10–V11 campaign. Curre
 - `docs/` — Active status, freeze decisions, design principles, and reproducibility policy ([Guide](docs/README.md) · [Current State](docs/CURRENT_STATE.md) · [Data Policy](docs/DATA_AND_REPRODUCIBILITY.md))
 - `docs/state/` — Machine-readable deployment and direction state JSONs
 - `scripts/` & `tests/` — Documentation sync/consistency checks, public-report preflight, task runner, and unit tests
-- `archive/` & `docs/archive/` — Historical modules (`xrd_inversion`, `xrd_pre_refinement`, `research_bridge`, `pxrd_autolab`, `server_migration`, `gen4_3_intake`) and archived protocols/audits ([Archive Guide](archive/README.md) · [Project History](docs/PROJECT_HISTORY.md))
+- `archive/` & `docs/archive/` — Historical modules (`xrd_inversion`, `xrd_pre_refinement`, `research_bridge`, `pxrd_autolab`, `server_migration`) and archived protocols/audits ([Archive Guide](archive/README.md) · [Project History](docs/PROJECT_HISTORY.md))
 
 ## Quick verification (fresh clone)
 

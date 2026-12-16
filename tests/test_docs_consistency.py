@@ -1,5 +1,6 @@
 """Tests: the guard catches explicit contradictions and ignores archives."""
 from __future__ import annotations
+import hashlib
 import importlib.util
 import json
 import tempfile
@@ -220,6 +221,62 @@ The old freeze is archived.
         self.assertEqual(self.issues(), [])
         self.put("deployments/PiezoAI_v1.0.0/ACCEPTANCE.md", "129/133 (96.99%) only.\n")
         self.assertTrue(any("missing authoritative PiezoAI lineage-CV metric" in x for x in self.issues()))
+
+    def test_piezoai_model_bundle_and_entrypoint_checks(self):
+        cfg_text = (
+            json.dumps(
+                {
+                    "encoder_path": "enc.pt",
+                    "encoder_sha256": "a" * 64,
+                    "head_path": "head.npz",
+                    "head_sha256": "b" * 64,
+                    "optional_sidehead_path": "sh.pt",
+                    "optional_sidehead_sha256": "c" * 64,
+                    "entropy_default_threshold": 1.068,
+                    "optional_sidehead_default_threshold": 0.431,
+                },
+                indent=2,
+            )
+            + "\n"
+        )
+        self.put("deployments/PiezoAI_v1.0.0/deployment.json", cfg_text)
+        cfg_sha = hashlib.sha256(cfg_text.encode("utf-8")).hexdigest()
+        self.put(
+            "docs/state/piezoai_current.json",
+            json.dumps(
+                {
+                    "deployment_config": "deployments/PiezoAI_v1.0.0/deployment.json",
+                    "deployment_config_sha256": cfg_sha,
+                    "encoder_sha256": "a" * 64,
+                    "head_sha256": "b" * 64,
+                    "optional_sidehead_path": "sh.pt",
+                    "optional_sidehead_sha256": "c" * 64,
+                    "entrypoint": "deployments/PiezoAI_v1.0.0/missing_gui.py",
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+        self.put(
+            "deployments/PiezoAI_v1.0.0/models/model_bundle.json",
+            json.dumps(
+                {
+                    "default_entropy_threshold": 1.068,
+                    "default_sidehead_threshold": 0.999,
+                    "artifacts": {
+                        "head_npz": {"sha256": "f" * 64},
+                        "encoder_pt": {"sha256": "a" * 64},
+                        "sidehead_pt": {"sha256": "c" * 64},
+                    },
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+        problems = self.issues()
+        self.assertTrue(any("missing entrypoint" in x for x in problems))
+        self.assertTrue(any("head_npz.sha256" in x for x in problems))
+        self.assertTrue(any("default_sidehead_threshold" in x for x in problems))
 
 if __name__ == "__main__":
     unittest.main()

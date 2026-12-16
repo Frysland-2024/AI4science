@@ -203,6 +203,33 @@ def _check_piezoai_metadata(root: Path) -> list[str]:
                     errs.append(
                         f"artifact_hashes.json mismatch for {cfg[p_key]} vs deployment.json"
                     )
+
+    entry_rel = pointer.get("entrypoint")
+    if entry_rel and not (root / entry_rel).is_file():
+        errs.append(f"docs/state/piezoai_current.json: missing entrypoint {entry_rel}")
+
+    bundle_path = cfg_path.parent / "models" / "model_bundle.json"
+    if bundle_path.is_file():
+        bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+        artifacts = bundle.get("artifacts", {})
+        for bundle_key, cfg_key in (
+            ("head_npz", "head_sha256"),
+            ("encoder_pt", "encoder_sha256"),
+            ("sidehead_pt", "optional_sidehead_sha256"),
+        ):
+            if bundle_key in artifacts and cfg_key in cfg:
+                if artifacts[bundle_key].get("sha256") != cfg[cfg_key]:
+                    errs.append(
+                        f"models/model_bundle.json mismatch for {bundle_key}.sha256 vs deployment.json:{cfg_key}"
+                    )
+        for bundle_t, cfg_t in (
+            ("default_entropy_threshold", "entropy_default_threshold"),
+            ("default_sidehead_threshold", "optional_sidehead_default_threshold"),
+        ):
+            if bundle_t in bundle and cfg_t in cfg and bundle[bundle_t] != cfg[cfg_t]:
+                errs.append(
+                    f"models/model_bundle.json mismatch for {bundle_t} vs deployment.json:{cfg_t}"
+                )
     return errs
 
 

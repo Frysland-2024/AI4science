@@ -3,11 +3,12 @@
 **Start here for current research, not with the chronological archive.**
 
 ## Active project
-- [PiezoAI current deployment](state/piezoai_current.json) — authoritative four-system v1.0.0 pointer; historical three-system records are superseded.
+- [Current state](CURRENT_STATE.md) — authoritative scientific status, frozen baselines, and execution boundaries.
+- [GEN4.2 final freeze decision](GEN4_2_FINAL_FREEZE_DECISION_20261213.md) & [closure audit](GEN4_2_CLOSURE_AUDIT_20261213.md) — frozen phase-final baseline and broadening / March–Dollase audit records.
+- [PiezoAI current deployment](state/piezoai_current.json) · [acceptance](../deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) · [deployment guide](../deployments/PiezoAI_v1.0.0/README_DEPLOY.md) — standalone PySide6 GUI/CLI/ONNX v1.0.0 research preview; historical three-system records are superseded.
 - [PiezoAI measurement-adaptive design principle](PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md) — owner-confirmed principle for adapting to real laboratory measurement conditions.
-- [Current state](CURRENT_STATE.md) — authoritative scientific status and execution boundaries.
 - [Archived 380-only paired machine plan](../archive/server_migration/phase2_paired_plan.json) — read-only historical record (380-epoch JS campaign terminated on 2026-12-07 pending JS redesign).
-- [Historical V11 HPO plan](archive/PXRD_154975_CLOUD_HPO_EXECUTION_PLAN_20261103.md) — technical reference.
+- [Historical V11 HPO plan](archive/PXRD_154975_CLOUD_HPO_EXECUTION_PLAN_20261103.md) — historical technical reference.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
 **Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
