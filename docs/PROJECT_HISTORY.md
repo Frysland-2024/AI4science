@@ -1,5 +1,18 @@
 # Project History — Public Research Timeline
 
+## 2026-12-17: Close the ABO3 simulated knowledge-coverage follow-up
+
+The follow-up tested whether simulated coverage of related or matching structures
+helps the existing four-class PXRD head identify spectra from measured projects
+excluded from adaptation. Structural overlap was intentional; held-out measured
+spectra remained excluded, and the frozen simulator was not fitted to them.
+The expanded, quality-screened simulation pool did not improve the primary
+lineage- or project-held-out comparisons. A matched weaker-regularization
+sensitivity check recovered cases in one project, without a net gain on the other
+projects and with reduced performance on the separate boundary and impurity set.
+This supports a limited transfer signal, not dependable wider experimental coverage.
+No candidate was promoted; PiezoAI v1.0.0 and the evaluation protocols stay frozen.
+
 ## 2026-12-17: Close the bounded ABO3 simulation-augmentation check
 
 A paired diagnostic kept the encoder frozen and compared measured-only
