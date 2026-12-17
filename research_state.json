@@ -18,8 +18,8 @@
   },
   "phase1_status": "COMPLETE",
   "phase1_results": "FROZEN",
-  "phase2_status": "INCOMPLETE",
-  "manuscript_status": "BLOCKED_PENDING_PHASE2",
+  "phase2_status": "TERMINATED",
+  "manuscript_status": "NOT_APPLICABLE",
   "real_domain_roles": {
     "primary": "InformedXRD",
     "experimental_local": "CNRS-461",

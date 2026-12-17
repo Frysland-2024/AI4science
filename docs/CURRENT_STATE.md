@@ -6,15 +6,16 @@
 
 Raw laboratory measurements, spectrum-level results, sample/process records, model weights, local filesystem paths, and unapproved derived findings remain local. Public documentation covers only methods, software, frozen public benchmarks, and explicitly authorized anonymous aggregates.
 
-## 2. Active baseline & deployment state (2026-12-15)
+## 2. Frozen baseline, terminated campaigns & deployment state (2026-12-17)
 
 | Track | State | Boundary & authoritative reference |
 |---|---|---|
-| **GEN4.2 V3.1** | **FROZEN PHASE-FINAL BASELINE** (2026-12-13) | 154,975-parent Cu Kα simulator; multi-task backbone frozen. Broadening & March–Dollase audits closed; P2/P3 did not meet promotion gate; no dedicated MD repair retraining planned. See [GEN4_2_FINAL_FREEZE_DECISION_20261213.md](GEN4_2_FINAL_FREEZE_DECISION_20261213.md). |
+| **GEN4.2 V3.1** | **TERMINATED DEVELOPMENT / FROZEN BASELINE RETAINED** (2026-12-17) | 154,975-parent Cu Kα simulator; multi-task backbone frozen. Broadening & March–Dollase audits closed; P2/P3 did not meet promotion gate; no dedicated MD repair retraining authorized. See [GEN4_2_FINAL_FREEZE_DECISION_20261213.md](GEN4_2_FINAL_FREEZE_DECISION_20261213.md). |
 | **PiezoAI v1.0.0** | **DEPLOYED LOCAL RESEARCH PREVIEW** | Standalone PySide6 desktop GUI, CLI, and ONNX Runtime CPU backend (`model_bundle.json`): frozen GEN4 V3.1 encoder with default `piezo` 4-class linear head (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) + optional `general` 7-class inorganic crystal mode (`gen4_general7_head.onnx`, review alerts disabled). Supports `.rasx/.raw/.ras`/text parsing, `{111}/{200}` local zoom, batch CSV/XLSX export, and Plan D dual-trigger review (`H > 1.068` OR `[20°, 80°]` sidehead `S > 0.431`, with seamless pure-entropy fallback). See [piezoai_current.json](state/piezoai_current.json), [ACCEPTANCE.md](../deployments/PiezoAI_v1.0.0/ACCEPTANCE.md), and [README_DEPLOY.md](../deployments/PiezoAI_v1.0.0/README_DEPLOY.md). |
 | **PAW module** | **DISCONTINUED / ARCHIVED** (2026-12-13) | Retired and not integrated into PiezoAI. Historical prototypes remain local-only archives. |
-| **GEN3** | **SEMI-RETIRED** (2026-12-13) | Historical reference only; completed epoch-50 checkpoint frozen. See [GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md](archive/GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md). |
-| **GEN4.3 (domain-specific)** | **NO ACTIVE CAMPAIGN** | Domain-priority direction and v2 candidate-admission protocol recorded for provenance only ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [GEN4_3_DATA_PROTOCOL.md](archive/GEN4_3_DATA_PROTOCOL.md)); no formal split, training, or scoring authorized. |
+| **GEN3** | **TERMINATED** (2026-12-17) | Historical reference only; completed epoch-50 checkpoint frozen. See [GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md](archive/GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md). |
+| **GEN4.1** | **TERMINATED** (2026-12-17) | Prior deferred plan is closed; historical artifacts retained. |
+| **GEN4.3 (domain-specific)** | **TERMINATED** (2026-12-17) | Domain-priority direction and v2 candidate-admission protocol recorded for provenance only ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [GEN4_3_DATA_PROTOCOL.md](archive/GEN4_3_DATA_PROTOCOL.md)); no formal split, training, or scoring authorized. |
 | **Ceramic-XRD case study** | **CLOSED / HANDED OFF** (2026-12-01) | Generic closure record only ([EXTERNAL_CERAMIC_XRD_COLLABORATION.md](EXTERNAL_CERAMIC_XRD_COLLABORATION.md)). Separate archived case-study track, distinct from the host laboratory's internal PIEZO powder-XRD cohort retained locally for PiezoAI. Working materials remain outside this repository. |
 
 ### PiezoAI v1.0.0 unified evaluation口径 (anonymous strict 19-group lineage-held-out CV)
@@ -34,9 +35,9 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 ## 4. Legacy V10–V11 status record (auto-synced)
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Historical V9/V10-V11 record (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **TERMINATED**; execution: **TERMINATED**. Legacy manuscript gate: **NOT_APPLICABLE**.
 
-- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
+- V9 evidence is frozen. V10-V11 ended without completing all planned stages; no Phase 2 completion obligation or manuscript gate remains. Current publication readiness requires independent assessment.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_TERMINATED.
 - Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
 - **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
@@ -44,9 +45,9 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-## Phase 2 current plan: paired JS/ERM, 380 total cap (execution DEFERRED)
+## Historical Phase 2 plan: paired JS/ERM, 380 total cap (TERMINATED)
 
-**Historical, terminated 2026-12-07.** This heading is retained as a stable link anchor; the 380-epoch cap is inactive. The partial V11 campaign consumed 19.93 active GPU hours (4×2 HPO-Lite PASS selecting `A0 / λ=12`; paired training stopped at ERM epoch 60 / JS epoch 70) and was terminated rather than paused. Standalone epoch-85 V11 ERM external evaluations and 2026-12-07 forensic audits remain preserved as historical evidence:
+**Historical, terminated 2026-12-07.** The 380-epoch cap is inactive. The partial V11 campaign consumed 19.93 active GPU hours (4×2 HPO-Lite PASS selecting `A0 / λ=12`; paired training stopped at ERM epoch 60 / JS epoch 70) and was terminated rather than paused. Standalone epoch-85 V11 ERM external evaluations and 2026-12-07 forensic audits remain preserved as historical evidence:
 
 - [Termination record in PROJECT_HISTORY.md](PROJECT_HISTORY.md#2026-12-07-termination-of-v11-380-epoch-js-campaign-for-full-js-redesign)
 - [Archived 380-epoch machine plan](../archive/server_migration/phase2_paired_plan.json)

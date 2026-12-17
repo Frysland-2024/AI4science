@@ -29,8 +29,8 @@ def load(root):
     for key, allowed in {
         "phase1_status": {"COMPLETE"},
         "phase1_results": {"FROZEN"},
-        "phase2_status": {"INCOMPLETE", "COMPLETE"},
-        "manuscript_status": {"BLOCKED_PENDING_PHASE2", "READY_FOR_WRITING"},
+        "phase2_status": {"INCOMPLETE", "COMPLETE", "TERMINATED"},
+        "manuscript_status": {"BLOCKED_PENDING_PHASE2", "READY_FOR_WRITING", "NOT_APPLICABLE"},
         "execution": {"DEFERRED", "ACTIVE", "PAUSED", "TERMINATED"},
         "local_preflight": {"PASS", "NOT_RUN", "FAIL"},
         "issue61": {"CLOSED_LOCAL_SCOPE", "OPEN"},
@@ -68,7 +68,9 @@ def load(root):
         raise ValueError("invalid stage status")
     if s["phase2_status"] == "COMPLETE" and (any(v != "PASS" for v in s["stages"].values()) or s["execution"] != "DEFERRED"):
         raise ValueError("Phase 2 completion requires all execution gates PASS and no active execution")
-    if (s["phase2_status"] == "COMPLETE") != (s["manuscript_status"] == "READY_FOR_WRITING"):
+    if (s["phase2_status"] == "TERMINATED") != (s["execution"] == "TERMINATED") or (s["phase2_status"] == "TERMINATED") != (s["manuscript_status"] == "NOT_APPLICABLE"):
+        raise ValueError("Terminated legacy campaign requires terminated execution and non-applicable manuscript gate")
+    if s["phase2_status"] != "TERMINATED" and (s["phase2_status"] == "COMPLETE") != (s["manuscript_status"] == "READY_FOR_WRITING"):
         raise ValueError("Manuscript readiness requires completed Phase 2")
     if s["execution"] != "ACTIVE" and "RUNNING" in s["stages"].values():
         raise ValueError("inactive execution cannot contain running stages")
@@ -98,8 +100,11 @@ def render(s):
                      + "- **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain." + chr(10))
     else:
         benchmark = f"- Prospective benchmark: **{s['benchmark']}**." + chr(10)
-    return (f"**Research status ({s['date']}):** {s['direction']}. Phase 1 (through V9): **{s['phase1_status']}**; Phase 1 evidence: **{s['phase1_results']}**. Phase 2 (V10-V11): **{s['phase2_status']}**; execution: **{s['execution']}**. Manuscript status: **{s['manuscript_status']}**.\n\n"
-            "- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.\n"
+    terminated = s["phase2_status"] == "TERMINATED"
+    scope = "Historical V9/V10-V11 record" if terminated else "Research status"
+    narrative = ("- V9 evidence is frozen. V10-V11 ended without completing all planned stages; no Phase 2 completion obligation or manuscript gate remains. Current publication readiness requires independent assessment." if terminated else "- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.")
+    return (f"**{scope} ({s['date']}):** {s['direction']}. Phase 1 (through V9): **{s['phase1_status']}**; Phase 1 evidence: **{s['phase1_results']}**. Phase 2 (V10-V11): **{s['phase2_status']}**; execution: **{s['execution']}**. Legacy manuscript gate: **{s['manuscript_status']}**.\n\n"
+            f"{narrative}\n"
             f"- Issue #61: {s['issue61']}; local preflight: {s['local_preflight']}. Issue #55: {s['issue55']}.\n"
             f"{benchmark}"
             f"- {stages}.\n"

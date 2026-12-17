@@ -9,7 +9,7 @@ Crystal-system identification from powder X-ray diffraction (PXRD) patterns via 
 | Track | Status | Reference |
 |---|---|---|
 | **Phase 1 (V9)** | **COMPLETE / FROZEN** — Controlled Dynamic JS vs matched Dynamic ERM (+5.46 pp Simulated OOD Macro-F1; RRUFF-301 few-shot gains) | [RESULTS.md](xrd_robustness/reports/RESULTS.md) · [Supervision Framing](docs/archive/PXRD_SUPERVISION_FRAMING.md) |
-| **GEN3 → GEN4 / GEN4.2 V3.1** | **FROZEN PHASE-FINAL BASELINE** — 154,975-parent Cu Kα simulator, multi-task supervision, broadening & March–Dollase audits closed | [GEN4.2 Final Freeze](docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) · [Closure Audit](docs/GEN4_2_CLOSURE_AUDIT_20261213.md) |
+| **GEN3 → GEN4 / GEN4.2 V3.1** | **DEVELOPMENT TERMINATED; FROZEN PHASE-FINAL BASELINE RETAINED** — 154,975-parent Cu Kα simulator, multi-task supervision, broadening & March–Dollase audits closed | [GEN4.2 Final Freeze](docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) · [Closure Audit](docs/GEN4_2_CLOSURE_AUDIT_20261213.md) |
 | **PiezoAI v1.0.0** | **LOCAL RESEARCH PREVIEW** — Standalone PySide6 desktop GUI, CLI, and ONNX Runtime CPU backend (`model_bundle.json`): frozen GEN4 V3.1 encoder with default `piezo` 4-class linear head (`Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) + optional `general` 7-class inorganic crystal head; multi-format parsing (`.rasx/.raw/.ras`/text), `{111}/{200}` zoom, batch export, Plan D dual-trigger review (`H > 1.068` OR `[20°, 80°]` sidehead `S > 0.431`, with pure-entropy fallback); PAW retired | [Deployment Pointer](docs/state/piezoai_current.json) · [ACCEPTANCE.md](deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) · [README_DEPLOY.md](deployments/PiezoAI_v1.0.0/README_DEPLOY.md) |
 
 ### PiezoAI v1.0.0 anonymous aggregate metrics (strict 19-group lineage-held-out CV)
@@ -36,9 +36,9 @@ See [RESULTS.md](xrd_robustness/reports/RESULTS.md), [CALIBRATION_ANALYSIS.md](x
 ## Legacy V10–V11 status record (auto-synced)
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Historical V9/V10-V11 record (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **TERMINATED**; execution: **TERMINATED**. Legacy manuscript gate: **NOT_APPLICABLE**.
 
-- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
+- V9 evidence is frozen. V10-V11 ended without completing all planned stages; no Phase 2 completion obligation or manuscript gate remains. Current publication readiness requires independent assessment.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_TERMINATED.
 - Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
 - **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
@@ -46,7 +46,7 @@ See [RESULTS.md](xrd_robustness/reports/RESULTS.md), [CALIBRATION_ANALYSIS.md](x
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-The schema-4 generated block above records the retired V10–V11 campaign. Current campaign status (2026-12-15): GEN3 semi-retired; GEN4.2 V3.1 frozen as the phase-final baseline; PiezoAI v1.0.0 deployed locally; PAW retired; no GEN4.3 campaign or new training/scoring is currently planned. See [CURRENT_STATE.md](docs/CURRENT_STATE.md).
+The schema-4 generated block above records the retired V10–V11 campaign. Current campaign status (2026-12-17): GEN3, GEN4.1, GEN4.2 and GEN4.3 terminated; GEN4.2 V3.1 retained as the frozen phase-final baseline; PiezoAI v1.0.0 deployed locally; PAW retired. No resumption or new training/scoring authorized. See [CURRENT_STATE.md](docs/CURRENT_STATE.md).
 
 ## Repository layout
 

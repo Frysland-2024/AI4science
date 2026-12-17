@@ -259,11 +259,13 @@ def inspect(root: Path) -> list[str]:
     if errors:
         return errors
     agents, state = (read(root, name) for name in SOURCES)
+    terminated = False
     try:
         if (root / 'research_state.json').exists() or 'DOCS_SYNC:BEGIN' in agents:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             from sync_docs import load, changes
             facts = load(root)
+            terminated = facts['execution'] == 'TERMINATED'
             errors.extend(f'{path}: generated status drift' for path, _, _ in changes(root))
             benchmark = facts['benchmark']
             unrun = facts['stages']['hpo'] == 'NOT_RUN' or facts['stages']['final_training'] == 'NOT_RUN'
@@ -280,7 +282,7 @@ def inspect(root: Path) -> list[str]:
             for pattern, reason in STALE_CLAIMS:
                 if re.search(pattern, line, re.I):
                     errors.append(f"{doc}:{number}: {reason}")
-            if unrun and any(pattern.search(line) for pattern in PHASE1_PAPER_CLAIMS):
+            if not terminated and unrun and any(pattern.search(line) for pattern in PHASE1_PAPER_CLAIMS):
                 errors.append(f"{doc}:{number}: Phase 1 or project completion overclaimed while Phase 2 is incomplete")
             if unrun and any(pattern.search(line) for pattern in POSITIVE_UNRUN):
                 errors.append(f"{doc}:{number}: V11 HPO/training claimed complete despite canonical unrun state")
@@ -296,6 +298,11 @@ def inspect(root: Path) -> list[str]:
                 if re.search(rf"\bfirst\s+.*#{hpo}|先.*#{hpo}.*再.*#{ready}", line, re.I):
                     errors.append(f"{doc}:{number}: issue order reversed; #{ready} must precede #{hpo}")
         errors.extend(_check_doc_links_and_paths(root, doc, content))
+    if terminated:
+        for doc in SOURCES + PUBLIC_DOCS:
+            for number, line in enumerate(read(root, doc).splitlines(), 1):
+                if re.search(r"BLOCKED_PENDING_PHASE2|Phase 2 current plan|requires Phase 2|Phase 2.*(?:execution deferred|are necessary|\*\*INCOMPLETE\*\*)", line, re.I):
+                    errors.append(f"{doc}:{number}: terminated Phase 2 presented as active obligation")
     for doc in SOURCES:
         errors.extend(_check_doc_links_and_paths(root, doc, read(root, doc)))
     for doc in OPTIONAL_ACTIVE_DOCS:

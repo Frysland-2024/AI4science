@@ -5,9 +5,9 @@
 This guide is a navigation layer—not a replacement for the frozen experiment files or result reports. The [README](../README.md) gives the shortest overview; [CURRENT_STATE.md](CURRENT_STATE.md) is authoritative on scientific status.
 
 <!-- DOCS_SYNC:BEGIN research_status -->
-**Research status (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **INCOMPLETE**; execution: **TERMINATED**. Manuscript status: **BLOCKED_PENDING_PHASE2**.
+**Historical V9/V10-V11 record (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **TERMINATED**; execution: **TERMINATED**. Legacy manuscript gate: **NOT_APPLICABLE**.
 
-- Phase 1 establishes method effectiveness and is interim evidence only, insufficient for a standalone paper. The complete research contribution requires Phase 2 scale-up, optimization and competitive real-domain evaluation.
+- V9 evidence is frozen. V10-V11 ended without completing all planned stages; no Phase 2 completion obligation or manuscript gate remains. Current publication readiness requires independent assessment.
 - Issue #61: CLOSED_LOCAL_SCOPE; local preflight: PASS. Issue #55: OPEN_TERMINATED.
 - Primary real-world benchmark: **InformedXRD** (seven-system protocol; new scoring locked).
 - **RRUFF-1036**: frozen Literature Comparison Dataset. **CNRS-461**: local experimental evaluation domain.
@@ -88,7 +88,7 @@ The **ResNet implementation is adapted from ML4pXRDs** under the [third-party no
 
 ## Current scope and historical tracks
 
-- **Active main project:** [xrd_robustness](../xrd_robustness/) — preserve Phase 1 classification comparisons; Phase 2 scale-up and competitive evaluation are necessary for the complete research contribution, with execution deferred subject to separate authorization. For active status, use [CURRENT_STATE](CURRENT_STATE.md).
+- **Active main project:** [xrd_robustness](../xrd_robustness/) — preserve Phase 1 classification comparisons; The V10-V11 campaign was terminated; no Phase 2 completion obligation remains. For active status, use [CURRENT_STATE](CURRENT_STATE.md).
 - **Archived / inactive numerical-inversion research:** [xrd_inversion](../archive/xrd_inversion/) contains forward-model / recoverability gates; its formal report records **288/288** clean P2-R successes while other nominal-start and nuisance diagnostics fail. **No neural training** was run for those numerical gates, and this is **not** evidence of a validated real-domain ML inversion model.
 - **PR #46 inversion benchmark:** partial synthetic exploration: 42 models, 8,085 primary rows, q-accuracy gate **0/42**, per-DOF cell-MAE constraint **41/42**. PR43 test parents were already opened; new-architecture stress and real RRUFF validation were not run. It does not establish method superiority.
 - **Completed supplementary study:** [parent-structure efficiency results](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) — 40 models across four independent-parent budgets. JS performs better at each matched budget, but no quantitative parent saving is demonstrated; this reuses a previously evaluated Test.

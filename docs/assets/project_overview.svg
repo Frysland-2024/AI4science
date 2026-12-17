@@ -83,5 +83,5 @@
   <text x="802" y="315" class="p">Public software only · lab data kept local</text>
 
   <line x1="32" y1="368" x2="1088" y2="368" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="36" y="394" class="foot">Status (2026-12-14): Phase 1 (V9) &amp; GEN4.2 V3.1 frozen · PiezoAI v1.0.0 deployed locally · PAW retired · No further training or GEN4.3 expansion planned.</text>
+  <text x="36" y="394" class="foot">Status (2026-12-17): GEN3 and GEN4.1-4.3 terminated; V9 evidence and V3.1 baseline frozen; PiezoAI v1.0.0 deployed locally; PAW retired.</text>
 </svg>

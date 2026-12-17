@@ -34,6 +34,8 @@ class SyncTests(unittest.TestCase):
             self.assertTrue(new.replace("\r\n", "\n").endswith("\nafter\n"))
             path.write_bytes(new.encode())
         self.assertEqual(sync.changes(self.root), [])
+        self.state["phase2_status"] = "INCOMPLETE"
+        self.state["manuscript_status"] = "BLOCKED_PENDING_PHASE2"
         self.state["execution"] = "ACTIVE"
         self.state["issue55"] = "OPEN_ACTIVE"
         if self.state["stages"]["final_training"] in {"PARTIAL_PAUSED", "PARTIAL_TERMINATED"}:
@@ -108,6 +110,9 @@ class SyncTests(unittest.TestCase):
         self.state["stages"]["final_training"] = "PARTIAL_TERMINATED"
         self.save()
         self.assertEqual(sync.load(self.root)["execution"], "TERMINATED")
+        self.assertEqual(sync.load(self.root)["phase2_status"], "TERMINATED")
+        self.assertEqual(sync.load(self.root)["manuscript_status"], "NOT_APPLICABLE")
+        self.assertNotIn("BLOCKED_PENDING_PHASE2", sync.render(self.state))
         self.state["execution"] = "PAUSED"
         self.save()
         with self.assertRaises(ValueError):
