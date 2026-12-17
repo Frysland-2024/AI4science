@@ -1,5 +1,18 @@
 # Project History — Public Research Timeline
 
+## 2026-12-17: Select a local candidate for new ABO3 spectra
+
+Earlier rendered panels became development data. A guarded physics template
+matcher was effective there but failed the existing measured regression guard.
+The predeclared fallback, a frozen-encoder head adapted with simulated and
+measured spectra, was selected before the untouched final panels were scored.
+It passed both the ordinary and stress rendering comparisons on the library
+parents and preserved the existing measured regression scores. The separate
+public measured check did not establish an improvement. Keep the candidate
+local for independent acceptance; the v1.0.0 deployment remains the default.
+This result concerns new patterns of library structures, not performance on
+all ABO3 materials or proof of reliable transfer to new experimental domains.
+
 ## 2026-12-17: Evaluate added ABO3 coverage on a separate simulation exam
 
 Existing measured evaluations were regression guards, not the test of new
