@@ -1,5 +1,21 @@
 # Project History — Public Research Timeline
 
+## 2026-12-17: Independent ABO3 feature-space fine-tuning and local candidate sealing
+
+Following handover, an independent audit identified substantial remaining error
+headroom in the prior frozen-encoder linear candidate on library ABO3 structures
+under standard, broad-peak stress, and strain-texture perturbations. Full-encoder
+ABO3 domain fine-tuning from the pretrained GEN4 V3.1 backbone using online
+multi-view simulated patterns (with same-parent consistency and pretrained weight
+anchoring, zero measured-label access during encoder adaptation), followed by
+multi-regime linear-head adaptation, substantially improved new-pattern accuracy
+across all three untouched blind Voigt doublet panels while preserving existing
+measured regression guards and the public measured check. The resulting PyTorch,
+linear-head, and ONNX candidate artifacts are sealed locally as an optional
+candidate; PiezoAI v1.0.0 remains the frozen default deployment. Simulated-panel
+gains remain simulated-domain evidence and are not claimed as validated transfer
+across unmeasured experimental ABO3 families.
+
 ## 2026-12-17: Select a local candidate for new ABO3 spectra
 
 Earlier rendered panels became development data. A guarded physics template
