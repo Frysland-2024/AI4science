@@ -1,5 +1,17 @@
 # Project History — Public Research Timeline
 
+## 2026-12-17: Evaluate added ABO3 coverage on a separate simulation exam
+
+Existing measured evaluations were regression guards, not the test of new
+knowledge. A separate Gaussian renderer supplied new patterns from the
+candidate library parents under fixed ordinary and stress conditions. The
+augmented head improved on some combinations lacking measured coverage, but
+the improvement did not meet the predeclared breadth gate. Measured regression
+guards passed; failure to improve old measured scores was not a rejection
+criterion. The new-render exam tests known structures and is not evidence of
+unseen-structure or reliable experimental transfer. No candidate was retained;
+the frozen deployment and evaluation protocols were unchanged.
+
 ## 2026-12-17: Close the ABO3 simulated knowledge-coverage follow-up
 
 The follow-up tested whether simulated coverage of related or matching structures
