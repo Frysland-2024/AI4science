@@ -1,5 +1,23 @@
 # Project History — Public Research Timeline
 
+## 2026-12-17: Five-crystal-system ABO3 expansion (adding monoclinic) and local candidate sealing
+
+Audited monoclinic ABO3 perovskite coverage in the local structural library and
+added minimal, verified open-license monoclinic ABO3 perovskite structures into a
+task-local Bragg table without modifying frozen base assets. Using full-encoder
+five-class ABO3 domain fine-tuning from GEN4 V3.1 with paired multi-view online
+simulation, same-parent consistency, and pretrained weight anchoring (zero
+measured-label access during encoder adaptation), followed by three-regime linear
+head adaptation, the locked five-class candidate (`PiezoAI-ABO3-FT5-v1.2-rc1`)
+passed all preregistered blind Voigt acceptance, four-class retention,
+false-monoclinic guard, measured regression, public measured check, and ONNX
+parity gates. The PyTorch, five-class linear-head, and ONNX candidate artifacts
+are sealed locally as an optional five-class candidate; `PiezoAI v1.0.0` remains
+the frozen default deployment and four-class `PiezoAI-ABO3-FT-v1.1-rc1` remains
+sealed and untouched. Monoclinic gains are primarily simulated-domain evidence
+with an explicitly documented physical resolution limit on sub-0.1-degree
+ultra-weak monoclinic shear in unseen families.
+
 ## 2026-12-17: Independent ABO3 feature-space fine-tuning and local candidate sealing
 
 Following handover, an independent audit identified substantial remaining error
