@@ -67,3 +67,7 @@ python -m pytest -q tests/ xrd_robustness/tests/ -m "not data_bound"
 ```
 
 [License](LICENSE) · [Citation](CITATION.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Local PIEZO asset governance (2026-12-17)
+
+The PIEZO structural catalogue and simulation assets are frozen for local maintenance (2026-12-17). The verified v1.1 physics implementation is the sole execution reference; superseded builds remain historical. Catalogue entries, admission decisions, and verified compiled structures are distinct. Source checks and composition-consistent pairing are build gates, not evidence of an experimentally confirmed phase boundary. No new data generation, training, scoring, or campaign resumption is authorized. PiezoAI v1.0.0 remains frozen. Structure inventories and provenance records remain local.

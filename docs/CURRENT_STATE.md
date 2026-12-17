@@ -57,3 +57,7 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 - [Archived RRUFF / InformedXRD / AlphaDiffract audits](README.md)
 
 No legacy V10–V11 schedule, GPU budget, or held-out scoring route is active. Any future training or formal external scoring requires a scoped plan and explicit owner authorization.
+
+## Local PIEZO asset governance (2026-12-17)
+
+The PIEZO structural catalogue and simulation assets are frozen for local maintenance (2026-12-17). The verified v1.1 physics implementation is the sole execution reference; superseded builds remain historical. Catalogue entries, admission decisions, and verified compiled structures are distinct. Source checks and composition-consistent pairing are build gates, not evidence of an experimentally confirmed phase boundary. No new data generation, training, scoring, or campaign resumption is authorized. PiezoAI v1.0.0 remains frozen. Structure inventories and provenance records remain local.
