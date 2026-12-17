@@ -2,6 +2,15 @@
 
 > **Authority:** This document records current scientific state, frozen baselines, and evidence boundaries. Structured legacy V10–V11 execution state is synced from `research_state.json`. Chronology and rationale live in [PROJECT_HISTORY.md](PROJECT_HISTORY.md); agent operating rules live in [AGENTS.md](../AGENTS.md) and [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md).
 
+## Project closure (2026-12-17)
+
+**Research development is formally closed; the project is in frozen maintenance.** Retain the existing models, software, data, simulators, and [PXRD Analysis Skill](https://github.com/Frysland-2024/pxrd-analysis-skill) without changing frozen evaluation protocols. The [machine-readable project closure](state/gen4_domain_direction.json) governs current execution status; historical campaign records are provenance only.
+
+- **Completed and retained:** V9 Phase 1 evidence, the GEN4.2 V3.1 baseline, PiezoAI v1.0.0, the verified PIEZO v1.1 simulator and its compiled structure library, and the reusable PXRD Analysis Skill. A retained artifact does not imply all stages in its originating campaign were completed.
+- **Actively terminated:** V10–V11, GEN3, GEN4.1, GEN4.2 development, and GEN4.3. PAW remains retired and the PiezoAI latent-feature exploration remains closed. Unfinished historical experiments are not pending obligations.
+- **Known limits, not backlog:** Pseudocubic ambiguity, weak transfer in the cross-family stress test, and lack of independent external validation of the laboratory-cohort aggregates. The exploratory latent-feature probes did not establish a reliable additional structural readout over conventional methods under the conditions tested ([history](PROJECT_HISTORY.md)).
+- **Separate matters:** Thesis preparation and academic publication are handled independently. Closure is not a publication-readiness decision or authorization to resume experiments.
+
 ## 1. Public-repository scope
 
 Raw laboratory measurements, spectrum-level results, sample/process records, model weights, local filesystem paths, and unapproved derived findings remain local. Public documentation covers only methods, software, frozen public benchmarks, and explicitly authorized anonymous aggregates.
@@ -26,10 +35,10 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 - **Plan D dual-trigger review gate (`H > 1.068` OR `[20°, 80°]` 5-seed synthetic sidehead `S > 0.431`):** **6.02% FPR** (8/133) on Category I and **18/23 (78.26%)** flagged on Category II (**4/5 MPB + 0/2 PPT + 14/16 Impurity**), flagging **3/4** Category I lineage-CV errors while leaving frozen 4-class outputs untouched. Output scores are uncalibrated relative scores among 4 classes; this hint is not calibrated OOD rejection or phase-purity certification.
 - **Design principle (2026-12-13):** AI should adapt to experimental measurements rather than forcing lab scans to match idealized ranges ([PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md](PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md)). Pseudocubic ambiguity is retained as a documented failure-case limitation rather than an active optimization target.
 
-## 3. Active scientific & validation decisions
+## 3. Retained scientific decisions and frozen validation boundaries
 
 - **Legacy six-profile OOD retired (2026-12-13):** Artificial six-profile OOD has zero weight in any future model selection, early stopping, or simulator acceptance. Preserve full GEN4 80/10/10 split (15,496 Test parents) for normal train-law Val/Test evaluation; retain independent March–Dollase diagnostic and historical OOD scores for reproducibility.
-- **Target-domain priority (2026-12-12):** Ferroelectric/piezoelectric and ABO₃ measured crystal-system classification is the end goal ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [gen4_domain_direction.json](state/gen4_domain_direction.json)). OPXRD-98 and extreme synthetic OOD are not dedicated optimization targets; space-group and lattice-parameter heads are optional extensions.
+- **Target-domain priority (2026-12-12):** Ferroelectric/piezoelectric and ABO₃ measured crystal-system classification was the research target ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [gen4_domain_direction.json](state/gen4_domain_direction.json)). OPXRD-98 and extreme synthetic OOD are not dedicated optimization targets; space-group and lattice-parameter heads were optional extensions, not outstanding tasks.
 - **Phase 1 (V9) interim evidence (COMPLETE / FROZEN):** Same-parent Dynamic JS vs matched Dynamic ERM on 14,060 parents (+5.46 pp Simulated OOD Macro-F1 across 5 seeds; RRUFF-301 K=1/2/5 few-shot gains +4.33/+4.60/+5.45 pp; CNRS-318 zero-shot completed at +1.87 pp Macro-F1 delta with low absolute accuracy and bootstrap CI crossing zero). Phase 1 alone is interim method evidence; see [RESULTS.md](../xrd_robustness/reports/RESULTS.md).
 
 ## 4. Legacy V10–V11 status record (auto-synced)

@@ -1,6 +1,8 @@
 {
   "version": "PiezoAI4-v1.0.0",
   "status": "deployed_local_research_preview",
+  "maintenance_status": "FROZEN_MAINTENANCE",
+  "project_closure_ref": "docs/state/gen4_domain_direction.json#/project_closure",
   "primary_task": "crystal_system_classification",
   "supported_classes": [
     "orthorhombic",

@@ -1,5 +1,9 @@
 # Project History — Public Research Timeline
 
+## 2026-12-17: Close the AI4science research development cycle
+
+The owner formally closed the cycle and placed the existing models, software, data, simulators, and PXRD Analysis Skill into frozen maintenance. Completed artifacts and known scientific limits are preserved; owner-terminated campaigns and unfinished historical experiments are not pending work. Thesis and academic publication are separate matters. No frozen artifact or evaluation protocol changed. See [CURRENT_STATE.md](CURRENT_STATE.md#project-closure-2026-12-17).
+
 ## 2026-12-16: Close the exploratory PiezoAI latent-feature study
 
 **Status: CLOSED.** Controlled PXRD probes found that shallow features retain
@@ -15,10 +19,10 @@ For descriptive spectrum quality, distinguish the span between scan endpoints
 from angular intervals actually sampled. Treat the width of unresolved
 overlapping reflections as an envelope, not an individual peak FWHM. Retain the
 negative findings and controls; do not add a prediction head, infer the cause of
-a review alert, or change deployed behavior on this evidence. Reopen only with
-independent, physically grounded references and a reproducible improvement
-over the conventional baseline. Detailed evidence is retained locally and is
-not part of this public timeline.
+a review alert, or change deployed behavior on this evidence. Any separately
+authorized future study would need independent, physically grounded references
+and a reproducible improvement over the conventional baseline. Detailed evidence
+is retained locally and is not part of this public timeline.
 
 
 ## 2026-12-12: Separate simulator improvement (Gen4.2) from domain-specific learning (Gen4.3)

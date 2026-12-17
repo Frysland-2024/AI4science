@@ -1,8 +1,8 @@
 # Documentation guide
 
-**Start here for current research, not with the chronological archive.**
+**Start here for the frozen project baseline and maintenance boundaries. Research development closed on 2026-12-17.**
 
-## Active project
+## Frozen project and authoritative references
 - [Current state](CURRENT_STATE.md) — authoritative scientific status, frozen baselines, and execution boundaries.
 - [GEN4.2 final freeze decision](GEN4_2_FINAL_FREEZE_DECISION_20261213.md) & [closure audit](GEN4_2_CLOSURE_AUDIT_20261213.md) — frozen phase-final baseline and broadening / March–Dollase audit records.
 - [PiezoAI current deployment](state/piezoai_current.json) · [acceptance](../deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) · [deployment guide](../deployments/PiezoAI_v1.0.0/README_DEPLOY.md) — standalone PySide6 GUI/CLI/ONNX v1.0.0 research preview; historical three-system records are superseded.

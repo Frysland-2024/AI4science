@@ -4,7 +4,11 @@ Crystal-system identification from powder X-ray diffraction (PXRD) patterns via 
 
 ![Project Overview](docs/assets/project_overview.svg)
 
-## Current status (2026-12-15)
+## Research development closed (2026-12-17)
+
+The current AI4science research development cycle is formally closed. Existing models, software, data, simulators, and the [PXRD Analysis Skill](https://github.com/Frysland-2024/pxrd-analysis-skill) are retained in frozen maintenance. Unfinished historical experiments are not open tasks; thesis and publication work are separate. See [current state](docs/CURRENT_STATE.md) and the [machine-readable closure](docs/state/gen4_domain_direction.json).
+
+### Retained results and artifacts
 
 | Track | Status | Reference |
 |---|---|---|
@@ -46,7 +50,7 @@ See [RESULTS.md](xrd_robustness/reports/RESULTS.md), [CALIBRATION_ANALYSIS.md](x
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-The schema-4 generated block above records the retired V10–V11 campaign. Current campaign status (2026-12-17): GEN3, GEN4.1, GEN4.2 and GEN4.3 terminated; GEN4.2 V3.1 retained as the frozen phase-final baseline; PiezoAI v1.0.0 deployed locally; PAW retired. No resumption or new training/scoring authorized. See [CURRENT_STATE.md](docs/CURRENT_STATE.md).
+The schema-4 generated block above records the retired V10–V11 campaign. Campaign dispositions at closure (2026-12-17): GEN3, GEN4.1, GEN4.2 and GEN4.3 terminated; GEN4.2 V3.1 retained as the frozen phase-final baseline; PiezoAI v1.0.0 deployed locally; PAW retired. No resumption or new training/scoring authorized. See [CURRENT_STATE.md](docs/CURRENT_STATE.md).
 
 ## Repository layout
 

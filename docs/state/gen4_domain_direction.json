@@ -1,6 +1,16 @@
 {
   "date": "2026-12-17",
   "status": "CAMPAIGNS_TERMINATED",
+  "project_closure": {
+    "date": "2026-12-17",
+    "research_development_status": "CLOSED",
+    "maintenance_status": "FROZEN_MAINTENANCE",
+    "retained_asset_types": ["models", "software", "data", "simulators", "skills"],
+    "unfinished_historical_experiments_pending": false,
+    "new_research_execution_authorized": false,
+    "thesis_and_publication_status": "SEPARATE_MATTERS",
+    "authority": "docs/CURRENT_STATE.md"
+  },
   "target": "measured PIEZO and related ABO3 seven-crystal-system classification",
   "general_model_role": "pretraining infrastructure",
   "opxrd98": "historical and already authorized evaluation; no dedicated optimization",
@@ -8,7 +18,7 @@
   "gen41": "TERMINATED: historical plan and artifacts only",
   "gen42": "TERMINATED: V3.1 frozen phase-final baseline retained",
   "gen43": "TERMINATED: historical protocol only",
-  "auxiliary_tasks": "Space-group recognition and lattice-parameter prediction remain optional independent domain research extensions, subject to evidence, resources and separate authorization; not mandatory thesis deliverables.",
+  "auxiliary_tasks": "Space-group recognition and lattice-parameter prediction were optional research extensions and are not open work in this closed cycle.",
   "new_execution_authorized": false,
   "frozen_protocols_unchanged": true,
   "selection_policy": "In-range single-spectrum crystal-system macro-F1 primary; nominal diagnostic; validation only; no held-out test selection",
