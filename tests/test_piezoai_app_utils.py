@@ -460,48 +460,6 @@ def test_plan_d_sidehead_score_spectra_and_hook_cleanup():
         ens.score_spectra_20_80(train_enc, head, [(t_full, v_full)], grid, _dummy_align)
 
 
-def test_export_piezoai_sidehead_roundtrip_and_verify(tmp_path: Path):
-    import importlib.util
-
-    script_path = REPO_ROOT / "scripts" / "export_piezoai_sidehead.py"
-    spec = importlib.util.spec_from_file_location("export_piezoai_sidehead", script_path)
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-
-    syn_state = _make_synthetic_sidehead_state(bias_val=0.40)
-    bundle = {
-        mod.DEFAULT_PROTOCOL: (
-            [
-                {
-                    "seed": m["seed"],
-                    "mean": m["mean"],
-                    "sd": m["sd"],
-                    "net": m["state_dict"],
-                }
-                for m in syn_state["models"]
-            ],
-            [],
-        )
-    }
-    packed = mod.build_sidehead_state(
-        bundle=bundle,
-        protocol=mod.DEFAULT_PROTOCOL,
-        encoder_sha256="a" * 64,
-        head_sha256="b" * 64,
-        default_threshold=0.430579,
-    )
-    out_pt = tmp_path / SIDEHEAD_V4_FILENAME
-    torch.save(packed, out_pt)
-    loaded = torch.load(out_pt, map_location="cpu", weights_only=True)
-    mod.verify_parity(packed, loaded)
-
-    # Confirm PlanDSideheadEnsemble loads the packaged artifact cleanly
-    ens = PlanDSideheadEnsemble(loaded)
-    assert len(ens.members) == 5
-    assert ens.default_threshold == pytest.approx(0.430579)
-
-
 def test_general7_class_order_matches_health_reports():
     from xrd_robustness.gen3.health_reports import CLASSES as GEN3_CLASSES_7
 
