@@ -5,7 +5,7 @@
 ## Frozen project and authoritative references
 - [Current state](CURRENT_STATE.md) — authoritative scientific status, frozen baselines, and execution boundaries.
 - [GEN4.2 final freeze decision](GEN4_2_FINAL_FREEZE_DECISION_20261213.md) & [closure audit](GEN4_2_CLOSURE_AUDIT_20261213.md) — frozen phase-final baseline and broadening / March–Dollase audit records.
-- [PiezoAI current deployment](state/piezoai_current.json) · [acceptance](../deployments/PiezoAI_v1.0.0/ACCEPTANCE.md) · [deployment guide](../deployments/PiezoAI_v1.0.0/README_DEPLOY.md) — standalone PySide6 GUI/CLI/ONNX v1.0.0 research preview; historical three-system records are superseded.
+- [PiezoAI current deployment](state/piezoai_current.json) · [acceptance](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) · [deployment guide](../deployments/PiezoAI_v1.1.0/README_DEPLOY.md) — official standalone PySide6 GUI/CLI/ONNX **PiezoAI v1.1.0** ABO₃ 5-crystal-system release; prior v1.0.0 and staging candidates are retired.
 - [PiezoAI measurement-adaptive design principle](PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md) — owner-confirmed principle for adapting to real laboratory measurement conditions.
 - [Archived 380-only paired machine plan](../archive/server_migration/phase2_paired_plan.json) — read-only historical record (380-epoch JS campaign terminated on 2026-12-07 pending JS redesign).
 - [Historical V11 HPO plan](archive/PXRD_154975_CLOUD_HPO_EXECUTION_PLAN_20261103.md) — historical technical reference.

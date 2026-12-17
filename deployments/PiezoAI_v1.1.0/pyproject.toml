@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "piezoai"
-version = "1.0.0"
-description = "Standalone Cu K-alpha PXRD dual-mode crystal-system classifier (piezo 4-system & general 7-system)"
+version = "1.1.0"
+description = "Standalone Cu K-alpha PXRD ABO3 perovskite 5-crystal-system classifier (M/O/T/R/C)"
 readme = "README_DEPLOY.md"
 requires-python = ">=3.10"
 dependencies = [

@@ -1,14 +1,9 @@
-"""Standalone, web-free inference engine for PiezoAI v1.0.0.
+"""Standalone, web-free inference engine for PiezoAI v1.1.0.
 
 Supports ONNX Runtime (default lightweight backend) and PyTorch (optional),
 self-contained relative model-bundle loading with SHA-256 verification, and
-dual analysis modes:
-  - ``piezo`` (default): 4-crystal-system piezoelectric/ferroelectric head
-    (O/T/R/C) + Plan D complementary dual-trigger review (4-class entropy OR
-    [20, 80]-deg synthetic sidehead, with seamless pure-entropy fallback).
-  - ``general``: frozen GEN4 V3.1 native 7-crystal-system head (covering
-    triclinic/monoclinic/orthorhombic/tetragonal/trigonal/hexagonal/cubic)
-    with 7-class uncertainty review guidance (no piezo sidehead applied).
+ABO3 perovskite 5-crystal-system recognition (M/O/T/R/C) with calibrated
+5-class Shannon entropy review guidance.
 """
 from __future__ import annotations
 
@@ -123,7 +118,7 @@ class PredictionResult:
     review_reasons: tuple[str, ...] = ()
     scores: dict[str, float] | None = None
     backend: str = "onnx"
-    head_version: str = "PiezoAI4-v1.0.0"
+    head_version: str = "PiezoAI-v1.1.0"
     mode: str = "piezo"
     alert_enabled: bool = True
     reference_grade: str = ""
@@ -131,7 +126,7 @@ class PredictionResult:
     review_guidance: tuple[str, ...] = ()
 
     def to_summary_row(self) -> dict[str, Any]:
-        mode_zh = "通用无机(7晶系)" if self.mode == "general" else "压电陶瓷(4晶系)"
+        mode_zh = "通用无机(7晶系)" if self.mode == "general" else "压电陶瓷(5晶系)"
         if self.status != "OK" or self.scores is None:
             return {
                 "样品名称": self.sample,
@@ -256,7 +251,7 @@ class PredictionResult:
             "head_version": self.head_version,
             "backend": self.backend,
             "scores": self.scores,
-            "deployment_status": "research_preview_not_independent_validation",
+            "deployment_status": "deployed_official_release",
         }
 
 
@@ -485,7 +480,12 @@ class PiezoAIPredictor:
 
     @property
     def general7_loaded(self) -> bool:
-        return (self._ort_general7 is not None) or (self._pt_encoder is not None)
+        if self._ort_general7 is not None:
+            return True
+        return bool(
+            self._pt_encoder is not None
+            and self.bundle.get("general7_enabled", False)
+        )
 
     @property
     def sidehead_version(self) -> str | None:

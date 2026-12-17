@@ -1,4 +1,4 @@
-"""Lightweight zh/en UI localization dictionary and formatters for PiezoAI v1.0.0.
+"""Lightweight zh/en UI localization dictionary and formatters for PiezoAI v1.1.0.
 
 Pure Python dictionaries with zero Qt .ts/.qm compilation dependencies.
 Export schemas (CSV/XLSX/JSON) and inference/alert logic are never altered here.
@@ -53,13 +53,13 @@ CLASS_NAMES_SHORT: dict[str, dict[str, str]] = {
 
 TEXTS: dict[str, dict[str, str]] = {
     "zh": {
-        "window_title": "PiezoAI v1.0.0 | XRD 晶系初筛与谱形核查",
-        "subtitle": "XRD 晶系初筛与谱形核查",
-        "mode_piezo": "压电陶瓷 (4 晶系)",
-        "mode_piezo_tip": "压电陶瓷专精：正交/四方/三方/立方识别与双通道杂相复核",
+        "window_title": "PiezoAI v1.1.0 | ABO₃ 钙钛矿五晶系 XRD 识别与谱形核查",
+        "subtitle": "ABO₃ 钙钛矿五晶系 XRD 识别与谱形核查",
+        "mode_piezo": "压电陶瓷 (5 晶系)",
+        "mode_piezo_tip": "ABO₃ 钙钛矿专精：单斜/正交/四方/三方/立方五晶系识别与熵复核",
         "mode_general": "通用无机晶体 (7 晶系)",
         "mode_general_tip": "通用无机 7 晶系相对匹配分初筛（不启用压电告警规则）",
-        "mode_general_missing_tip": "未检测到通用 7 晶系 ONNX 模型文件（gen4_general7_head.onnx）",
+        "mode_general_missing_tip": "当前 v1.1.0 专精版聚焦 ABO₃ 五晶系识别（未随附通用 7 晶系头）",
         "lang_btn": "EN",
         "lang_btn_tip": "Switch UI language to English",
         "recursive": "递归子目录",
@@ -175,19 +175,19 @@ TEXTS: dict[str, dict[str, str]] = {
         "dist_clear": "清晰",
         "dist_mod": "中等",
         "dist_close": "接近",
-        "mode_tag_piezo": "压电陶瓷 4 晶系",
+        "mode_tag_piezo": "压电陶瓷 5 晶系",
         "mode_tag_general": "通用无机 7 晶系",
         "points_unit": "点",
         "adv_sh_unavail": "未启用/覆盖不足",
     },
     "en": {
-        "window_title": "PiezoAI v1.0.0 | XRD Symmetry Screening & Profile Inspection",
-        "subtitle": "XRD Symmetry Screening & Profile Inspection",
-        "mode_piezo": "Piezoceramics (4-System)",
-        "mode_piezo_tip": "Piezoelectric 4-system screening (O/T/R/C) with dual-channel profile check",
+        "window_title": "PiezoAI v1.1.0 | ABO3 5-System XRD Screening & Profile Inspection",
+        "subtitle": "ABO3 5-System XRD Screening & Profile Inspection",
+        "mode_piezo": "Piezoceramics (5-System)",
+        "mode_piezo_tip": "ABO3 perovskite 5-system screening (M/O/T/R/C) with calibrated entropy review",
         "mode_general": "General Inorganic (7-System)",
         "mode_general_tip": "General 7-crystal-system relative score screening (piezo alert rules disabled)",
-        "mode_general_missing_tip": "General 7-system ONNX head not found (gen4_general7_head.onnx)",
+        "mode_general_missing_tip": "v1.1.0 specializes in ABO3 5-system recognition (General 7-system head not bundled)",
         "lang_btn": "中文",
         "lang_btn_tip": "切换为中文界面",
         "recursive": "Recursive",
@@ -303,7 +303,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "dist_clear": "Clear",
         "dist_mod": "Moderate",
         "dist_close": "Close",
-        "mode_tag_piezo": "Piezoceramics (4-System)",
+        "mode_tag_piezo": "Piezoceramics (5-System)",
         "mode_tag_general": "General Inorganic (7-System)",
         "points_unit": "pts",
         "adv_sh_unavail": "Unavailable / low coverage",
@@ -400,7 +400,7 @@ def build_profile_reasons(lang: str, result: Any, *, min_coverage: float) -> lis
     if result.entropy_flagged and result.entropy is not None and result.entropy_threshold is not None:
         if norm_lang == "zh":
             lines.append(
-                f"输出熵偏高（H={result.entropy:.3f} > {result.entropy_threshold:.3f}），疑似相界共存（MPB/PPT）或四晶系外结构。"
+                f"输出熵偏高（H={result.entropy:.3f} > {result.entropy_threshold:.3f}），疑似相界共存（MPB/PPT）或五晶系外结构。"
             )
         else:
             lines.append(

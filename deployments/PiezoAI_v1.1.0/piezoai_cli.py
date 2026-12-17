@@ -1,4 +1,4 @@
-"""Command-line batch inference entrypoint for PiezoAI v1.0.0."""
+"""Command-line batch inference entrypoint for PiezoAI v1.1.0."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,7 @@ from piezoai_predictor import PiezoAIPredictor, collect_input_files, save_predic
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="piezoai",
-        description="PiezoAI v1.0.0 standalone PXRD crystal-system classifier (piezo 4-system / general 7-system).",
+        description="PiezoAI v1.1.0 standalone PXRD ABO3 5-crystal-system classifier (M/O/T/R/C).",
     )
     parser.add_argument(
         "inputs",
@@ -44,7 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--mode",
         choices=("piezo", "general"),
         default="piezo",
-        help="Analysis mode: 'piezo' (4-system ferroelectric/piezo ceramics, default) or 'general' (7-system inorganic crystals).",
+        help="Analysis mode: 'piezo' (5-system ABO3 ferroelectric/piezo ceramics: M/O/T/R/C, default).",
     )
     parser.add_argument(
         "--backend",
@@ -62,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--entropy-threshold",
         type=float,
         default=None,
-        help="Shannon entropy review threshold H (default: 1.068 for piezo, 1.150 for general).",
+        help="Shannon entropy review threshold H (default: 0.850 for 5-class piezo mode).",
     )
     parser.add_argument(
         "--sidehead-threshold",
@@ -154,9 +154,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if predictor.mode == "general":
             mode_desc = "General 7-crystal-system (GEN4 V3.1 native cs_head, alert_enabled=False)"
         elif predictor.sidehead_loaded:
-            mode_desc = f"Piezo 4-system + Plan D dual-gate ({predictor.sidehead_version})"
+            mode_desc = f"Piezo 5-system + Plan D dual-gate ({predictor.sidehead_version})"
         else:
-            mode_desc = "Piezo 4-system + pure-entropy fallback (sidehead not loaded)"
+            mode_desc = "Piezo 5-system (M/O/T/R/C) + calibrated entropy review"
         ok_cnt = sum(1 for r in results if r.status == "OK")
         rev_cnt = sum(1 for r in results if r.status == "OK" and r.review_flagged)
         err_cnt = len(results) - ok_cnt

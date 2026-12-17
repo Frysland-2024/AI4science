@@ -1,6 +1,6 @@
-"""Build a self-contained, zero-install Windows portable bundle for PiezoAI v1.0.0.
+"""Build a self-contained, zero-install Windows portable bundle for PiezoAI v1.1.0.
 
-Outputs to <_local/dist_portable>/PiezoAI_v1.0.0_portable/ and .zip (never tracked in Git).
+Outputs to <_local/dist_portable>/PiezoAI_v1.1.0_portable/ and .zip (never tracked in Git).
 """
 from __future__ import annotations
 
@@ -40,9 +40,7 @@ GUI_ASSET_FILES = ("icon.png",)
 MODEL_FILES = (
     "model_bundle.json",
     "piezoai_backbone.onnx",
-    "gen4_general7_head.onnx",
-    "ood_sidehead_v4_s12.onnx",
-    "piezoai_four_class_head.npz",
+    "piezoai_five_class_head.npz",
 )
 FORBIDDEN_DATA_EXTS = {
     ".raw",
@@ -153,8 +151,8 @@ def build_portable(
     cli_only: bool = False,
 ) -> dict[str, object]:
     out_root = Path(output_dir).resolve() if output_dir else (REPO_ROOT / "_local" / "dist_portable")
-    bundle_dir = out_root / "PiezoAI_v1.0.0_portable"
-    zip_path = out_root / "PiezoAI_v1.0.0_portable.zip"
+    bundle_dir = out_root / "PiezoAI_v1.1.0_portable"
+    zip_path = out_root / "PiezoAI_v1.1.0_portable.zip"
     cache_dir = out_root / "_cache"
 
     if bundle_dir.exists():

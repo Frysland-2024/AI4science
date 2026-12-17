@@ -1,10 +1,7 @@
-"""Utilities for PiezoAI v1.0.0 local lab web app: multi-format XRD parsing,
-batch summary export (UTF-8 BOM CSV & pure-Python XLSX), Plan D dual-engine
-review hints (four-class Shannon entropy + [20, 80]-deg Stage 1/2 synthetic
-5-seed ensemble sidehead with pure-entropy fallback), and perovskite {111}/{200}
-local zoom slicing.
-
-Frozen model weights, deployment.json, and 4-class scoring logic are untouched.
+"""Utilities for PiezoAI v1.1.0 local lab app: multi-format XRD parsing,
+batch summary export (UTF-8 BOM CSV & pure-Python XLSX), 5-crystal-system
+Shannon entropy review hints (calibrated on 19-group OOF LOGO), and perovskite
+{111}/{200} local zoom slicing.
 """
 
 from __future__ import annotations
@@ -26,7 +23,7 @@ import numpy as np
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_UNCOMPRESSED_BYTES = 30 * 1024 * 1024
 
-CLASSES: tuple[str, ...] = ("orthorhombic", "tetragonal", "trigonal", "cubic")
+CLASSES: tuple[str, ...] = ("orthorhombic", "tetragonal", "trigonal", "cubic", "monoclinic")
 CLASSES_GENERAL: tuple[str, ...] = (
     "triclinic",
     "monoclinic",
@@ -44,7 +41,7 @@ MODEL_GRID = MODEL_GRID_START + MODEL_GRID_STEP * np.arange(MODEL_GRID_POINTS, d
 MIN_COVERAGE_BINS = 150
 DEFAULT_MIN_COVERAGE = 0.8571428571428571
 
-DEFAULT_ENTROPY_THRESHOLD = 1.068
+DEFAULT_ENTROPY_THRESHOLD = 0.850
 DEFAULT_GENERAL_ENTROPY_THRESHOLD = 1.150
 DEFAULT_SIDEHEAD_THRESHOLD = 0.431
 SIDEHEAD_WINDOW_DEG = (20.0, 80.0)
@@ -413,7 +410,7 @@ def prepare_sidehead_input(
 
 
 class PiezoLinearHead4:
-    """Self-contained pure-NumPy loader for the frozen 4-crystal-system linear head."""
+    """Self-contained pure-NumPy loader for the PiezoAI crystal-system linear head (5-class in v1.1.0)."""
 
     def __init__(self, path: Path | str, sha256: str) -> None:
         verify_sha256(path, sha256)
@@ -424,14 +421,15 @@ class PiezoLinearHead4:
             self.div = a["div"].astype(np.float64)
             self.sample_l2 = bool(a["sample_l2"])
             self.classes = tuple(a["classes"].tolist())
+        n_cls = len(CLASSES)
         if (
             self.classes != CLASSES
-            or self.weight.shape != (3584, 4)
-            or self.bias.shape != (4,)
+            or self.weight.shape != (3584, n_cls)
+            or self.bias.shape != (n_cls,)
             or self.shift.shape != (3584,)
             or self.div.shape != (3584,)
         ):
-            raise ValueError("Unexpected four-class head schema")
+            raise ValueError(f"Unexpected {n_cls}-class head schema")
         if (
             not all(np.isfinite(v).all() for v in (self.weight, self.bias, self.shift, self.div))
             or np.any(self.div <= 0)
@@ -684,7 +682,7 @@ def evaluate_review_hint(
             "guidance": [],
         }
 
-    # Piezo 4-crystal-system mode (Plan D complementary dual-trigger with pure-entropy fallback)
+    # Piezo 5-crystal-system mode (entropy review with optional sidehead)
     sidehead_available = sidehead_score is not None and math.isfinite(float(sidehead_score))
     sidehead_val = float(sidehead_score) if sidehead_available else None
     sidehead_flagged = bool(
@@ -695,10 +693,10 @@ def evaluate_review_hint(
     guidance = []
     if entropy_flagged:
         reasons.append(
-            f"相竞争信号触发（输出熵 H={entropy:.3f} > {eth:.3f}）：可能存在两相共存/相界过渡（MPB/PPT 相界竞争）或四晶系外结构，请重点复核 {{111}}/{{200}} 峰形"
+            f"相竞争信号触发（输出熵 H={entropy:.3f} > {eth:.3f}）：可能存在两相共存/相界过渡（MPB/PPT 相界竞争）或五晶系外结构，请重点复核 {{111}}/{{200}} 峰形"
         )
         guidance.append(
-            "谱形存在多晶系竞争，疑似两相共存/相界过渡（组分驱动 MPB 或温度驱动 PPT）或超出当前支持晶系（O/T/R/C），请核查 {111} 与 {200} 主峰劈裂。"
+            "谱形存在多晶系竞争，疑似两相共存/相界过渡（组分驱动 MPB 或温度驱动 PPT）或超出当前支持晶系（M/O/T/R/C），请核查 {111} 与 {200} 主峰劈裂。"
         )
     if sidehead_flagged and sidehead_val is not None:
         reasons.append(

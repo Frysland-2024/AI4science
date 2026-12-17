@@ -16,8 +16,8 @@ from urllib.parse import unquote
 PUBLIC_DOCS = ("README.md", "docs/README.md",
                "docs/START_HERE_FOR_SUPERVISORS.md", "docs/REVIEWER_GUIDE.md")
 SOURCES = ("AGENTS.md", "docs/CURRENT_STATE.md")
-OPTIONAL_ACTIVE_DOCS = ("docs/RESEARCH_WORKFLOW.md", "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md")
-PIEZOAI_METRIC_DOCS = ("README.md", "docs/CURRENT_STATE.md", "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md")
+OPTIONAL_ACTIVE_DOCS = ("docs/RESEARCH_WORKFLOW.md", "deployments/PiezoAI_v1.1.0/ACCEPTANCE.md")
+PIEZOAI_METRIC_DOCS = ("README.md", "docs/CURRENT_STATE.md", "deployments/PiezoAI_v1.1.0/ACCEPTANCE.md")
 SUPERSEDED_PIEZOAI_PATTERNS = (
     (r"\b132/135\b", "Superseded PiezoAI full-fit resubstitution count 132/135"),
     (r"\b97\.78%", "Superseded PiezoAI full-fit resubstitution accuracy 97.78%"),
@@ -235,7 +235,7 @@ def _check_piezoai_metadata(root: Path) -> list[str]:
 
 def _check_piezoai_authoritative_metrics(root: Path) -> list[str]:
     errs: list[str] = []
-    acceptance_present = (root / "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md").is_file()
+    acceptance_present = (root / "deployments/PiezoAI_v1.1.0/ACCEPTANCE.md").is_file()
     for doc in PIEZOAI_METRIC_DOCS:
         path = root / doc
         if not path.is_file():
@@ -246,9 +246,9 @@ def _check_piezoai_authoritative_metrics(root: Path) -> list[str]:
                 if re.search(pat, line):
                     errs.append(f"{doc}:{number}: {reason}")
         if acceptance_present:
-            for required in ("129/133", "96.99%", "4/5", "2/2", "11/16", "68.75%"):
+            for required in ("130/133", "97.74%", "0.9902", "19/19", "96.67%"):
                 if required not in text:
-                    errs.append(f"{doc}: missing authoritative PiezoAI lineage-CV metric {required!r}")
+                    errs.append(f"{doc}: missing authoritative PiezoAI v1.1.0 metric {required!r}")
     return errs
 
 def inspect(root: Path) -> list[str]:

@@ -1,4 +1,4 @@
-"""Native PySide6 desktop GUI for PiezoAI v1.0.0 (zero browser / web dependencies)."""
+"""Native PySide6 desktop GUI for PiezoAI v1.1.0 (zero browser / web dependencies)."""
 from __future__ import annotations
 
 import argparse
@@ -437,7 +437,7 @@ def _set_windows_app_user_model_id() -> None:
     if sys.platform != "win32":
         return
     try:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AI4Science.PiezoAI.v1.0.0")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AI4Science.PiezoAI.v1.1.0")
     except Exception:
         pass
 
@@ -1283,7 +1283,7 @@ def _run_batch_files(
 
 
 class PiezoAIMainWindow(QMainWindow):
-    """Main desktop window for PiezoAI v1.0.0."""
+    """Main desktop window for PiezoAI v1.1.0."""
 
     def __init__(
         self,
@@ -2735,7 +2735,7 @@ class PiezoAIMainWindow(QMainWindow):
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="PiezoAI v1.0.0 native Qt6 desktop client.")
+    parser = argparse.ArgumentParser(description="PiezoAI v1.1.0 native Qt6 desktop client.")
     parser.add_argument("inputs", nargs="*", help="Optional files or folders to load on startup.")
     parser.add_argument("--model-dir", type=Path, default=None, help="Optional models directory.")
     parser.add_argument("--backend", choices=("auto", "onnx", "pytorch"), default="auto")

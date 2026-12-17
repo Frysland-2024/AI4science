@@ -1,23 +1,24 @@
 {
-  "version": "PiezoAI4-v1.0.0",
-  "status": "deployed_local_research_preview",
-  "maintenance_status": "FROZEN_MAINTENANCE",
+  "version": "PiezoAI-v1.1.0",
+  "status": "deployed_official_release",
+  "maintenance_status": "NORMAL_MAINTENANCE",
   "project_closure_ref": "docs/state/gen4_domain_direction.json#/project_closure",
   "primary_task": "crystal_system_classification",
   "supported_classes": [
     "orthorhombic",
     "tetragonal",
     "trigonal",
-    "cubic"
+    "cubic",
+    "monoclinic"
   ],
-  "deployment_config": "deployments/PiezoAI_v1.0.0/deployment.json",
-  "deployment_config_sha256": "30432df1ea4157df85041f8fde43ad5aaf866e1d11e147e5e375bc33cf32978d",
-  "head_sha256": "3232951664048968dccb5650d61d1281726306e51ad60c876ee7ee93e806f5bc",
-  "encoder_sha256": "14587557f70d09641fbe61b3bed3d128fdd98b02baa948127c7ba2c47b0cbc19",
-  "optional_sidehead_path": "ood_sidehead_v4_s12.pt",
-  "optional_sidehead_sha256": "9b39073dc844412ec7ecd06ca1a2482edaae5823761f1d65e49b9a67be0b8079",
-  "superseded": "three-system PiezoAI",
-  "entrypoint": "deployments/PiezoAI_v1.0.0/piezoai_gui.py",
-  "acceptance": "deployments/PiezoAI_v1.0.0/ACCEPTANCE.md",
+  "deployment_config": "deployments/PiezoAI_v1.1.0/deployment.json",
+  "deployment_config_sha256": "2390b937672bd604b7ed9f32572d5a0b4165c93e2664a6dfaa35d37bf249d7b6",
+  "head_sha256": "9bd5b409022f3451d99fada3f2ca9e961438981b99eaadd2f6960aeb2efebdb6",
+  "encoder_sha256": "a6f041d3bcb8ecf34ef2c3c03b02b362e3bb9257e819be70d4a5a1da7f244724",
+  "entropy_default_threshold": 0.85,
+  "review_mode": "entropy_only_calibrated",
+  "superseded": "PiezoAI v1.0.0, Dot Flat candidate, PiezoAI-ABO3-FT-v1.1-rc1, PiezoAI-ABO3-FT5-v1.2-rc1",
+  "entrypoint": "deployments/PiezoAI_v1.1.0/piezoai_gui.py",
+  "acceptance": "deployments/PiezoAI_v1.1.0/ACCEPTANCE.md",
   "deployment_config_sha256_line_endings": "LF"
 }

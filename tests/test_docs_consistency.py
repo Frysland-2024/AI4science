@@ -209,7 +209,7 @@ The old freeze is archived.
         self.assertTrue(any("130/135" in x for x in problems))
 
     def test_piezoai_authoritative_metrics_alignment(self):
-        ok_summary = "129/133 (96.99%) Cat I; Cat II MPB 4/5, PPT 2/2, Impurity 11/16 (68.75%).\n"
+        ok_summary = "130/133 (97.74%, Macro-F1 0.9902) Cat I; Zenodo 19/19; Blind5-Main 96.67%.\n"
         self.put("README.md", "RRUFF-Cu1011.\n" + ok_summary)
         self.put(
             "docs/CURRENT_STATE.md",
@@ -217,10 +217,10 @@ The old freeze is archived.
             "**Decision: RRUFF-Cu1011 is the official prospective PRIMARY seven-system real-domain benchmark**.\n"
             + ok_summary,
         )
-        self.put("deployments/PiezoAI_v1.0.0/ACCEPTANCE.md", ok_summary)
+        self.put("deployments/PiezoAI_v1.1.0/ACCEPTANCE.md", ok_summary)
         self.assertEqual(self.issues(), [])
-        self.put("deployments/PiezoAI_v1.0.0/ACCEPTANCE.md", "129/133 (96.99%) only.\n")
-        self.assertTrue(any("missing authoritative PiezoAI lineage-CV metric" in x for x in self.issues()))
+        self.put("deployments/PiezoAI_v1.1.0/ACCEPTANCE.md", "130/133 (97.74%) only.\n")
+        self.assertTrue(any("missing authoritative PiezoAI v1.1.0 metric" in x for x in self.issues()))
 
     def test_piezoai_model_bundle_and_entrypoint_checks(self):
         cfg_text = (

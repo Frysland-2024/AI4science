@@ -15,7 +15,7 @@ import torch
 from torch import nn
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.0.0"
+DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.1.0"
 if str(DEPLOY_DIR) not in sys.path:
     sys.path.insert(0, str(DEPLOY_DIR))
 
@@ -162,8 +162,8 @@ def _build_synthetic_onnx_bundle(bundle_dir: Path) -> tuple[Path, _TinyBackbone,
     rng = np.random.default_rng(7)
     np.savez(
         head_path,
-        weight=rng.normal(0.0, 0.2, size=(3584, 4)).astype(np.float64),
-        bias=np.array([0.1, 0.8, -0.2, -0.3], dtype=np.float64),
+        weight=rng.normal(0.0, 0.2, size=(3584, len(CLASSES))).astype(np.float64),
+        bias=np.array([0.1, 0.8, -0.2, -0.3, 0.05][: len(CLASSES)], dtype=np.float64),
         shift=np.zeros(3584, dtype=np.float64),
         div=np.ones(3584, dtype=np.float64),
         sample_l2=np.array(True),
@@ -489,7 +489,7 @@ def test_pyside6_gui_dark_mode_theme_and_dual_mode_switching(tmp_path: Path, mon
     assert win.brand_icon_label is not None and not win.brand_icon_label.pixmap().isNull()
     assert not hasattr(win, "mode_pill")
     assert not hasattr(win, "lbl_channels")
-    assert win.subtitle_label.text() == "XRD 晶系初筛与谱形核查"
+    assert win.subtitle_label.text() == "ABO₃ 钙钛矿五晶系 XRD 识别与谱形核查"
     assert win.ey1.text() == "主晶系判定"
     assert win.ey2.text() == "谱形复核"
     assert win.lbl_pred_disclaimer.text() == "未校准相对匹配分，非严格概率。"
@@ -709,8 +709,8 @@ def test_pyside6_gui_dark_mode_theme_and_dual_mode_switching(tmp_path: Path, mon
     app.processEvents()
     assert win._lang == "en"
     assert win.btn_lang.text() == "中文"
-    assert win.subtitle_label.text() == "XRD Symmetry Screening & Profile Inspection"
-    assert win.btn_mode_piezo.text() == "Piezoceramics (4-System)"
+    assert win.subtitle_label.text() == "ABO3 5-System XRD Screening & Profile Inspection"
+    assert win.btn_mode_piezo.text() == "Piezoceramics (5-System)"
     assert win.btn_mode_general.text() == "General Inorganic (7-System)"
     assert win.ey1.text() == "Primary Symmetry"
     assert win.ey2.text() == "Profile Check"

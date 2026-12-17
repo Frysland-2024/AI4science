@@ -1,4 +1,4 @@
-"""Synthetic unit tests for PiezoAI v1.0.0 multi-format parser, review hint,
+"""Synthetic unit tests for PiezoAI v1.1.0 multi-format parser, review hint,
 zoom window slicing, and CSV/XLSX summary exports.
 """
 
@@ -18,7 +18,7 @@ import torch
 from torch import nn
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.0.0"
+DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.1.0"
 if str(DEPLOY_DIR) not in sys.path:
     sys.path.insert(0, str(DEPLOY_DIR))
 
@@ -175,7 +175,7 @@ def test_review_hint_entropy_and_pseudocubic_caution():
 
     # Pseudocubic T/C caution even below entropy threshold
     r_pc = evaluate_review_hint(
-        [0.05, 0.30, 0.04, 0.61], CLASSES, coverage=0.95, min_coverage=0.857
+        [0.01, 0.28, 0.01, 0.69, 0.01], CLASSES, coverage=0.95, min_coverage=0.857
     )
     assert r_pc["pseudocubic_caution"]
     assert r_pc["level"] == "caution"
