@@ -1,5 +1,17 @@
 # Project History — Public Research Timeline
 
+## 2026-12-17: Close the bounded ABO3 simulation-augmentation check
+
+A paired diagnostic kept the encoder frozen and compared measured-only
+adaptation with nominal simulated perovskite augmentation of the same
+four-class head. It did not improve the established group- or project-held-out
+checks. The cohort did not support a verified multi-family holdout with
+adequate class coverage, so this is not a cross-family generalization result.
+An earlier project-held-out gain used a shared simulated pool without family
+exclusion and cannot substitute for that evidence. No candidate was promoted,
+and the deployment and evaluation protocols remain frozen. This one-time
+check did not reopen the research development cycle.
+
 ## 2026-12-17: Close the AI4science research development cycle
 
 The owner formally closed the cycle and placed the existing models, software, data, simulators, and PXRD Analysis Skill into frozen maintenance. Completed artifacts and known scientific limits are preserved; owner-terminated campaigns and unfinished historical experiments are not pending work. Thesis and academic publication are separate matters. No frozen artifact or evaluation protocol changed. See [CURRENT_STATE.md](CURRENT_STATE.md#project-closure-2026-12-17).
