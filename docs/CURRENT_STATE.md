@@ -26,6 +26,8 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 | **GEN4.1** | **TERMINATED** (2026-12-17) | Prior deferred plan is closed; historical artifacts retained. |
 | **GEN4.3 (domain-specific)** | **TERMINATED** (2026-12-17) | Domain-priority direction and v2 candidate-admission protocol recorded for provenance only ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [GEN4_3_DATA_PROTOCOL.md](archive/GEN4_3_DATA_PROTOCOL.md)); no formal split, training, or scoring authorized. |
 | **Ceramic-XRD case study** | **CLOSED / HANDED OFF** (2026-12-01) | Generic closure record only ([EXTERNAL_CERAMIC_XRD_COLLABORATION.md](EXTERNAL_CERAMIC_XRD_COLLABORATION.md)). Separate archived case-study track, distinct from the host laboratory's internal PIEZO powder-XRD cohort retained locally for PiezoAI. Working materials remain outside this repository. |
+| **PQE (Quantitative Extension)** | **DEFERRED / ARCHIVED** (2026-12-18) | R&D terminated and archived locally (`_local/tasks/piezo_lattice_explore_20261217/`). Simulated feasibility confirmed without extra ML regressors, but independent Class A real quantitative truth is absent; `PiezoAI v1.2.0` **NOT INITIATED**; `PiezoAI v1.1.0` **UNCHANGED**. |
+| **PGCR (Research Concept)** | **UNVALIDATED / DEFERRED** (2026-12-18) | Independent research concept archived at [PGCR_RESEARCH_CONCEPT_20261218.md](archive/PGCR_RESEARCH_CONCEPT_20261218.md) (`RESEARCH CONCEPT — UNVALIDATED — DEFERRED`); references PQE reserve; no development initiated. |
 
 ### PiezoAI v1.1.0 unified evaluation口径 (2026-12-17)
 

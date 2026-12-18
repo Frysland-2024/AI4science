@@ -34,6 +34,7 @@
 - [Parent-budget experiment](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md).
 
 ## History, negative results and older proposals
+- [PGCR research concept (2026-12-18)](archive/PGCR_RESEARCH_CONCEPT_20261218.md) — `RESEARCH CONCEPT — UNVALIDATED — DEFERRED`; physics-guided classification refinement reserve referencing local PQE archive.
 - [Archived PAW research and v0.8 prototype](../archive/README.md) — discontinued auxiliary anomaly-warning module; source assets and negative results retained for reproducibility.
 - [Research history](PROJECT_HISTORY.md).
 - [Archive index](../archive/README.md).
