@@ -11,7 +11,7 @@
     "thesis_and_publication_status": "SEPARATE_MATTERS",
     "authority": "docs/CURRENT_STATE.md"
   },
-  "target": "measured PIEZO and related ABO3 seven-crystal-system classification",
+  "target": "Historical seven-system PXRD research. The deployed ABO3 classifier supports five crystal systems.",
   "general_model_role": "pretraining infrastructure",
   "opxrd98": "historical and already authorized evaluation; no dedicated optimization",
   "extreme_ood": "RETIRED: zero weight in all new model selection, early stopping, acceptance and optimization; historical diagnostics only, no routine new runs",
@@ -26,7 +26,7 @@
   "synthetic_test_policy": "Preserve full frozen Gen4 80/10/10 Test cohort (15496 parents). Replace prospective six-profile OOD scoring with nominal and fixed in-range single-spectrum evaluation. No intersection or resplit. Gen3 comparisons require separate leakage audit; no new scoring authorized.",
   "gen3": "TERMINATED: historical reference only",
   "gen43_evaluation_scope": "independent measured sample and batch; independently sourced identical structures and exact compositions permitted after source/sample independence checks; known-structure independent-perturbation development allowed; unseen-structure/family generalization optional; no formal split/training/scoring authorization",
-  "piezoai_deployment": "PiezoAI4-v1.0.0 local four-system research preview (see docs/state/piezoai_current.json); PAW discontinued and archived; no further expansion planned",
+  "piezoai_deployment": "PiezoAI v1.1.0 official local five-system release (see docs/state/piezoai_current.json). PAW discontinued and archived.",
   "repository_hygiene": "Public-only hygiene verified (2026-12-14); legacy modules consolidated under archive/; V11 CI retired; cover & README synced",
   "local_asset_governance": {
     "date": "2026-12-17",

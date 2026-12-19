@@ -131,7 +131,7 @@ def _audit_bundle_hygiene(bundle_dir: Path, *, include_gui: bool = True) -> None
         if p.suffix.lower() in FORBIDDEN_DATA_EXTS:
             raise AssertionError(f"Forbidden file extension in portable bundle: {p}")
     check_paths = [
-        *(bundle_dir / f for f in CORE_FILES),
+        *(bundle_dir / f for f in CORE_FILES if include_gui or f != "piezoai_gui.py"),
         bundle_dir / "models" / "model_bundle.json",
         bundle_dir / "PiezoAI_CLI.bat",
         bundle_dir / "DragDrop_PiezoAI.bat",
@@ -144,6 +144,18 @@ def _audit_bundle_hygiene(bundle_dir: Path, *, include_gui: bool = True) -> None
             raise AssertionError(f"Hardcoded drive path found in {check_file.name}")
 
 
+def _write_archive(bundle_dir: Path, zip_path: Path) -> None:
+    tmp_zip = zip_path.with_suffix(".zip.tmp")
+    with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for file_path in sorted(bundle_dir.rglob("*")):
+            rel = file_path.relative_to(bundle_dir)
+            if "__pycache__" in rel.parts or rel.suffix.lower() in {".pyc", ".pyo"}:
+                continue
+            if file_path.is_file():
+                zf.write(file_path, arcname=(Path(bundle_dir.name) / rel).as_posix())
+    tmp_zip.replace(zip_path)
+
+
 def build_portable(
     output_dir: Path | None = None,
     *,
@@ -152,7 +164,7 @@ def build_portable(
 ) -> dict[str, object]:
     out_root = Path(output_dir).resolve() if output_dir else (REPO_ROOT / "_local" / "dist_portable")
     bundle_dir = out_root / "PiezoAI_v1.1.0_portable"
-    zip_path = out_root / "PiezoAI_v1.1.0_portable.zip"
+    zip_path = out_root / f"{bundle_dir.name}.zip"
     cache_dir = out_root / "_cache"
 
     if bundle_dir.exists():
@@ -279,12 +291,7 @@ def build_portable(
         gui_verify_payload = json.loads(gui_proc.stdout)
 
     if not skip_zip:
-        tmp_zip = zip_path.with_suffix(".zip.tmp")
-        with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-            for file_path in sorted(bundle_dir.rglob("*")):
-                if file_path.is_file():
-                    zf.write(file_path, arcname=f"PiezoAI_v1.0.0_portable/{file_path.relative_to(bundle_dir).as_posix()}")
-        tmp_zip.replace(zip_path)
+        _write_archive(bundle_dir, zip_path)
 
     uncompressed_bytes = _dir_size_bytes(bundle_dir)
     zip_bytes = zip_path.stat().st_size if zip_path.is_file() else 0

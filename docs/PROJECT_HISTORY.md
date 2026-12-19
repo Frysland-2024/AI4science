@@ -15,8 +15,7 @@ parity gates. The PyTorch, five-class linear-head, and ONNX candidate artifacts
 are sealed locally as an optional five-class candidate; `PiezoAI v1.0.0` remains
 the frozen default deployment and four-class `PiezoAI-ABO3-FT-v1.1-rc1` remains
 sealed and untouched. Monoclinic gains are primarily simulated-domain evidence
-with an explicitly documented physical resolution limit on sub-0.1-degree
-ultra-weak monoclinic shear in unseen families.
+with a missed weak-distortion case under the tested simulation settings.
 
 ## 2026-12-17: Independent ABO3 feature-space fine-tuning and local candidate sealing
 
@@ -1006,6 +1005,5 @@ The PIEZO structural catalogue and simulation assets are frozen for local mainte
 
 Today's full ABO₃ optimization chain (`PiezoAI v1.0.0` frozen 4-class baseline → Dot Flat 4-class linear candidate → `PiezoAI-ABO3-FT-v1.1-rc1` 4-class full-encoder fine-tuning → verified 9-structure COD CC0 monoclinic perovskite supplementation → `PiezoAI-ABO3-FT5-v1.2-rc1` 5-class full-encoder fine-tuning) has been unified, audited, and promoted to the sole official software release **`PiezoAI v1.1.0`** (`deployments/PiezoAI_v1.1.0/`).
 
-- **Unified Metrics (`PiezoAI v1.1.0`)**: Real Category I (19-group LOGO, n=133) **130/133 (97.74%, 4-class Macro-F1 0.9902, false-monoclinic absorption 1.50%)**; Real Category II (lineage-held-out, n=23) **16/23**; External Zenodo `18233071` BaTiO₃ (n=19) **19/19 (M=0)**; Blind5-Main-Voigt (seed `20261288`, n=1,424) **96.67%** 5-class Macro (**97.92%** 4-class O/T/R/C, Monoclinic Recall **91.67%**, Precision **100.0%**, F1 **0.9565**, weak-monoclinic MPB **87.50%**); Blind5-Stress **88.70%**; Blind5-StrainTexture **83.24%**.
-- **Engineering & Packaging**: Reused the validated PySide6 GUI, CLI, multi-format XRD parser, `{111}/{200}` zoom, and CSV/JSON/XLSX exporter; exported CPU ONNX backbone (`31.51 MB`, PyTorch parity `< 3.2e-6` on logits / `< 8.9e-7` on scores); calibrated 5-class Shannon entropy review threshold to `H > 0.850` (5.26% OOF Cat I FPR, 3/3 OOF error capture); built and verified zero-install Windows portable bundle (`PiezoAI_v1.1.0_portable.zip`).
-- **Governance & Cleanup**: Retired and removed `PiezoAI v1.0.0` deployment and staging candidate duplicates while preserving raw lab data, unique 5-class ABO₃ structures, `GEN4 V3.1` base model, simulator, reproducible training/eval scripts, and unified acceptance records. This ABO₃ R&D cycle is formally closed; software enters normal maintenance.
+- **Release checks** — The [acceptance record](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) distinguishes measured results, same-pool simulated profiles and evidence gaps. The release uses CPU ONNX inference and five-class entropy review.
+- **Governance & Cleanup**: Retired and removed `PiezoAI v1.0.0` deployment and staging candidate duplicates while preserving raw lab data, unique 5-class ABO₃ structures, `GEN4 V3.1` base model, simulator, retained training and evaluation scripts with incomplete historical dependencies, and unified acceptance records. This ABO₃ R&D cycle is formally closed; software enters normal maintenance.

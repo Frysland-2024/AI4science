@@ -1954,7 +1954,8 @@ class PiezoAIMainWindow(QMainWindow):
             else:
                 self.spin_entropy.setEnabled(True)
                 self.spin_sidehead.setEnabled(False)
-                self.spin_sidehead.setToolTip(tr(lang, "sidehead_fallback_tip"))
+                calibrated = self.predictor.review_mode_for(False) == "entropy_only_calibrated"
+                self.spin_sidehead.setToolTip(tr(lang, "sidehead_entropy_tip" if calibrated else "sidehead_fallback_tip"))
 
         self._update_kpis()
 
@@ -1964,6 +1965,7 @@ class PiezoAIMainWindow(QMainWindow):
         self._general_entropy_th = predictor.general_entropy_threshold
         self._piezo_sidehead_th = predictor.sidehead_threshold
         self._active_mode = predictor.mode
+        self.btn_mode_general.setVisible(predictor.general7_loaded)
 
         self.btn_mode_general.setEnabled(predictor.general7_loaded)
         self.btn_mode_general.setToolTip(
@@ -2247,7 +2249,7 @@ class PiezoAIMainWindow(QMainWindow):
                 sidehead_threshold=sth,
                 mode="piezo",
             )
-            review_mode = "plan_d_dual_gate" if rev["sidehead_available"] else "entropy_only_fallback"
+            review_mode = self.predictor.review_mode_for(rev["sidehead_available"])
             rec.result = PredictionResult(
                 sample=r.sample,
                 filename=r.filename,

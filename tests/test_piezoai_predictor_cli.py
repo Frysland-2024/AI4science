@@ -294,6 +294,10 @@ def test_predictor_single_batch_and_exports(tmp_path: Path):
     assert len(ok_rows) == 2 and ok_rows[0]["confidence_calibrated"] is False
     assert ok_rows[0]["alert_enabled"] is True
 
+    standalone = out_dir / "standalone.json"
+    save_predictions(results, json_path=standalone)
+    assert json.loads(standalone.read_text(encoding="utf-8"))["head_version"] == predictor.head_version
+
     # General 7-system CLI end-to-end uses the EXACT SAME fixed columns with N/A alerts
     gen_out = tmp_path / "out_general"
     rc = cli_main(
@@ -410,17 +414,32 @@ def test_relocated_chinese_path_cli_without_xrd_robustness(tmp_path: Path):
     assert len(payload["results"][0]["scores"]) == 7
 
 
+def test_release_zip_root_and_no_bytecode(tmp_path: Path):
+    import zipfile
+    from build_portable import _write_archive
+
+    root = tmp_path / "PiezoAI_v1.1.0_portable"
+    (root / "__pycache__").mkdir(parents=True)
+    (root / "__pycache__" / "test.pyc").touch()
+    (root / "PiezoAI.bat").touch()
+    archive = tmp_path / f"{root.name}.zip"
+    _write_archive(root, archive)
+    with zipfile.ZipFile(archive) as zf:
+        assert zf.namelist() == [f"{root.name}/PiezoAI.bat"]
+
+
 def test_real_bundle_onnx_vs_pytorch_parity_if_present():
     models_dir = DEPLOY_DIR / "models"
-    if not (
-        (models_dir / "piezoai_backbone.onnx").is_file()
-        and (models_dir / "gen4_general7_head.onnx").is_file()
-        and (DEPLOY_DIR / "gen4_v31_encoder.pt").is_file()
-    ):
-        pytest.skip("Local frozen weights not present in repository checkout")
+    manifest = json.loads((models_dir / "model_bundle.json").read_text(encoding="utf-8"))
+    required = [manifest["artifacts"][key]["filename"] for key in ("backbone_onnx", "head_npz", "encoder_pt")]
+    if not any((folder / name).is_file() for name in required for folder in (models_dir, DEPLOY_DIR)):
+        pytest.skip("No private model files in this checkout")
 
     p_onnx = PiezoAIPredictor(models_dir, backend="onnx")
     p_pt = PiezoAIPredictor(models_dir, backend="pytorch")
+    assert p_onnx.head_version == p_pt.head_version == "PiezoAI-v1.1.0"
+    assert p_onnx.entropy_threshold == p_pt.entropy_threshold == 0.850
+    assert not p_onnx.sidehead_loaded and not p_pt.sidehead_loaded
     t1, v1 = _synthetic_spectrum_xy(31.5, 45.2, 80.0)
 
     r_onnx = p_onnx.predict_spectrum(t1, v1, sample_name="parity")
@@ -434,6 +453,15 @@ def test_real_bundle_onnx_vs_pytorch_parity_if_present():
     assert abs((r_onnx.entropy or 0.0) - (r_pt.entropy or 0.0)) < 1e-5
     if r_onnx.sidehead_score is not None and r_pt.sidehead_score is not None:
         assert abs(r_onnx.sidehead_score - r_pt.sidehead_score) < 5e-5
+
+    assert list(r_onnx.scores) == list(r_pt.scores) == [c.title() for c in CLASSES]
+    assert r_onnx.review_mode == r_pt.review_mode == "entropy_only_calibrated"
+    if not manifest.get("general7_enabled"):
+        assert not p_onnx.general7_loaded and not p_pt.general7_loaded
+        for predictor in (p_onnx, p_pt):
+            disabled = predictor.predict_spectrum(t1, v1, sample_name="disabled", mode="general")
+            assert disabled.status == "ERROR" and "unavailable" in disabled.error
+        return
 
     # General 7-system real-weights ONNX vs PyTorch parity
     rg_onnx = p_onnx.predict_spectrum(t1, v1, sample_name="parity_g7", mode="general")

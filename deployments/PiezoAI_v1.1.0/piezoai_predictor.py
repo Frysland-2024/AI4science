@@ -337,12 +337,14 @@ class PiezoAIPredictor:
         self.bundle = _load_bundle_manifest(self.model_dir)
         self.artifacts: dict[str, Any] = self.bundle["artifacts"]
         self.head_version = str(self.bundle["version"])
+        if tuple(self.bundle["supported_classes"]) != CLASSES:
+            raise ValueError("Model bundle class order does not match the classifier")
         self.min_coverage = float(
             self.bundle.get("min_observed_training_coverage", DEFAULT_MIN_COVERAGE)
         )
         self.min_coverage_bins = int(self.bundle.get("min_coverage_bins", MIN_COVERAGE_BINS))
         self.entropy_threshold = float(
-            DEFAULT_ENTROPY_THRESHOLD
+            self.bundle.get("default_entropy_threshold", DEFAULT_ENTROPY_THRESHOLD)
             if entropy_threshold is None
             else entropy_threshold
         )
@@ -495,6 +497,13 @@ class PiezoAIPredictor:
             return self._pt_sidehead.version
         return str(self.bundle.get("sidehead_version", "PiezoAI-Sidehead-v4-S12-5SeedEnsemble"))
 
+    def review_mode_for(self, sidehead_available: bool) -> str:
+        if sidehead_available:
+            return "plan_d_dual_gate"
+        if self.bundle.get("review_mode") == "entropy_only_calibrated":
+            return "entropy_only_calibrated"
+        return "entropy_only_fallback"
+
     def verify_integrity(self) -> dict[str, Any]:
         """Return active backend, mode, head availability, and verified manifest metadata."""
         return {
@@ -529,6 +538,8 @@ class PiezoAIPredictor:
         active_mode = _validate_mode(mode)
         x_main = np.concatenate(main_batch, axis=0).astype(np.float32, copy=False)
         if active_mode == "general":
+            if not self.general7_loaded:
+                raise RuntimeError("General mode is unavailable for this model bundle")
             if self.backend == "onnx":
                 if self._ort_general7 is None:
                     raise RuntimeError("通用无机 7 晶系模型头（gen4_general7_head.onnx）未加载")
@@ -665,9 +676,7 @@ class PiezoAIPredictor:
                 review_guidance=(),
             )
 
-        review_mode = (
-            "plan_d_dual_gate" if review["sidehead_available"] else "entropy_only_fallback"
-        )
+        review_mode = self.review_mode_for(review["sidehead_available"])
         return PredictionResult(
             sample=sample,
             filename=filename,
@@ -995,7 +1004,7 @@ def save_predictions(
         head_ver = (
             GENERAL7_HEAD_VERSION
             if active_mode == "general"
-            else (predictor.head_version if predictor else "PiezoAI4-v1.0.0")
+            else (predictor.head_version if predictor else (results[0].head_version if results else None))
         )
         payload: dict[str, Any] = {
             "mode": active_mode,

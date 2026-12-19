@@ -13,16 +13,16 @@ Crystal-system identification from powder X-ray diffraction (PXRD) patterns via 
 | Track | Status | Reference |
 |---|---|---|
 | **Phase 1 (V9)** | **COMPLETE / FROZEN** — Controlled Dynamic JS vs matched Dynamic ERM (+5.46 pp Simulated OOD Macro-F1; RRUFF-301 few-shot gains) | [RESULTS.md](xrd_robustness/reports/RESULTS.md) · [Supervision Framing](docs/archive/PXRD_SUPERVISION_FRAMING.md) |
-| **GEN3 → GEN4 / GEN4.2 V3.1** | **DEVELOPMENT TERMINATED; FROZEN BASELINE RETAINED** — 154,975-parent Cu Kα simulator, multi-task supervision, broadening & March–Dollase audits closed | [GEN4.2 Final Freeze](docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) · [Closure Audit](docs/GEN4_2_CLOSURE_AUDIT_20261213.md) |
+| **GEN3 → GEN4 / GEN4.2 V3.1** | **DEVELOPMENT TERMINATED; FROZEN BASELINE RETAINED** — Cu Kα simulator with a source library of 154,975 records (154,968 distinct parent fingerprints), multi-task supervision, broadening & March–Dollase audits closed | [GEN4.2 Final Freeze](docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) · [Closure Audit](docs/GEN4_2_CLOSURE_AUDIT_20261213.md) |
 | **PiezoAI v1.1.0** | **OFFICIAL LOCAL RELEASE (NORMAL MAINTENANCE)** — Standalone PySide6 desktop GUI, CLI, portable zero-install bundle, and CPU ONNX Runtime backend (`model_bundle.json`): ABO₃ domain-adapted ResNet18 backbone + unified 5-crystal-system head (`Monoclinic`, `Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`), multi-format parsing (`.rasx/.raw/.ras`/text), `{111}/{200}` zoom, batch CSV/JSON/XLSX export, and calibrated 5-class entropy review (`H > 0.850`); prior v1.0.0 and staging candidates retired | [Deployment Pointer](docs/state/piezoai_current.json) · [ACCEPTANCE.md](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) · [README_DEPLOY.md](deployments/PiezoAI_v1.1.0/README_DEPLOY.md) |
 
 ### PiezoAI v1.1.0 unified research & acceptance metrics (2026-12-17)
 
-- **Real Laboratory Category I (strict 19-group lineage-held-out LOGO, n = 133):** Top-1 accuracy **130/133 (97.74%)**, 4-class Macro-F1 **0.9902** (`O 30/30`, `T 61/63`, `R 32/33`, `C 7/7`), false-monoclinic absorption **2/133 (1.50%)** — outperforming retired `PiezoAI v1.0.0` (129/133, 96.99%, Macro-F1 0.9440).
-- **Real Laboratory Category II (strict lineage-held-out complex/MPB/PPT/impurity, n = 23):** **16/23 (69.57%)** (`M = 1`; 2 samples contain non-perovskite monoclinic impurity phases).
-- **External Public Real Validation (Zenodo `18233071`, n = 19 tetragonal BaTiO₃):** **19/19 (100.0%, `M = 0`)**.
-- **Untouched 5-Class Blind Voigt Suites (seed `20261288`, n = 1,424 per suite, zero structure overlap):** Blind5-Main 5-class Macro **96.67%** (4-class O/T/R/C **97.92%**, Monoclinic Recall **91.67%**, Precision **100.0%**, F1 **0.9565**, weak-monoclinic MPB `|β-90°| ≤ 0.5°` **87.50%**); Blind5-Stress 5-class Macro **88.70%** (Monoclinic F1 **0.8873**); Blind5-StrainTexture 5-class Macro **83.24%** (Monoclinic F1 **0.8031**). Physical resolution boundary probe (`|β-90°| = 0.086°`) confirms expected sub-0.1° Cu Kα resolution limit.
-- **Calibrated 5-class entropy review (`H > 0.850`, 19-group OOF LOGO 95th percentile):** **5.26% OOF Cat I FPR** (7/133), **100% OOF error capture** (3/3), full-fit Cat I FPR **0.00%** (0/133). Output scores are uncalibrated relative match scores, not strict probabilities or phase-purity certification.
+- Category I (dominant crystal system, reported 19-group LOGO) — **130/133 (97.74%)**, four-class Macro-F1 **0.9902**. The saved confusion matrix supports both values. Per-fold membership and entropy alerts could not be independently reconstructed.
+- Category II (complex patterns) — **16/23** working-reference hits. The public tetragonal BaTiO₃ check yielded **19/19**. Both checks informed the release decision.
+- Blind5-Main — **96.67%** mean recall across five classes on new simulated profiles from the training structure pool. This measures robustness to rendering changes. The real Category I cohort has no monoclinic positives.
+- Review scores express relative matches. Inspect flagged or ambiguous cases manually. See [acceptance and evidence limits](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) for stress tests and the reported entropy threshold.
+
 - **Scope boundary:** Raw lab spectra, sample/process metadata, private structure inventories, model weights, and portable binaries remain strictly local.
 
 ## Phase 1: verified interim method evidence

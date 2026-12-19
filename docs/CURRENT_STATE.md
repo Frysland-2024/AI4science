@@ -19,7 +19,7 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 
 | Track | State | Boundary & authoritative reference |
 |---|---|---|
-| **GEN4.2 V3.1** | **TERMINATED DEVELOPMENT / FROZEN BASELINE RETAINED** (2026-12-17) | 154,975-parent Cu Kα simulator; multi-task backbone frozen. Broadening & March–Dollase audits closed; P2/P3 did not meet promotion gate; no dedicated MD repair retraining authorized. See [GEN4_2_FINAL_FREEZE_DECISION_20261213.md](GEN4_2_FINAL_FREEZE_DECISION_20261213.md). |
+| **GEN4.2 V3.1** | **TERMINATED DEVELOPMENT / FROZEN BASELINE RETAINED** (2026-12-17) | Cu Kα simulator with a source library of 154,975 records (154,968 distinct parent fingerprints); multi-task backbone frozen. Broadening & March–Dollase audits closed; P2/P3 did not meet promotion gate; no dedicated MD repair retraining authorized. See [GEN4_2_FINAL_FREEZE_DECISION_20261213.md](GEN4_2_FINAL_FREEZE_DECISION_20261213.md). |
 | **PiezoAI v1.1.0** | **OFFICIAL LOCAL RELEASE (NORMAL MAINTENANCE)** | Standalone PySide6 desktop GUI, CLI, portable zero-install package, and CPU ONNX Runtime backend (`model_bundle.json`): ABO₃ domain-adapted ResNet18 backbone + unified 5-crystal-system linear head (`Monoclinic`, `Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`). Supports `.rasx/.raw/.ras`/text parsing, `{111}/{200}` local zoom, batch CSV/JSON/XLSX export, and calibrated 5-class entropy review (`H > 0.850`). Supersedes retired `PiezoAI v1.0.0`, Dot Flat, `v1.1-rc1`, and `v1.2-rc1`. See [piezoai_current.json](state/piezoai_current.json), [ACCEPTANCE.md](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md), and [README_DEPLOY.md](../deployments/PiezoAI_v1.1.0/README_DEPLOY.md). |
 | **PAW module** | **DISCONTINUED / ARCHIVED** (2026-12-13) | Retired and not integrated into PiezoAI. Historical prototypes remain local-only archives. |
 | **GEN3** | **TERMINATED** (2026-12-17) | Historical reference only; completed epoch-50 checkpoint frozen. See [GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md](archive/GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md). |
@@ -29,13 +29,13 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 | **PQE (Quantitative Extension)** | **DEFERRED / ARCHIVED** (2026-12-18) | R&D terminated and archived locally (`_local/tasks/piezo_lattice_explore_20261217/`). Simulated feasibility confirmed without extra ML regressors, but independent Class A real quantitative truth is absent; `PiezoAI v1.2.0` **NOT INITIATED**; `PiezoAI v1.1.0` **UNCHANGED**. |
 | **PGCR (Research Concept)** | **UNVALIDATED / DEFERRED** (2026-12-18) | Independent research concept archived at [PGCR_RESEARCH_CONCEPT_20261218.md](archive/PGCR_RESEARCH_CONCEPT_20261218.md) (`RESEARCH CONCEPT — UNVALIDATED — DEFERRED`); references PQE reserve; no development initiated. |
 
-### PiezoAI v1.1.0 unified evaluation口径 (2026-12-17)
+### PiezoAI v1.1.0 evaluation and limits
 
-- **Category I (strict 19-group lineage-held-out LOGO, n = 133):** Top-1 accuracy **130/133 (97.74%)**, 4-class Macro-F1 **0.9902** (`O 30/30`, `T 61/63`, `R 32/33`, `C 7/7`), false-monoclinic absorption **2/133 (1.50%)** (vs. retired `PiezoAI v1.0.0`: 129/133 [96.99%], Macro-F1 0.9440).
-- **Category II (strict lineage-held-out complex/MPB/PPT/impurity, n = 23):** **16/23 (69.57%)** (`M = 1`; 2 samples contain non-perovskite monoclinic impurity phases).
-- **External Public Real Validation (Zenodo `18233071`, n = 19 tetragonal BaTiO₃):** **19/19 (100.0%, `M = 0`)**.
-- **Untouched 5-Class Blind Voigt Suites (seed `20261288`, n = 1,424 per suite):** Blind5-Main 5-class Macro **96.67%** (4-class O/T/R/C **97.92%**, Monoclinic Recall **91.67%**, Precision **100.0%**, F1 **0.9565**, weak-monoclinic MPB `|β-90°| ≤ 0.5°` **87.50%**); Blind5-Stress 5-class Macro **88.70%** (Monoclinic F1 **0.8873**); Blind5-StrainTexture 5-class Macro **83.24%** (Monoclinic F1 **0.8031**). Physical resolution probe (`|β-90°| = 0.086°`) yields 0/20 monoclinic, confirming the sub-0.1° Cu Kα resolution limit.
-- **Calibrated 5-class entropy review (`H > 0.850`, 19-group OOF LOGO 95th percentile):** **5.26% OOF Cat I FPR** (7/133), **3/3 (100%)** OOF error capture, full-fit Cat I FPR **0.00%** (0/133). Output scores are uncalibrated relative match scores among 5 classes; not strict probabilities or phase-purity certification.
+- Category I (dominant crystal system, reported 19-group LOGO) — **130/133 (97.74%)**, four-class Macro-F1 **0.9902**. The saved confusion matrix supports both values. Per-fold membership and entropy alerts could not be independently reconstructed.
+- Category II (complex patterns) — **16/23** working-reference hits. The public tetragonal BaTiO₃ check yielded **19/19**. Both checks informed the release decision.
+- Blind5-Main — **96.67%** mean recall across five classes on new simulated profiles from the training structure pool. This measures robustness to rendering changes. The real Category I cohort has no monoclinic positives.
+- Review scores express relative matches. Inspect flagged or ambiguous cases manually. See [acceptance and evidence limits](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) for stress tests and the reported entropy threshold.
+
 - **Design principle (2026-12-13):** AI should adapt to experimental measurements rather than forcing lab scans to match idealized ranges ([PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md](PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md)).
 
 ## 3. Retained scientific decisions and frozen validation boundaries
