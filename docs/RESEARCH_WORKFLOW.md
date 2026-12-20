@@ -11,10 +11,24 @@
 
 ## 2. Core evidence map
 
-- Current state and deployment: [`CURRENT_STATE.md`](CURRENT_STATE.md), [`state/piezoai_current.json`](state/piezoai_current.json), [`GEN4_2_FINAL_FREEZE_DECISION_20261213.md`](GEN4_2_FINAL_FREEZE_DECISION_20261213.md)
-- Phase 1 frozen evidence: [`../xrd_robustness/reports/RESULTS.md`](../xrd_robustness/reports/RESULTS.md), [`archive/PXRD_SUPERVISION_FRAMING.md`](archive/PXRD_SUPERVISION_FRAMING.md), [`archive/PXRD_EVIDENCE_CLOSURE.md`](archive/PXRD_EVIDENCE_CLOSURE.md)
-- Methodology, reporting standard, and lineage: [`archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md`](archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md), [`archive/PXRD_RESULT_REPORTING_STANDARD.md`](archive/PXRD_RESULT_REPORTING_STANDARD.md), [`archive/PXRD_NOVELTY_LITERATURE_LINEAGE.md`](archive/PXRD_NOVELTY_LITERATURE_LINEAGE.md)
-- Chronology: [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md)
+- [Evidence by question](CURRENT_STATE.md#evidence-by-question) links the matched comparison, parent-budget study, calibration audit, historical V11 evaluation and laboratory release.
+- [Project closure](state/gen4_domain_direction.json), [GEN4.2 freeze](GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [current release](state/piezoai_current.json) record dispositions and versions.
+- For historical context, consult the [Phase 1 framing](archive/PXRD_SUPERVISION_FRAMING.md), [completed checks](archive/PXRD_EVIDENCE_CLOSURE.md), [method details](archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md), [reporting conventions](archive/PXRD_RESULT_REPORTING_STANDARD.md), [literature lineage](archive/PXRD_NOVELTY_LITERATURE_LINEAGE.md) and [chronology](PROJECT_HISTORY.md).
+
+### Reviewing existing work
+
+1. Recover the original question, the agreed acceptance criteria and any later decision that changed them. Distinguish the V9 method comparison, the PiezoAI application, thesis delivery and a possible publication. A requirement for one needs explicit justification before applying it to another.
+2. Follow the index to the underlying results, including supplements and negative findings. Check the model version, cohort, label source, unit of analysis, split, baseline and uncertainty relevant to the claim. A count of scans alone cannot establish how many independent materials were tested. Keep private records local.
+3. Report the strongest supported conclusion and cite its source. Classify any remaining concern by what it affects.
+
+| Finding | How to report it |
+|---|---|
+| Unmet criterion | Quote the agreed requirement and show where the evidence falls short. Explain which conclusion changes. |
+| Limit of the evidence | State what the result covers and which stronger inference remains unsupported. For example, same-budget gains do not quantify parent savings. |
+| Unverified detail | Identify the records checked and the unavailable detail. A missing public file alone cannot establish that an experiment was never run. |
+| Optional extension | Name the new question it would answer. Keep it out of the completion criteria unless the owner adopts it. |
+
+For a publication assessment, compare primary studies with similar tasks, datasets, splits and metrics. Separate the observed effect from its novelty and relevance to the proposed venue. Avoid arbitrary grades or claims about what reviewers would require. If challenged, revisit the specific evidence and state which fact or criterion, if any, changed the assessment.
 
 ## 3. Experiment & reporting protocol
 

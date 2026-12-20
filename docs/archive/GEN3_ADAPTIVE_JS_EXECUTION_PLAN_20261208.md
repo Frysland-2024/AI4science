@@ -1,6 +1,10 @@
 # AI4science — Gen3 + Adaptive JS 单模型执行方案（2026-12-08）
-状态：OWNER_CONFIRMED_DESIGN / PLAN_ONLY（2026-12-08 修订）；三视图、每5轮 Val、patience=4、每日01:00–12:00与两晚目标已由研究者确认。此记录本身不启动任务；待研究者向 DOT 下达实施/训练/评分授权并通过新 Stage 0。不得启用旧任务或改旧实验/research_state.json。
-基准：本地 main eef467cf6e890ce249c6641d132f66e3547a7512；docs/CURRENT_STATE.md、research_state.json、AGENTS.md。此前 ERM-first/Gen3 决策保留为历史记录；本修订确认下一步采用直接单一三视图 Adaptive JS，不是已执行的科研状态。旧 380 campaign 已终止；_local/v11_lambda12_finish_20261208/CANCELLED_BY_OWNER.json 记录 00:49:50 +08:00 JS12 续跑及其 Test 取消，保留 epoch70，旧任务全部 Disabled。严禁继续旧训练。
+
+**归档说明** GEN3 已于 2026-12-17 终止，保留冻结的第 50 轮检查点。下文的排期、上限和执行条件仅记录原始设计。实际状态见[当前状态](../CURRENT_STATE.md)。
+
+**2026-12-08 设计记录** 研究者当时确认了三视图、每 5 轮验证、patience=4、每日 01:00–12:00 与两晚目标。实施、训练或评分前需另行授权并通过新的 Stage 0。
+
+基准：本地 main eef467cf6e890ce249c6641d132f66e3547a7512；docs/CURRENT_STATE.md、research_state.json、AGENTS.md。此前 ERM-first/Gen3 决策保留为历史记录；本修订当时拟采用单一三视图 Adaptive JS。旧 380 campaign 已终止；_local/v11_lambda12_finish_20261208/CANCELLED_BY_OWNER.json 记录 00:49:50 +08:00 JS12 续跑及其 Test 取消，保留 epoch70，旧任务全部 Disabled。严禁继续旧训练。
 
 ## 1. 交付目标与实验边界
 以材料学问题为主：利用同一母结构的测量等价关系作为附加监督，得到能在模拟扰动与真实实验谱上竞争的七晶系预测模型。Phase 1 V9 冻结证据提供已有方法对照，下一步集中资源在绝对性能而不是扩大 HPO。既有 Gen2/V11 的 ERM、JS、诊断及负结果原样保留。只计划一个新的 Gen3-A0 Adaptive JS 模型、一随机种子、最多 100 parent epochs（含 2 epoch CE warm-up）；不重新训练独立 ERM、不做固定 lambda 网格、不新增结构或重分数据、不做额外架构/多种子/消融、不购买云算力。无同 Gen3 匹配 ERM，绝不可把新旧模型差值归因于 JS、模拟器、波长或某一个组件；V9 受控证据与 Gen3 整体效果分开叙述。单种子不能声称跨种子稳定性。Phase 2 完整性和论文状态仍需最终证据与 owner 审核。
@@ -51,7 +55,7 @@ L=L_CE + lambda_t*L_JS。
 当前预算：计划正式训练≤21h + 授权最终评分≤1h，在两晚共22小时窗口内安排；工程Stage0≤1h 在正式两晚之前另行完成，合计最多约23 active GPU h（CPU工程/缓存另计）；尚待实际授权执行，不授权租赁或新增费用。正式计时与 GPU ledger 单独新建，不继承旧 380 ledger 或剩余预算。
 
 ## 8. 执行入口与权限
-本文件是已确认设计、尚未执行的方案；DOT 获得 owner 授权后先读最新 main/AGENTS、已终止 receipts 和物理参考，执行 S1→S2→S3→S4→S5 后生成 Stage0 收据/实测预算；没有合格收据或 owner 正式训练授权不得启动 100 epoch。模型冻结、评分授权后执行 final evaluation；不据 Test/真实域结果返回 HPO。
+原方案要求先完成 S1→S2→S3→S4→S5，取得 Stage 0 收据、实测预算及正式训练授权，再按最多 100 轮的上限训练。模型冻结并获评分授权后才可开展最终评价，不据 Test 或真实域结果返回 HPO。该执行流程已随 GEN3 终止。
 权威计划：docs/GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md；本地镜像 _local/GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md。此次仅同步设计文档，不修改结构化实验状态、旧代码、权重、排程或旧结果；DOT 执行时按项目规则提交新实现、配置、测试、收据与真实状态，并验证 Git 同步。
 
 ## 9. Gen3 正式结果（2026-12-09）

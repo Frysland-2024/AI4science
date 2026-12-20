@@ -47,13 +47,12 @@ The schema-4 generated block above reflects the legacy V10–V11 campaign. For c
 - **Domain first, AI second:** Ground design in measurement physics, data provenance, and domain-relevant baselines (e.g., matched two-view Dynamic ERM vs Dynamic JS) before adding ablations or model complexity.
 - **Seek evidence, not a specific paper:** If a source is inaccessible, search for independent primary evidence; never fabricate support or claim to have read an unread source.
 - **Experiment integrity:** Never modify frozen splits, checkpoints, seeds, or evaluation contracts after seeing test results; preserve negative and uncertain results; separate facts from inference; quote numbers directly from machine-readable artifacts.
-- **Source-of-truth hierarchy:**
-  1. Frozen configs, machine-readable results, manifests, and code
-  2. `docs/CURRENT_STATE.md`
-  3. `docs/archive/PXRD_SUPERVISION_FRAMING.md`, `docs/archive/PXRD_EVIDENCE_CLOSURE.md`, `docs/archive/PXRD_RESULT_REPORTING_STANDARD.md`
-  4. `xrd_robustness/reports/RESULTS.md` and linked JSON artifacts
-  5. `README.md` and package READMEs
-  6. `docs/PROJECT_HISTORY.md` and Git history (explains evolution; never overrides current state)
+- **Verify the claim before evaluating it.** Read the latest owner decision, [current state](docs/CURRENT_STATE.md) and the relevant acceptance criteria. Identify the study, version, population, comparator and metric. Assess the original question before considering stronger claims.
+- **Use sources according to the question.**
+  1. For results, check frozen artifacts, manifests, configs and code against the corresponding [study reports](xrd_robustness/reports/RESULTS.md) or [release acceptance record](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md). Distinguish reported figures from independently reproduced ones.
+  2. For scope and status, consult the current decisions and linked state records. Use READMEs as indexes. Archived plans, manuscript notes, `docs/PROJECT_HISTORY.md` and Git history document earlier decisions. They cannot reopen terminated work or impose new acceptance criteria.
+- **Before reporting an evidence gap**, name the specific claim and the required evidence, check the [evidence index](docs/CURRENT_STATE.md#evidence-by-question) and linked supplements, and cite what you found. If a source is inaccessible or a search is inconclusive, state what remains unverified. Keep known limits and optional extensions separate from unmet requirements.
+- **Reassess on the merits.** When challenged, recheck sources under the same criteria. Explain any correction or why the conclusion holds. Ground publication judgments in comparable studies and the target venue. See the [review procedure](docs/RESEARCH_WORKFLOW.md#reviewing-existing-work).
 
 ## 5. Execution, PR hygiene & change delivery
 

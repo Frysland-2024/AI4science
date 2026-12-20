@@ -1,10 +1,6 @@
-# PXRD 项目当前一级定位：监督学习与同源关系监督
+# PXRD Phase 1 研究定位存档：监督学习与同源关系监督
 
-**状态：当前有效**  
-**日期：2026-09-29**  
-**作用：** 统一 README、论文、技术报告与后续公开说明中的项目定位。
-
-**2026-12-04 scope clarification:** This framing describes the completed Phase 1 method and interim evidence (through V9), not a complete standalone paper. The project requires Phase 2 (V10-V11) scale-up, optimization and competitive real-domain evaluation before manuscript writing; Phase 2 execution is deferred. See [current state](../CURRENT_STATE.md).
+**归档说明（原稿 2026-09-29，范围修订 2026-12-04）** 本文记录 V9 阶段的方法定位和当时的论文设想。V10–V11 配对计划已于 2026-12-07 终止，原先要求完成两阶段再写作的安排已失效。论文价值需按拟提出的具体主张单独评估。见[当前状态](../CURRENT_STATE.md)。
 
 ## Phase 1 scientific narrative (2026-12-04; interim method evidence)
 
@@ -23,9 +19,9 @@
 
 **Literature role:** Schopmans, Reiser and Friederich, Digital Discovery 2 (2023), 1414-1424, [DOI](https://doi.org/10.1039/D3DD00071K), Table 1 reports ICSD simulated space-group test accuracy 73.4% (ResNet-10), 79.3% (ResNet-50), 79.9% (ResNet-101); +5.9 pp for the first architecture contrast. This is not the paper's sole contribution or a matched comparison to V9. Xing et al., npj Computational Materials 11, 281 (2025), [DOI](https://doi.org/10.1038/s41524-025-01743-x), abstract reports roughly 5% classification improvement from template element replacement; Fig. 3c contrasts with/without TER. Different task/data and exact percentage convention unresolved; do not label it +5 pp. Publisher search excerpts were checked again on 2026-12-04, but full texts/figure values were not accessible. These are Related Work/Discussion references for the significance of method improvements, not Phase 2 performance competitors or new experiments. Neither proves publishability from a numerical gain alone.
 
-**Narrative bridge:** Phase 1 asks whether the extra relation improves the matched classifier; its answer is favorable within the tested conditions, with a substantial real-domain gap. Phase 2 now requires one same-seed V11 Dynamic JS / Dynamic ERM pair plus the real-PXRD literature comparison and robustness evaluation; see the [380-only plan](../CURRENT_STATE.md). Phase 2 is incomplete/deferred. V9-vs-V11, extra ablations, and seed replication are outside the current plan; any further training requires a new owner decision and revised plan. Neither one pair nor a different-cohort literature row establishes cross-seed stability. The final paper requires both phases and evidence review; this is not manuscript readiness.
+**Original two-phase proposal (superseded).** Phase 1 found a favorable effect in the matched V9 comparison under the tested conditions, with a substantial real-domain gap. The December 4 plan proposed a same-seed V11 Dynamic JS / Dynamic ERM pair, a real-PXRD literature comparison and a robustness evaluation. The paired campaign ended before completion. A single pair or a literature row from a different cohort could not establish cross-seed stability.
 
-**Presentation:** Show a physical same-parent two-view diagram and one compact existing method-effect table/figure (simulated OOD plus few-shot curve; CNRS caveat). Reserve a separate zero-shot real-domain literature performance table for Phase 2. For formal tables keep actual scores, absolute pp and metrics explicit; for short descriptions relative improvements may be used with named baseline, domain and denominator under the reporting standard. Keep material uncertainty visible. No new figure rendering, metrics, experiments or scoring authorized by this narrative.
+**Presentation:** Show a physical same-parent two-view diagram and one compact existing method-effect table/figure (simulated OOD plus few-shot curve, CNRS caveat). The original outline reserved a separate zero-shot real-domain literature table for Phase 2. For formal tables keep actual scores, absolute pp and metrics explicit. For short descriptions relative improvements may be used with named baseline, domain and denominator under the reporting standard. Keep material uncertainty visible. No new figure rendering, metrics, experiments or scoring authorized by this narrative.
 
 See [frozen results](../../xrd_robustness/reports/RESULTS.md), [reporting standard](PXRD_RESULT_REPORTING_STANDARD.md), [literature lineage](PXRD_NOVELTY_LITERATURE_LINEAGE.md), and [current state](../CURRENT_STATE.md).
 

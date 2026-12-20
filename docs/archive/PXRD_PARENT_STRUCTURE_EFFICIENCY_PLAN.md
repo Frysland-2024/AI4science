@@ -1,8 +1,7 @@
 # Parent-Structure Sample Efficiency — supplementary experiment plan
 
 **Recorded:** 2026-10-13  
-**Status:** PROPOSED / READY FOR CODEX IMPLEMENTATION; NO NEW EXPERIMENTAL RESULT  
-**Owner of next execution:** CODEX LUNA (user-directed execution)  
+**Status** — Completed supplementary study. See the [final report](../../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) and [paired deltas](../../xrd_robustness/reports/parent_budget_efficiency/paired_deltas.csv). The original design below documents the intended procedure. The report records the executed protocol, including the shared fixed-step budget, and the limits of the data-saving analysis.
 **Scope:** an independent **supplementary** investigation, not a reopening of frozen V9 main results or the archived factorization branch.
 
 ## 1. Recovered historical design and scientific rationale

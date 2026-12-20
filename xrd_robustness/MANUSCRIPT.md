@@ -1,13 +1,13 @@
 # Measurement-Equivalence Supervision from Simulator Provenance for PXRD Classification
 
-**Status:** Historical Phase 1 scaffold / interim research notes only. Not a standalone manuscript and not ready for writing or submission. The complete paper requires completed Phase 2 (V10-V11) results and evidence review. Phase 2 execution is deferred; see [current state](../docs/CURRENT_STATE.md).
+**Historical Phase 1 notes.** The paired V11 campaign was terminated on 2026-12-07. Its former manuscript prerequisite has expired. Evaluate any proposed paper against its specific claims and available evidence. See [current state](../docs/CURRENT_STATE.md).
 
 **Original scaffold:** 2026-08-29; **scope corrected:** 2026-12-04
 
 **Result source:** [`reports/RESULTS.md`](reports/RESULTS.md)  
 **Evidence / framing closure:** [`../docs/archive/PXRD_EVIDENCE_CLOSURE.md`](../docs/archive/PXRD_EVIDENCE_CLOSURE.md)
 
-**Future combined-paper structure (planning note, not a complete draft):** Part A presents the controlled Phase 1 method-effect evidence and its domain limitations; cite Schopmans and Xing as Related Work/Discussion, not benchmark rivals. Part B will present the final scaled JS model versus the established real-RRUFF literature comparison pool after Phase 2. No mandatory new ERM or independent comparison experiments; an approved compute-permitting matched V11 ERM supplement may strengthen the method evidence but is not a manuscript gate. No Phase 2 scores exist. See [Phase 1 narrative](../docs/archive/PXRD_SUPERVISION_FRAMING.md) and [current plan](../docs/CURRENT_STATE.md).
+**Original two-part outline (superseded).** Part A covered the controlled V9 method comparison and its limits, with Schopmans and Xing as related work. Part B proposed a scaled JS comparison with published real-RRUFF benchmarks. The paired V11 study stopped early. The [standalone ERM results](../docs/archive/REAL_DOMAIN_COMPETITION_TABLES_20261207.md) cannot supply the missing matched comparison. See the [Phase 1 narrative](../docs/archive/PXRD_SUPERVISION_FRAMING.md) and [supplementary study](reports/PARENT_BUDGET_EFFICIENCY.md).
 
 ## Abstract
 

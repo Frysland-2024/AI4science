@@ -1,6 +1,6 @@
 # GEN4.3 PIEZO 独立数据协议 v2（2026-12-13）
 
-**状态：OWNER 确认的应用目标纠偏；有效于本地审计和候选准入。未冻结任何正式 Train/Val/Test 划分，未授权训练、正式评分或批量谱生成。** 机器规则：[gen4_3_data_protocol.json](../state/gen4_3_data_protocol.json)。GEN4/GEN4.1 的冻结协议保持不变；不干预正在执行的 GEN4.1，不启动 GEN4.2。
+**历史协议。** 2026-12-13 确认的 v2 仅适用于当时的本地审计与候选准入，未冻结正式 Train/Val/Test 划分，也未授权训练、正式评分或批量谱生成。原始规则见 [gen4_3_data_protocol.json](../state/gen4_3_data_protocol.json)。GEN4.3 已于 2026-12-17 终止。下文保留当时的七晶系目标，实际交付的 PiezoAI v1.1.0 支持五个晶系，详见[当前状态](../CURRENT_STATE.md)和[验收记录](../../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md)。
 
 ## 1. 科研目标与评价口径
 

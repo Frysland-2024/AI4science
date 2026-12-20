@@ -39,7 +39,10 @@ Public result artifacts:
 - [reports/validation_results.json](reports/validation_results.json)
 - [reports/simulated_test_results.json](reports/simulated_test_results.json)
 - [reports/rruff301_fewshot_results.json](reports/rruff301_fewshot_results.json)
-- [MANUSCRIPT.md](MANUSCRIPT.md)
+- [Training-set size study](reports/PARENT_BUDGET_EFFICIENCY.md) and [paired results](reports/parent_budget_efficiency/paired_deltas.csv)
+- [Calibration analysis of frozen models](reports/CALIBRATION_ANALYSIS.md)
+
+[MANUSCRIPT.md](MANUSCRIPT.md) preserves the historical Phase 1 outline. See the [evidence index](../docs/CURRENT_STATE.md#evidence-by-question) for the scope of each study.
 
 ## Install
 

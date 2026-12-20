@@ -1,10 +1,10 @@
 # PXRD simulator reuse candidates — 2026-11-03
 
-**Status: ACTIVE THESIS RESEARCH — SOURCE INVESTIGATION FIRST.** The project lead confirmed on 2026-11-03 that the undergraduate thesis has restarted. This document is a **candidate and implementation-decision record**, not evidence that external simulators have already been integrated or that new models have been trained.
+**Archived investigation (2026-11-03).** This record describes simulator candidates and implementation choices at the time the thesis restarted. It establishes neither integration nor training. For the retained baseline and the end of research development, see the [freeze decision](../GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [current state](../CURRENT_STATE.md).
 
 ## Why this direction was selected
 
-After the 2026-10-22 supervisor discussion, the lead prioritized **absolute seven-crystal-system Accuracy on real RRUFF patterns**, with paper-specific RRUFF train/test protocols (not a blanket zero-shot requirement). Their next experiment keeps **same-parent Dynamic JS consistency**, borrows mature simulator implementations, then compares established CNN backbones against the previous ResNet-18-GN + JS system.
+After the 2026-10-22 supervisor discussion, the lead prioritized **absolute seven-crystal-system Accuracy on real RRUFF patterns**, with paper-specific RRUFF train/test protocols (not a blanket zero-shot requirement). The proposal was to keep **same-parent Dynamic JS consistency**, borrow mature simulator implementations, then compare established CNN backbones against the previous ResNet-18-GN + JS system.
 
 Key choices from the 2026-11-03 discussion:
 - **First understand the upstream simulators** and select working components; do not implement or scale training prematurely.

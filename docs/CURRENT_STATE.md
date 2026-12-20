@@ -44,6 +44,15 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 - **Target-domain priority (2026-12-12):** Ferroelectric/piezoelectric and ABO₃ measured crystal-system classification was the research target ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [gen4_domain_direction.json](state/gen4_domain_direction.json)). OPXRD-98 and extreme synthetic OOD are not dedicated optimization targets; space-group and lattice-parameter heads were optional extensions, not outstanding tasks.
 - **Phase 1 (V9) interim evidence (COMPLETE / FROZEN):** Same-parent Dynamic JS vs matched Dynamic ERM on 14,060 parents (+5.46 pp Simulated OOD Macro-F1 across 5 seeds; RRUFF-301 K=1/2/5 few-shot gains +4.33/+4.60/+5.45 pp; CNRS-318 zero-shot completed at +1.87 pp Macro-F1 delta with low absolute accuracy and bootstrap CI crossing zero). Phase 1 alone is interim method evidence; see [RESULTS.md](../xrd_robustness/reports/RESULTS.md).
 
+### Evidence by question
+
+| Question | Evidence and scope |
+|---|---|
+| Does same-parent supervision improve V9 classification? | [Matched V9 results](../xrd_robustness/reports/RESULTS.md) separate simulated OOD, RRUFF few-shot and CNRS zero-shot results. The [calibration analysis](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) examines probability quality on frozen models without additional training. |
+| Do the gains persist across training-set sizes? | The [completed supplementary study](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) compared 984, 2,460, 4,921 and 9,842 parents at fixed optimizer steps. JS exceeded ERM on simulated OOD Macro-F1 in [all 20 paired comparisons](../xrd_robustness/reports/parent_budget_efficiency/paired_deltas.csv) across five seeds per size ([40 runs](../xrd_robustness/reports/parent_budget_efficiency/per_seed_metrics.csv)). The study reused the V9 simulated Test split. [Paired uncertainty](../xrd_robustness/reports/parent_budget_efficiency/results.json) did not establish a reduction in the required number of parents. |
+| Did V11 replicate the matched comparison? | The paired campaign ended before completion. The [standalone ERM evaluations](archive/REAL_DOMAIN_COMPETITION_TABLES_20261207.md) document historical performance. They cannot establish a paired V11 JS effect. |
+| What does the deployed model support? | The [release record](state/piezoai_current.json) identifies the software. The [acceptance report](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) distinguishes internal leave-one-group-out evaluation of the linear head, checks used for release selection and new simulated profiles from the same structure pool. These answer different questions from independent validation on new laboratory materials. |
+
 ## 4. Legacy V10–V11 status record (auto-synced)
 
 <!-- DOCS_SYNC:BEGIN research_status -->

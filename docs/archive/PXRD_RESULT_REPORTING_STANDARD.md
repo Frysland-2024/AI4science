@@ -1,11 +1,11 @@
 # PXRD 项目结果评价与汇报规范
 
-**状态：** 当前有效，适用于 `Frysland-2024/AI4science` 的 PXRD 同源关系监督分类项目  
+**归档范围** 本文保留 Phase 1 同源关系监督分类研究的指标定义与汇报方法。项目进度和论文安排以[当前状态](../CURRENT_STATE.md)为准。
 **首次生效：** 2026-08-28  
 **汇报边界修订：** 2026-09-13  
 **对外成果表达修订：** 2026-12-02
 
-**2026-12-04 scope clarification:** All presently reported V9 results and supplements are Phase 1 interim evidence, not sufficient for a standalone paper. Potential scientific value of the observed gains does not imply manuscript readiness. Only completion and review of Phase 2 (V10-V11) results establishes the complete research contribution for paper writing. See [current state](../CURRENT_STATE.md).
+**历史说明** 2026-12-04 的合篇设想曾要求先完成 Phase 2。V10–V11 配对计划于 2026-12-07 终止，这项前提随之失效。V9 及补充实验仍按各自的评价协议解释。论文能否成立取决于具体主张和相应证据。
 
 ## 1. 总原则
 
@@ -65,11 +65,11 @@ Tier C / D 只有在审稿人、读者或内部核查**明确询问统计审计�
 
 **本项目的评价修正：** 冻结的五组 matched-seed Dynamic ERM vs Dynamic JS 模拟单因素 OOD 主结果为 Macro-F1 0.65074 → 0.70534（+5.46 pp），不应仅因增幅约 5 pp 而低估其潜在发表价值。结合 RRUFF-301 few-shot、CNRS-318 及各自证据边界评价完整方法贡献；不得将 Macro-F1 与同行 Accuracy 视为同一指标，也不得据此保证发表或声称优于同行。保留 §1.1 的相对提升表达规范，同时保留绝对值、百分点及必要的不确定性。
 
-本记录仅修正科研评价尺度，不改变冻结结果、项目状态、论文尚未就绪、V11 DEFERRED 状态或实验执行授权。
+本记录只讨论科研评价尺度。冻结结果、工作范围及实验授权以[当前状态](../CURRENT_STATE.md)引用的记录为准。
 
 ---
 
-**2026-12-04 literature role clarification:** the Schopmans architecture contrast and Xing TER improvement are Phase 1 Related Work/Discussion references only. They are not Phase 2 real-domain score targets, not a publication threshold, and do not require reproduction or new experiments. See [scientific narrative](PXRD_SUPERVISION_FRAMING.md). Phase 2 uses the separate RRUFF literature comparison pool; preserve the distinction between relative improvements and percentage points, and between space-group and crystal-system tasks.
+**2026-12-04 literature role clarification:** the Schopmans architecture contrast and Xing TER improvement are Phase 1 Related Work/Discussion references only. They are not Phase 2 real-domain score targets, not a publication threshold, and do not require reproduction or new experiments. See [scientific narrative](PXRD_SUPERVISION_FRAMING.md). The original Phase 2 plan used a separate RRUFF literature comparison pool. Preserve the distinction between relative improvements and percentage points, and between space-group and crystal-system tasks.
 
 ## 2. Tier A — community-standard performance（主结果层）
 

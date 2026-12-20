@@ -1,16 +1,16 @@
 # Research archive
 
-This index preserves scientific provenance and organizes historical modules and documents outside the active mainline.
+This index preserves scientific provenance. Dates, approvals, work queues and proposed manuscript conditions in archived documents describe their original period. Consult the [current state](../docs/CURRENT_STATE.md) for final decisions and the [evidence index](../docs/CURRENT_STATE.md#evidence-by-question) for completed work.
 
 ## Research trajectory
 
-**FerroAI → seven-system PXRD classification → same-parent measurement consistency → exploratory quantitative inversion → return to classification → GEN4.2 V3.1 frozen baseline & PiezoAI v1.0.0 preview.**
+**FerroAI → seven-system PXRD classification → same-parent measurement consistency → exploratory quantitative inversion → return to classification → GEN4.2 V3.1 frozen baseline & PiezoAI v1.1.0 local release.**
 
 - [Project history](../docs/PROJECT_HISTORY.md): dated decisions and rationale.
-- [Current scientific state](../docs/CURRENT_STATE.md): current evidence and pending work; newer decisions supersede older execution plans.
+- [Current scientific state](../docs/CURRENT_STATE.md) records retained results, terminated campaigns and known limitations.
 - [Frozen classification results](../xrd_robustness/reports/RESULTS.md): Phase 1 evidence and limitations.
 - [Calibration](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) and [parent-budget study](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md).
-- [GEN4.2 final freeze decision](../docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [PiezoAI v1.0.0 deployment pointer](../docs/state/piezoai_current.json).
+- [GEN4.2 final freeze decision](../docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [PiezoAI v1.1.0 deployment pointer](../docs/state/piezoai_current.json).
 
 ## Archived historical modules (`archive/`)
 
