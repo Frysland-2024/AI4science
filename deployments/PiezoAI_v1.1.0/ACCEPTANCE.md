@@ -33,7 +33,7 @@ The retired v1.0.0 and four-class fine-tuned simulation results and public check
 - **Blind5-Main-Voigt (`n=1,424`, seed `20261288`)**:
   - 5-class mean recall **`96.67%`**, 4-class O/T/R/C **`97.92%`**
   - Monoclinic Recall **`91.67%`**, Precision **`100.0%`**, F1 **`0.9565`**
-  - Weak-Monoclinic MPB subset (`|β - 90°| <= 0.5°`, `n=128`): **`87.50%`** (11/12 monoclinic parent structures at 100%)
+  - Weak-Monoclinic MPB subset (`|β - 90°| <= 0.5°`, `n=128`): **`87.50%`** (112/128 profiles; 7/8 weak-subset parent structures fully correct). Across all 12 monoclinic parents in Blind5-Main, 176/192 profiles were correctly classified and 11/12 parent structures had all 16 profiles correctly classified.
 - **Blind5-Stress-Voigt (`n=1,424`)**: 5-class Macro **`88.70%`** (archived figure, **88.71%** from unrounded confusion-matrix recalls), 4-class **`86.79%`**, Monoclinic Recall **`96.35%`**, Precision **`82.22%`**, F1 **`0.8873`**.
 - **Blind5-StrainTexture-Voigt (`n=1,424`)**: 5-class Macro **`83.24%`**, 4-class **`83.87%`**, Monoclinic Recall **`80.73%`**, F1 **`0.8031`**.
 - **Weak-distortion probe** — At `|β - 90°| = 0.086°`, one KNN structure yielded 0/20 monoclinic and 20/20 orthorhombic predictions. This observation is specific to the tested model and rendering conditions. It cannot establish an instrument resolution threshold.

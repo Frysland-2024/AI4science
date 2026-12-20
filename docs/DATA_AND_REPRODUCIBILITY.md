@@ -124,7 +124,7 @@ python -m pytest -q xrd_robustness/scripts/test_cnrs_experimental_zeroshot.py
 The local freeze contains eligibility.csv (all measured records with reasons), direct_manifest.csv (array indices), adaptation_manifest.csv, direct_inputs.npy and release.json (counts, seven-class distributions and SHA-256). Large arrays and per-scan evidence remain local; the compact release ledger and executable reproduction code are tracked. No parent-level metrics are produced.
 
 
-Any Validation/Test assignment, model prediction or score requires a separately defined research protocol. The source release does not modify the current V11 HPO-Lite 380-only plan.
+Any Validation/Test assignment, model prediction or score requires a separately defined research protocol. The source release did not modify the then-current V11 HPO-Lite 380-only plan; that plan is historical and the campaign was terminated on 2026-12-07.
 
 ## Installation and tests
 

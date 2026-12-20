@@ -62,7 +62,16 @@ The schema-4 generated block above records the retired V10–V11 campaign. Campa
 - `scripts/` & `tests/` — Documentation sync/consistency checks, public-report preflight, task runner, and unit tests
 - `archive/` & `docs/archive/` — Historical modules (`xrd_inversion`, `xrd_pre_refinement`, `research_bridge`, `pxrd_autolab`, `server_migration`) and archived protocols/audits ([Archive Guide](archive/README.md) · [Project History](docs/PROJECT_HISTORY.md))
 
-## Quick verification (fresh clone)
+## Local use and recovery
+
+1. Locate the [official deployment](docs/state/piezoai_current.json). In a local checkout with the required private model files and the existing Windows test environment, launch `deployments/PiezoAI_v1.1.0/Launch_PiezoAI_GUI.bat`, or run the GUI using `.venvs/xrd_test/Scripts/python.exe`.
+2. The approved offline Windows ZIP can run independently: extract it locally, open its `PiezoAI.bat`, or use `PiezoAI_CLI.bat --verify-only` from the extracted folder. A public clone intentionally does not include that ZIP or private model files. See the [deployment guide](deployments/PiezoAI_v1.1.0/README_DEPLOY.md).
+3. For local CLI use, first run `.venvs/xrd_test/Scripts/python.exe deployments/PiezoAI_v1.1.0/piezoai_cli.py --verify-only`. Pass the actual input file or folder path as a quoted argument to the same CLI; the supported current mode is the default five-class PiezoAI mode. Legacy general-mode and Plan D options shown in compatibility help are not current release capabilities.
+4. Consult the [acceptance record](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) for evidence and limitations. Monoclinic support is validated on synthetic profiles, not independently established across real material families. Formal review uses `H > 0.850`; low-margin and coverage cautions are separate. The frozen portable ZIP retains its original guide; corrections to the repository documentation do not change the packaged software. See [data and reproducibility policy](docs/DATA_AND_REPRODUCIBILITY.md) and the local ignored `_local/WORKSPACE_LAYOUT.md` for recovery of retained assets.
+
+## Quick verification (configured local environment)
+
+The first three checks use standard Python. The full offline test suite also requires the test dependencies in `xrd_robustness/pyproject.toml`, ONNX and ONNX Runtime; GUI tests use PySide6 when available. On Windows, reuse the existing `.venvs/xrd_test/Scripts/python.exe` interpreter in place of `python` when present. Do not download or regenerate private model weights to verify a public clone.
 
 ```bash
 python scripts/sync_docs.py --check

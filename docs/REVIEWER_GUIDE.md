@@ -88,7 +88,7 @@ The **ResNet implementation is adapted from ML4pXRDs** under the [third-party no
 
 ## Current scope and historical tracks
 
-- **Active main project:** [xrd_robustness](../xrd_robustness/) — preserve Phase 1 classification comparisons; The V10-V11 campaign was terminated; no Phase 2 completion obligation remains. For active status, use [CURRENT_STATE](CURRENT_STATE.md).
+- **Retained frozen research module:** [xrd_robustness](../xrd_robustness/) — preserve Phase 1 classification comparisons; The V10-V11 campaign was terminated; no Phase 2 completion obligation remains. For active status, use [CURRENT_STATE](CURRENT_STATE.md).
 - **Archived / inactive numerical-inversion research:** [xrd_inversion](../archive/xrd_inversion/) contains forward-model / recoverability gates; its formal report records **288/288** clean P2-R successes while other nominal-start and nuisance diagnostics fail. **No neural training** was run for those numerical gates, and this is **not** evidence of a validated real-domain ML inversion model.
 - **PR #46 inversion benchmark:** partial synthetic exploration: 42 models, 8,085 primary rows, q-accuracy gate **0/42**, per-DOF cell-MAE constraint **41/42**. PR43 test parents were already opened; new-architecture stress and real RRUFF validation were not run. It does not establish method superiority.
 - **Completed supplementary study:** [parent-structure efficiency results](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) — 40 models across four independent-parent budgets. JS performs better at each matched budget, but no quantitative parent saving is demonstrated; this reuses a previously evaluated Test.
@@ -115,7 +115,7 @@ The chronological record in [PROJECT_HISTORY.md](PROJECT_HISTORY.md) documents t
 
 | Time | Read | What it establishes |
 |---|---|---|
-| 0–1 min | [Repository README](../README.md) | Active project, completed findings, and deferred execution gates |
+| 0–1 min | [Repository README](../README.md) | Retained research, completed findings, closed campaigns, and evidence limits |
 | 1–2 min | [Same-parent method figure](../xrd_robustness/figures/figure_1_method_overview.png) | How simulator-retained parent identity becomes relationship supervision |
 | 2–3 min | [Frozen results](../xrd_robustness/reports/RESULTS.md) | Exact simulated, RRUFF few-shot, and CNRS results and limits |
 | 3–4 min | [Calibration analysis](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) and [parent-budget analysis](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) | Existing reliability and data-efficiency evidence; neither establishes RRUFF calibration or structures saved |
