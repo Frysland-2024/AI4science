@@ -10,14 +10,14 @@
 
 ## Quick Start
 
-> Note: Public GitHub clones do not include private model weights. Use a local checkout with model files configured, or an extracted portable bundle (`PiezoAI_v1.1.0_portable.zip`).
+> Note: Git source clones do not include binary model weights or laboratory scans. Download the pre-packaged Windows bundle (`PiezoAI_v1.1.0_portable.zip`, including CPU ONNX Runtime and inference weights) from the [PiezoAI v1.1.0 Release](https://github.com/Frysland-2024/AI4science/releases/tag/piezoai-v1.1.0), or place the model files under `deployments/PiezoAI_v1.1.0/models/` in a local checkout.
 
 ### Desktop GUI (recommended for lab use)
 - **From a local checkout:** Double-click `Launch_PiezoAI_GUI.bat` or run:
   ```powershell
   python deployments/PiezoAI_v1.1.0/piezoai_gui.py
   ```
-- **From a portable bundle:** Extract `PiezoAI_v1.1.0_portable.zip` and double-click `PiezoAI.bat`.
+- **From a portable bundle:** Extract `PiezoAI_v1.1.0_portable.zip` and double-click `PiezoAI.bat`. To test the workflow immediately, open or drag `examples/BaTiO3_Tetragonal_Synthetic.xy` (a synthetic Cu Kα tetragonal BaTiO₃ demo pattern; see `examples/README.txt`).
 - Drag and drop `.rasx`, `.raw` (Rigaku FI / Bruker RAW1.01), `.ras`, `.csv`, `.txt`, `.xy`, `.xye`, or `.dat` files or folders directly into the window.
 
 ### Command-line batch processing (CLI)

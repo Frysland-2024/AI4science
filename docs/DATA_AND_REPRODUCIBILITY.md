@@ -19,7 +19,7 @@ This repository publishes the source code, frozen experiment configurations, com
 
 - Materials Project crystal structure dumps, raw RRUFF spectra, and raw opXRD/CNRS source archives (externally sourced; obtain from original providers under their licenses)
 - Private laboratory ferroelectric ceramic scans and private structure inventories
-- Trained PyTorch/ONNX model checkpoints, spectrum caches, and packaged portable executables
+- Trained PyTorch training checkpoints, spectrum caches, and intermediate build artifacts (the packaged Windows portable bundle `PiezoAI_v1.1.0_portable.zip` with CPU ONNX inference weights is published separately as a GitHub Release attachment rather than in Git history)
 
 ## Materials Project structures
 

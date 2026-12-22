@@ -27,10 +27,12 @@ We built a Cu Kα PXRD simulator with realistic instrument and sample perturbati
 
 | Evaluation set | Result | Scope & limits |
 |---|---|---|
-| Lab Category I (19-group LOGO, n = 133) | **130/133 (97.74%)**, 4-class Macro-F1 **0.9902** | Dominant crystal system; no real monoclinic positives in this cohort |
-| Lab Category II (complex / boundary, n = 23) | **16/23** reference matches | Used during release selection; treat flagged cases for manual review |
-| Public tetragonal BaTiO₃ (Zenodo, n = 19) | **19/19** | Public check used during release selection |
-| Blind5-Main simulated suite (5 classes) | **96.67%** mean recall | New simulated renders from the training pool (91.67% monoclinic recall) |
+| Lab Category I (133 measured scans; 19-group leave-one-group-out validation) | **130/133 (97.74%)** accuracy; 4-class Macro-F1 **0.9902** | Dominant crystal system, not phase purity; no real monoclinic positive samples |
+| Lab Category II (23 complex / boundary cases) | **16/23 (69.57%)** agreement with working reference labels | Used for release selection, not independent validation; flagged cases require manual review |
+| Public tetragonal BaTiO₃ (Zenodo, 19 measured scans) | **19/19 (100%)** correctly classified | Single-class public check used for release selection, not independent validation |
+| Blind5-Main (1,424 simulated patterns; 5 classes) | **96.67%** mean class recall; **91.67%** monoclinic recall | New simulated profiles from training-pool crystal structures; tests profile robustness, not generalization to unseen structures |
+
+*Category I Macro-F1 is calculated from the aggregate confusion matrix across orthorhombic, tetragonal, trigonal and cubic classes, with monoclinic predictions retained as errors. Exact fold assignments and individual predictions are unavailable in the archived record. See [evaluation details](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) for the evidence and limitations.*
 
 **What PiezoAI cannot do:**
 - It is scoped strictly to Cu Kα scans of ABO₃ perovskites (`10°–80°`).
@@ -41,7 +43,7 @@ We built a Cu Kα PXRD simulator with realistic instrument and sample perturbati
 
 In the 14,060-crystal study (`xrd_robustness/`), paired-pattern training (**Dynamic JS**) improved robustness where the domain gap was moderate, but did not solve unrestricted zero-shot transfer:
 
-| Benchmark | Dynamic JS vs. Dynamic ERM | Takeaway |
+| Benchmark | Dynamic JS vs. Dynamic ERM | Interpretation |
 |---|---|---|
 | Simulated OOD (5 seeds) | Macro-F1 **0.7053** vs. **0.6507** (**+5.46 pp**) | Clear gain under unseen perturbations |
 | RRUFF-301 few-shot (K = 1 / 2 / 5) | **+4.33 / +4.60 / +5.45 pp** Macro-F1 | Consistent gain with a few real examples |
@@ -53,9 +55,10 @@ In the 14,060-crystal study (`xrd_robustness/`), paired-pattern training (**Dyna
 ![Simulated data-efficiency comparison across training parent-crystal budgets](xrd_robustness/figures/figure_5_parent_budget_efficiency.png)
 *Data efficiency on simulated OOD tests across training-set sizes (984 to 9,842 parent crystals, 5 seeds per budget).*
 
-## Quick start (public demo)
+## Quick start & download
 
-Public clones exclude private model weights and laboratory scans. You can still test the `piezoai_utils` file parser, `10°–80°` resampling, `{111}/{200}` peak view, and entropy review logic offline using simulated Cu Kα curves and clearly labeled placeholder demo scores:
+- **Windows portable app (recommended):** Download `PiezoAI_v1.1.0_portable.zip` from the [PiezoAI v1.1.0 Release](https://github.com/Frysland-2024/AI4science/releases/tag/piezoai-v1.1.0), extract it, and run `PiezoAI.bat` (includes embedded Python, CPU ONNX Runtime, inference weights, and a ready-to-import synthetic Cu Kα BaTiO₃ example in `examples/BaTiO3_Tetragonal_Synthetic.xy`; no raw laboratory scans are included).
+- **Offline public demo from source:** Git clones exclude binary model weights and laboratory scans. You can still test the `piezoai_utils` file parser, `10°–80°` resampling, `{111}/{200}` peak view, and entropy review logic offline using simulated Cu Kα curves and clearly labeled placeholder demo scores:
 
 ```bash
 python examples/public_piezoai_demo.py --plot-out demo_spectra.png
