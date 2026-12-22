@@ -60,7 +60,7 @@
   <text x="420" y="185" class="p">• Multi-task pretraining on simulated PXRD</text>
   <text x="420" y="208" class="p">• Phase 1 Dynamic JS: +5.46 pp OOD Macro-F1</text>
   <text x="420" y="231" class="p">• Domain-adapted ResNet18 + 5-class head</text>
-  <text x="420" y="254" class="p">• Calibrated 5-class entropy review (H &gt; 0.850)</text>
+  <text x="420" y="254" class="p">• 5-class entropy review flag (H &gt; 0.850)</text>
   <rect x="420" y="276" width="280" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
   <text x="432" y="294" class="m">Cat I 130/133 (97.74%) · F1 0.9902</text>
   <text x="432" y="311" class="p">BaTiO₃ 19/19 · Blind5-Main 96.67%</text>
