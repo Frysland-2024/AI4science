@@ -1,0 +1,5 @@
+{
+  "piezoai_abo3_ft5_encoder.pt": "a6f041d3bcb8ecf34ef2c3c03b02b362e3bb9257e819be70d4a5a1da7f244724",
+  "piezoai_five_class_head.npz": "9bd5b409022f3451d99fada3f2ca9e961438981b99eaadd2f6960aeb2efebdb6",
+  "models/piezoai_backbone.onnx": "e1228e553b4fd0cde2a8e7f844df4af3804748e0aae44cab2df2cf009b06cba1"
+}

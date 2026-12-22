@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this repository or PiezoAI, please cite it using the metadata below."
+title: "AI4Science: Physics-Guided PXRD Classification and PiezoAI"
+type: software
+repository-code: "https://github.com/Frysland-2024/AI4science"
+license: MIT
+authors:
+  - alias: "Frysland-2024"
+  - alias: "CUIFA01"
+notes: "Associated manuscript is in preparation; cite the repository URL and exact Git commit used."

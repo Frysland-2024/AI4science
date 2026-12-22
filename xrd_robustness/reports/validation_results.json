@@ -1,0 +1,150 @@
+{
+  "schema_version": "v9-public-validation-results-v1",
+  "status": "completed",
+  "scope": "five_seed_paired_validation",
+  "model": "ResNet-18-GN",
+  "paired_seed_count": 5,
+  "paired_runs": [
+    {
+      "training_seed": 20260711,
+      "dynamic_erm": {
+        "level0_macro_f1": 0.7098517059555368,
+        "in_range_macro_f1": 0.7142519489091432,
+        "mean_single_factor_ood_macro_f1": 0.6479781532914369,
+        "worst_class_f1": 0.5759493670886076
+      },
+      "js_consistency": {
+        "level0_macro_f1": 0.7292709971811214,
+        "in_range_macro_f1": 0.7266601523734852,
+        "mean_single_factor_ood_macro_f1": 0.7002502751866254,
+        "worst_class_f1": 0.5947712418300652
+      }
+    },
+    {
+      "training_seed": 20260712,
+      "dynamic_erm": {
+        "level0_macro_f1": 0.7106806257659144,
+        "in_range_macro_f1": 0.6958096969569026,
+        "mean_single_factor_ood_macro_f1": 0.6612079341014441,
+        "worst_class_f1": 0.568144499178982
+      },
+      "js_consistency": {
+        "level0_macro_f1": 0.7405519163075646,
+        "in_range_macro_f1": 0.7379281881528753,
+        "mean_single_factor_ood_macro_f1": 0.7117425396545505,
+        "worst_class_f1": 0.6121794871794871
+      }
+    },
+    {
+      "training_seed": 20260713,
+      "dynamic_erm": {
+        "level0_macro_f1": 0.7049399312118105,
+        "in_range_macro_f1": 0.7067144263762835,
+        "mean_single_factor_ood_macro_f1": 0.660292997948113,
+        "worst_class_f1": 0.5802707930367504
+      },
+      "js_consistency": {
+        "level0_macro_f1": 0.7446245422957619,
+        "in_range_macro_f1": 0.7407738038203957,
+        "mean_single_factor_ood_macro_f1": 0.7054435794338655,
+        "worst_class_f1": 0.6170542635658915
+      }
+    },
+    {
+      "training_seed": 20260714,
+      "dynamic_erm": {
+        "level0_macro_f1": 0.7122009109018466,
+        "in_range_macro_f1": 0.7166819750444964,
+        "mean_single_factor_ood_macro_f1": 0.6678541189935098,
+        "worst_class_f1": 0.5972602739726027
+      },
+      "js_consistency": {
+        "level0_macro_f1": 0.7233626773901806,
+        "in_range_macro_f1": 0.7223131520471096,
+        "mean_single_factor_ood_macro_f1": 0.6981970843868176,
+        "worst_class_f1": 0.5361216730038023
+      }
+    },
+    {
+      "training_seed": 20260715,
+      "dynamic_erm": {
+        "level0_macro_f1": 0.6967800075337883,
+        "in_range_macro_f1": 0.6921037431604348,
+        "mean_single_factor_ood_macro_f1": 0.6551421563309188,
+        "worst_class_f1": 0.5484460694698354
+      },
+      "js_consistency": {
+        "level0_macro_f1": 0.735428665619299,
+        "in_range_macro_f1": 0.7378404173244429,
+        "mean_single_factor_ood_macro_f1": 0.7096886552733481,
+        "worst_class_f1": 0.6079295154185023
+      }
+    }
+  ],
+  "methods": {
+    "dynamic_erm": {
+      "level0_macro_f1": {
+        "mean": 0.7068906362737793,
+        "sample_sd": 0.0062721813269574515
+      },
+      "in_range_macro_f1": {
+        "mean": 0.705112358089452,
+        "sample_sd": 0.010905484241334725
+      },
+      "mean_single_factor_ood_macro_f1": {
+        "mean": 0.6584950721330846,
+        "sample_sd": 0.007416730103785094
+      },
+      "worst_class_f1": {
+        "mean": 0.5740142005493556,
+        "sample_sd": 0.01782871609064891
+      }
+    },
+    "js_consistency": {
+      "lambda": 60.0,
+      "level0_macro_f1": {
+        "mean": 0.7346477597587855,
+        "sample_sd": 0.00853328377865695
+      },
+      "in_range_macro_f1": {
+        "mean": 0.7331031427436617,
+        "sample_sd": 0.008100893456136179
+      },
+      "mean_single_factor_ood_macro_f1": {
+        "mean": 0.7050644267870414,
+        "sample_sd": 0.005840823669827183
+      },
+      "worst_class_f1": {
+        "mean": 0.5936112361995497,
+        "sample_sd": 0.03318796500934318
+      }
+    }
+  },
+  "paired_improvements": {
+    "level0_macro_f1": {
+      "mean": 0.027757123485006252,
+      "positive_pairs": 5
+    },
+    "in_range_macro_f1": {
+      "mean": 0.027990784654209656,
+      "sample_sd": 0.017986838215386526,
+      "bootstrap_95_interval": [
+        0.014027627675604526,
+        0.04195394163281478
+      ],
+      "positive_pairs": 5
+    },
+    "mean_single_factor_ood_macro_f1": {
+      "mean": 0.04656935465395691,
+      "sample_sd": 0.009710667145475936,
+      "bootstrap_95_interval": [
+        0.03814519532162106,
+        0.05283436944566842
+      ],
+      "positive_pairs": 5
+    },
+    "worst_class_f1": {
+      "mean": 0.01959703565019413
+    }
+  }
+}

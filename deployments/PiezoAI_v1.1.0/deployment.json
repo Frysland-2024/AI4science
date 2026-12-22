@@ -1,0 +1,18 @@
+{
+  "version": "PiezoAI-v1.1.0",
+  "encoder_path": "piezoai_abo3_ft5_encoder.pt",
+  "encoder_sha256": "a6f041d3bcb8ecf34ef2c3c03b02b362e3bb9257e819be70d4a5a1da7f244724",
+  "head_path": "piezoai_five_class_head.npz",
+  "head_sha256": "9bd5b409022f3451d99fada3f2ca9e961438981b99eaadd2f6960aeb2efebdb6",
+  "min_observed_training_coverage": 0.8571428571428571,
+  "classes": [
+    "orthorhombic",
+    "tetragonal",
+    "trigonal",
+    "cubic",
+    "monoclinic"
+  ],
+  "entropy_default_threshold": 0.85,
+  "review_mode": "entropy_only_calibrated",
+  "status": "deployed_official_release"
+}
