@@ -13,10 +13,9 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-PUBLIC_DOCS = ("README.md", "docs/README.md",
-               "docs/START_HERE_FOR_SUPERVISORS.md", "docs/REVIEWER_GUIDE.md")
+PUBLIC_DOCS = ("README.md", "docs/README.md")
 SOURCES = ("AGENTS.md", "docs/CURRENT_STATE.md")
-OPTIONAL_ACTIVE_DOCS = ("docs/RESEARCH_WORKFLOW.md", "deployments/PiezoAI_v1.1.0/ACCEPTANCE.md")
+OPTIONAL_ACTIVE_DOCS = ("deployments/PiezoAI_v1.1.0/ACCEPTANCE.md",)
 PIEZOAI_METRIC_DOCS = ("README.md", "docs/CURRENT_STATE.md", "deployments/PiezoAI_v1.1.0/ACCEPTANCE.md")
 SUPERSEDED_PIEZOAI_PATTERNS = (
     (r"\b132/135\b", "Superseded PiezoAI full-fit resubstitution count 132/135"),

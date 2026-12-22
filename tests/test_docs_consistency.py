@@ -115,7 +115,7 @@ The old freeze is archived.
         self.assertEqual(guard.inspect(Path(__file__).resolve().parents[1]), [])
 
     def test_old_writeup_freeze_fails(self):
-        self.put("docs/REVIEWER_GUIDE.md", "RRUFF-Cu1011. No new experiments are in scope.\n")
+        self.put("docs/README.md", "RRUFF-Cu1011. No new experiments are in scope.\n")
         self.assertTrue(any("freeze" in x for x in self.issues()))
 
     def test_old_primary_benchmark_fails(self):

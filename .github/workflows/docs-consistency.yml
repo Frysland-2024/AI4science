@@ -13,8 +13,6 @@ on:
       - "AGENTS.md"
       - "docs/CURRENT_STATE.md"
       - "docs/README.md"
-      - "docs/START_HERE_FOR_SUPERVISORS.md"
-      - "docs/REVIEWER_GUIDE.md"
       - "docs/state/piezoai_current.json"
       - "deployments/PiezoAI_v1.1.0/ACCEPTANCE.md"
       - "deployments/PiezoAI_v1.1.0/README_DEPLOY.md"
@@ -26,7 +24,6 @@ on:
       - "tests/test_docs_consistency.py"
       - "scripts/check_pr_hygiene.py"
       - "tests/test_pr_hygiene.py"
-      - "docs/RESEARCH_WORKFLOW.md"
       - ".github/workflows/docs-consistency.yml"
   workflow_dispatch:
 

@@ -52,7 +52,7 @@ The schema-4 generated block above reflects the legacy V10–V11 campaign. For c
   1. For results, check frozen artifacts, manifests, configs and code against the corresponding [study reports](xrd_robustness/reports/RESULTS.md) or [release acceptance record](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md). Distinguish reported figures from independently reproduced ones.
   2. For scope and status, consult the current decisions and linked state records. Use READMEs as indexes. Archived plans, manuscript notes, `docs/PROJECT_HISTORY.md` and Git history document earlier decisions. They cannot reopen terminated work or impose new acceptance criteria.
 - **Before reporting an evidence gap**, name the specific claim and the required evidence, check the [evidence index](docs/CURRENT_STATE.md#evidence-by-question) and linked supplements, and cite what you found. If a source is inaccessible or a search is inconclusive, state what remains unverified. Keep known limits and optional extensions separate from unmet requirements.
-- **Reassess on the merits.** When challenged, recheck sources under the same criteria. Explain any correction or why the conclusion holds. Ground publication judgments in comparable studies and the target venue. See the [review procedure](docs/RESEARCH_WORKFLOW.md#reviewing-existing-work).
+- **Reassess on the merits.** When challenged, recheck sources under the same criteria. Explain any correction or why the conclusion holds. Ground publication judgments in comparable studies and the target venue. See the [review procedure](docs/archive/RESEARCH_WORKFLOW.md#reviewing-existing-work).
 
 ## 5. Execution, PR hygiene & change delivery
 
