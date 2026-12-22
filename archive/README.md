@@ -10,7 +10,7 @@ This index preserves scientific provenance. Dates, approvals, work queues and pr
 - [Current scientific state](../docs/CURRENT_STATE.md) records retained results, terminated campaigns and known limitations.
 - [Frozen classification results](../xrd_robustness/reports/RESULTS.md): Phase 1 evidence and limitations.
 - [Calibration](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) and [parent-budget study](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md).
-- [GEN4.2 final freeze decision](../docs/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [PiezoAI v1.1.0 deployment pointer](../docs/state/piezoai_current.json).
+- [Multi-task backbone freeze decision](../docs/archive/GEN4_2_FINAL_FREEZE_DECISION_20261213.md) and [PiezoAI v1.1.0 deployment pointer](../docs/state/piezoai_current.json).
 
 ## Archived historical modules (`archive/`)
 

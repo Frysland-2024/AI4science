@@ -7,7 +7,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-DOCS = ["docs/CURRENT_STATE.md", "AGENTS.md"]
+DOCS = ["docs/CURRENT_STATE.md"]
 BEGIN = "<!-- DOCS_SYNC:BEGIN research_status -->"
 END = "<!-- DOCS_SYNC:END research_status -->"
 LABELS = {"target_stage0":"Target Stage 0","hpo":"HPO","confirmation":"Confirmation","final_training":"Final training","synthetic_test":"Synthetic Test","rruff_scoring":"RRUFF scoring"}

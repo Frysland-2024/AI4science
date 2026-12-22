@@ -1,15 +1,15 @@
-# PXRD relationship-supervision study
+# xrd_robustness — Physics-Guided PXRD Simulation & Consistency Training
 
-This directory contains the main research package for **seven-crystal-system PXRD classification with simulator-provenance supervision**.
+This package contains the core Cu Kα powder X-ray diffraction (PXRD) simulation, same-parent consistency training, and real-domain benchmark evaluation code that forms the foundation of the AI4Science PXRD project—from the initial 14,060-parent seven-crystal-system study through the 154,975-structure multi-task backbone used to build [PiezoAI v1.1.0](../deployments/PiezoAI_v1.1.0/README_DEPLOY.md).
 
-## Experiment
+## Core experiment: same-parent consistency supervision
 
-Two training objectives are compared under matched data exposure:
+Two training objectives are compared under matched data exposure on the 14,060-parent seven-system benchmark:
 
-- **Dynamic ERM:** two independently perturbed views from the same parent, trained with label supervision only.
-- **Dynamic JS:** the same two views and labels, plus Jensen–Shannon consistency between their predictive distributions.
+- **Dynamic ERM:** two independently perturbed simulated views from the same parent crystal structure, trained with cross-entropy label supervision only.
+- **Dynamic JS:** the same two views and labels, plus Jensen–Shannon consistency between their predictive distributions (`lambda_js = 60`).
 
-The backbone is ResNet-18-GN. The selected consistency weight is lambda_js = 60.
+The backbone is ResNet-18-GN.
 
 ~~~text
 simulator-retained parent identity
@@ -21,7 +21,7 @@ relationship supervision
 prediction consistency
 ~~~
 
-## Results
+## Frozen seven-system results
 
 | Evaluation | Dynamic ERM | Dynamic JS | Change |
 |---|---:|---:|---:|
@@ -42,7 +42,7 @@ Public result artifacts:
 - [Training-set size study](reports/PARENT_BUDGET_EFFICIENCY.md) and [paired results](reports/parent_budget_efficiency/paired_deltas.csv)
 - [Calibration analysis of frozen models](reports/CALIBRATION_ANALYSIS.md)
 
-[MANUSCRIPT.md](MANUSCRIPT.md) preserves the historical Phase 1 outline. See the [evidence index](../docs/CURRENT_STATE.md#evidence-by-question) for the scope of each study.
+[MANUSCRIPT.md](MANUSCRIPT.md) preserves the historical seven-system outline. See the [evidence index](../docs/CURRENT_STATE.md#evidence-by-question) for the scope of each study and how the subsequent 154,975-structure multi-task backbone (`src/xrd_robustness/gen4/`) connects to PiezoAI v1.1.0.
 
 ## Install
 
@@ -61,14 +61,15 @@ python -m pip install -e ".[science,figures,test]"
 
 | Path | Purpose |
 |---|---|
-| src/xrd_robustness/models/ml4pxrd_resnet1d.py | ResNet-18-GN backbone |
-| src/xrd_robustness/training/objectives.py | ERM and JS objectives |
-| src/xrd_robustness/simulator.py | PXRD measurement perturbations |
-| src/xrd_robustness/online_views.py | paired views from one parent |
-| src/xrd_robustness/training/runner.py | training entry point |
-| scripts/run_simulated_test.py | simulated final evaluation |
-| scripts/run_cnrs318_zero_shot.py | CNRS zero-shot evaluation |
-| scripts/build_cnrs318_audit_artifact.py | CNRS-318 zero-shot audit artifact builder |
+| `src/xrd_robustness/models/ml4pxrd_resnet1d.py` | ResNet-18-GN 1D diffraction backbone |
+| `src/xrd_robustness/training/objectives.py` | Dynamic ERM and Dynamic JS consistency objectives |
+| `src/xrd_robustness/simulator.py` | Cu Kα PXRD measurement perturbation simulator |
+| `src/xrd_robustness/online_views.py` | Paired simulated views from one parent structure |
+| `src/xrd_robustness/training/runner.py` | Training CLI entry point (`xrd-train`) |
+| `src/xrd_robustness/gen3/` & `src/xrd_robustness/gen4/` | GPU/CPU Voigt/FCJ forward physics & multi-task ResNet/ConvNeXt backbones (directory names kept for frozen checkpoint compatibility) |
+| `scripts/run_simulated_test.py` | Simulated final evaluation |
+| `scripts/run_cnrs318_zero_shot.py` | CNRS-318 zero-shot evaluation |
+| `scripts/build_cnrs318_audit_artifact.py` | CNRS-318 zero-shot audit artifact builder |
 
 CLI entry point after installation:
 
@@ -79,10 +80,7 @@ xrd-train --help
 ## Evidence and reproducibility
 
 - [../docs/CURRENT_STATE.md](../docs/CURRENT_STATE.md)
-- [../docs/archive/PXRD_SUPERVISION_FRAMING.md](../docs/archive/PXRD_SUPERVISION_FRAMING.md)
-- [../docs/archive/PXRD_EVIDENCE_CLOSURE.md](../docs/archive/PXRD_EVIDENCE_CLOSURE.md)
-- [../docs/archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md](../docs/archive/PXRD_METHOD_DETAIL_EVIDENCE_CLOSURE.md)
-- [../docs/archive/PXRD_PERTURBATION_EVIDENCE.md](../docs/archive/PXRD_PERTURBATION_EVIDENCE.md)
 - [../docs/DATA_AND_REPRODUCIBILITY.md](../docs/DATA_AND_REPRODUCIBILITY.md)
+- [../docs/archive/README.md](../docs/archive/README.md)
 
 Raw datasets, checkpoints, generated spectra, and bulky intermediate outputs are intentionally not tracked.

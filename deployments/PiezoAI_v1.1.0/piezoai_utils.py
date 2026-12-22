@@ -328,7 +328,7 @@ def verify_sha256(path: Path | str, expected_sha256: str) -> str:
     return actual
 
 
-def align_spectrum_to_gen3_grid(
+def align_spectrum_to_model_grid(
     x: np.ndarray,
     mask: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -355,6 +355,10 @@ def align_spectrum_to_gen3_grid(
     return result, m
 
 
+# Backward-compatible alias for earlier callers/tests.
+align_spectrum_to_gen3_grid = align_spectrum_to_model_grid
+
+
 def prepare_main_model_input(
     two_theta: np.ndarray,
     intensity: np.ndarray,
@@ -370,7 +374,7 @@ def prepare_main_model_input(
             f"10°–80° 有效覆盖点数不足（仅 {n_cov}/{MODEL_GRID_POINTS - 1} 点，"
             f"范围 {two_theta[0]:.2f}°–{two_theta[-1]:.2f}°）"
         )
-    x_aligned, _ = align_spectrum_to_gen3_grid(
+    x_aligned, _ = align_spectrum_to_model_grid(
         np.interp(grid, two_theta, intensity)[None, :],
         mask[None, :],
     )
@@ -386,7 +390,7 @@ def prepare_sidehead_input(
     window_deg: tuple[float, float] = SIDEHEAD_WINDOW_DEG,
     min_bins: int = SIDEHEAD_MIN_BINS,
 ) -> np.ndarray | None:
-    """Prepare [1, 3500] [20, 80]-deg input for Plan D sidehead, or None if coverage is insufficient."""
+    """Prepare [1, 3500] [20, 80]-deg input for optional auxiliary sidehead, or None if coverage is insufficient."""
     lo, hi = float(window_deg[0]), float(window_deg[1])
     keep = (two_theta >= lo) & (two_theta <= hi)
     if int(keep.sum()) < 20:
@@ -398,7 +402,7 @@ def prepare_sidehead_input(
     if int(mask[:-1].sum()) < min_bins:
         return None
     try:
-        z, _ = align_spectrum_to_gen3_grid(
+        z, _ = align_spectrum_to_model_grid(
             np.interp(grid, tc, vc)[None, :],
             mask[None, :],
         )
@@ -409,7 +413,7 @@ def prepare_sidehead_input(
     return z
 
 
-class PiezoLinearHead4:
+class PiezoLinearHead:
     """Self-contained pure-NumPy loader for the PiezoAI crystal-system linear head (5-class in v1.1.0)."""
 
     def __init__(self, path: Path | str, sha256: str) -> None:
@@ -450,7 +454,11 @@ class PiezoLinearHead4:
         return e / e.sum(axis=1, keepdims=True)
 
 
-class PlanDSideheadEnsemble:
+# Backward-compatible alias for earlier 4-class callers/tests.
+PiezoLinearHead4 = PiezoLinearHead
+
+
+class AuxiliarySideheadEnsemble:
     """Read-only [20, 80]-deg Stage 1+2 synthetic 5-seed sidehead ensemble.
 
     Never mutates the frozen encoder or 4-class linear head; forward hooks are
@@ -597,14 +605,18 @@ class PlanDSideheadEnsemble:
         return results
 
 
-def try_load_plan_d_sidehead(
+# Backward-compatible alias for earlier sidehead callers/tests.
+PlanDSideheadEnsemble = AuxiliarySideheadEnsemble
+
+
+def try_load_auxiliary_sidehead(
     deploy_dir: Path,
     expected_encoder_sha256: str,
     expected_head_sha256: str,
     filename: str = SIDEHEAD_V4_FILENAME,
     expected_sidehead_sha256: str | None = SIDEHEAD_V4_SHA256,
-) -> PlanDSideheadEnsemble | None:
-    """Load optional local Plan D sidehead if present; return None for pure-entropy fallback."""
+) -> AuxiliarySideheadEnsemble | None:
+    """Load optional local auxiliary sidehead if present; return None for pure-entropy fallback."""
     import torch
 
     path = Path(deploy_dir) / filename
@@ -621,7 +633,10 @@ def try_load_plan_d_sidehead(
         or str(state.get("head_sha256", "")).lower() != expected_head_sha256.lower()
     ):
         raise ValueError("侧头权重绑定的冻结主模型哈希与当前部署不一致")
-    return PlanDSideheadEnsemble(state)
+    return AuxiliarySideheadEnsemble(state)
+
+
+try_load_plan_d_sidehead = try_load_auxiliary_sidehead
 
 
 def evaluate_review_hint(
@@ -634,7 +649,7 @@ def evaluate_review_hint(
     sidehead_threshold: float = DEFAULT_SIDEHEAD_THRESHOLD,
     mode: str = "piezo",
 ) -> dict[str, Any]:
-    """Build review guidance for piezo (Plan D dual-trigger) or general (7-system uncertainty)."""
+    """Build review guidance for piezo (entropy/optional sidehead) or general (7-system uncertainty)."""
     if mode not in MODES:
         raise ValueError(f"Unsupported mode {mode!r}; expected one of {MODES}")
 

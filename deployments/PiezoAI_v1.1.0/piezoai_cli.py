@@ -68,7 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--sidehead-threshold",
         type=float,
         default=None,
-        help="Plan D [20, 80]-deg sidehead threshold S (default: 0.431).",
+        help="Optional auxiliary [20, 80]-deg sidehead threshold S (default: 0.431, legacy compatibility).",
     )
     parser.add_argument(
         "--threads",
@@ -152,9 +152,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if not args.quiet:
         if predictor.mode == "general":
-            mode_desc = "General 7-crystal-system (GEN4 V3.1 native cs_head, alert_enabled=False)"
+            mode_desc = "General 7-crystal-system (multi-task cs_head, alert_enabled=False)"
         elif predictor.sidehead_loaded:
-            mode_desc = f"Piezo 5-system + Plan D dual-gate ({predictor.sidehead_version})"
+            mode_desc = f"Piezo 5-system + optional auxiliary sidehead ({predictor.sidehead_version})"
         else:
             mode_desc = "Piezo 5-system (M/O/T/R/C) + calibrated entropy review"
         ok_cnt = sum(1 for r in results if r.status == "OK")

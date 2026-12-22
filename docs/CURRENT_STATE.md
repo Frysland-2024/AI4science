@@ -1,59 +1,44 @@
 # AI4science Current State
 
-> **Authority:** This document records current scientific state, frozen baselines, and evidence boundaries. Structured legacy V10–V11 execution state is synced from `research_state.json`. Chronology and rationale live in [PROJECT_HISTORY.md](PROJECT_HISTORY.md); agent operating rules live in [AGENTS.md](../AGENTS.md) and [RESEARCH_WORKFLOW.md](archive/RESEARCH_WORKFLOW.md).
+> **Scope:** Authoritative summary of the completed 2026 research cycle, retained software and models, technical lineage, and evidence boundaries. Chronological decisions live in [PROJECT_HISTORY.md](PROJECT_HISTORY.md); repository maintenance and data-security rules live in [AGENTS.md](../AGENTS.md).
+
+## Research progression & technical lineage
+
+The repository spans three connected stages of one practical materials-characterization problem—identifying crystal systems from powder X-ray diffraction (PXRD) patterns under realistic measurement perturbations:
+
+1. **Physics-guided simulation & same-parent consistency (`xrd_robustness/`, 14,060-parent 7-system study):** We built a Cu Kα PXRD perturbation simulator and tested whether enforcing prediction consistency across two independently perturbed views of the same parent structure (**Dynamic JS** vs. matched **Dynamic ERM**, ResNet-18-GN) improves out-of-distribution robustness. This study (`V9` frozen evidence) showed consistent gains on simulated OOD (+5.46 pp Macro-F1 across 5 seeds), RRUFF-301 few-shot adaptation (+4.33 / +4.60 / +5.45 pp for K = 1 / 2 / 5), and parent-budget scaling, while zero-shot transfer on CNRS-318 remained weak (below majority baseline, CI crossing zero).
+2. **Large-library scaling & real-domain transfer diagnosis (154,975-structure library):** Scaling to 154,975 structures (154,968 distinct parent fingerprints) and auditing real-world benchmarks (`InformedXRD`, `RRUFF-1036`, local `CNRS-461`) revealed substantial sim-to-real transfer limitations for universal seven-system classification. We terminated the universal seven-system campaign (`V10–V11`) and froze a multi-task Cu Kα ResNet-18 backbone (`GEN4.2 V3.1`) trained on the 154,975-structure library.
+3. **ABO₃ domain adaptation & PiezoAI v1.1.0 (`deployments/PiezoAI_v1.1.0/`):** Focusing on ferroelectric/piezoelectric ABO₃ perovskite ceramics, we fine-tuned the frozen multi-task ResNet-18 backbone on multi-regime Voigt ABO₃ simulations using the same-parent consistency principle and pretrained weight anchoring (with zero measured-label access during encoder adaptation), then fitted a five-crystal-system linear head (`Monoclinic`, `Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) with calibrated entropy review (`H > 0.850`). This model is packaged as the offline desktop/CLI tool **PiezoAI v1.1.0**.
+
+*Technical lineage note:* PiezoAI v1.1.0 inherits the physics-guided simulation and same-parent consistency methodology from Stage 1, and directly fine-tunes the frozen 154,975-structure multi-task ResNet-18 backbone from Stage 2 (not the earlier 14,060-parent seven-system checkpoint).
 
 ## Project closure (2026-12-17)
 
-**Research development is formally closed; the project is in frozen maintenance.** Retain the existing models, software, data, simulators, and [PXRD Analysis Skill](https://github.com/Frysland-2024/pxrd-analysis-skill) without changing frozen evaluation protocols. The [machine-readable project closure](state/gen4_domain_direction.json) governs current execution status; historical campaign records are provenance only.
+**Research development is formally closed; the project is in frozen maintenance.** Existing models, software, simulators, evaluation records, and the companion [PXRD Analysis Skill](https://github.com/Frysland-2024/pxrd-analysis-skill) are preserved without modifying frozen evaluation protocols. The machine-readable closure record ([docs/state/gen4_domain_direction.json](state/gen4_domain_direction.json)) governs current execution status.
 
-- **Completed and retained:** V9 Phase 1 evidence, the GEN4.2 V3.1 base model, the official **PiezoAI v1.1.0** 5-crystal-system release, the verified PIEZO v1.1 simulator and its compiled 5-class ABO₃ structure library, and the reusable PXRD Analysis Skill. All staging candidates (`PiezoAI v1.0.0`, Dot Flat, `v1.1-rc1`, `v1.2-rc1`) are retired.
-- **Actively terminated:** V10–V11, GEN3, GEN4.1, GEN4.2 development, and GEN4.3. PAW remains retired and the PiezoAI latent-feature exploration remains closed. Unfinished historical experiments are not pending obligations.
-- **Known limits, not backlog:** Pseudocubic ambiguity, weak transfer in the cross-family stress test, and lack of independent external validation of the laboratory-cohort aggregates. The exploratory latent-feature probes did not establish a reliable additional structural readout over conventional methods under the conditions tested ([history](PROJECT_HISTORY.md)).
-- **Separate matters:** Thesis preparation and academic publication are handled independently. Closure is not a publication-readiness decision or authorization to resume experiments.
+- **Retained assets:** 14,060-parent consistency study evidence (`V9`), the frozen 154,975-structure multi-task backbone (`GEN4.2 V3.1`), the official **PiezoAI v1.1.0** 5-crystal-system software release, the verified local ABO₃ simulator/structure library, and the PXRD Analysis Skill. Earlier staging candidates (`PiezoAI v1.0.0`, flat-head candidate, four-class/five-class release candidates) are retired.
+- **Terminated or deferred tracks:** Universal 7-system scale-up (`V10–V11`), intermediate simulator/domain campaigns (`GEN3`, `GEN4.1`, `GEN4.3`), the discontinued anomaly-warning prototype (`PAW`), exploratory latent-feature probes, and quantitative lattice extension (`PQE` / `PGCR`). None are active backlog items.
+- **Known scientific limits:** Pseudocubic ambiguity near small distortions, weak transfer in cross-family stress tests, absence of real monoclinic positives in the internal Category I cohort, and lack of independent external validation for the laboratory cohort aggregates.
+- **Public-repository scope:** Raw laboratory measurements, spectrum-level results, sample/process records, model weights, local filesystem paths, and portable binaries remain local. Public documentation includes only code, methods, frozen public benchmarks, synthetic examples, and explicitly authorized anonymous aggregates.
 
-## 1. Public-repository scope
+## PiezoAI v1.1.0 evaluation & limits
 
-Raw laboratory measurements, spectrum-level results, sample/process records, model weights, local filesystem paths, and unapproved derived findings remain local. Public documentation covers only methods, software, frozen public benchmarks, and explicitly authorized anonymous aggregates.
+- **Real laboratory Category I (dominant crystal system, reported 19-group LOGO, n = 133):** **130/133 (97.74%)**, four-class Macro-F1 **0.9902**. The saved confusion matrix supports both values; per-fold membership and out-of-fold entropy alerts could not be independently reconstructed. No real monoclinic positives appear in this cohort.
+- **Real laboratory Category II (phase-coexistence / boundary / impurity patterns, n = 23):** **16/23** working-reference hits.
+- **Public tetragonal BaTiO₃ check (Zenodo `18233071`, n = 19):** **19/19**. Both Category II and the Zenodo check informed release selection.
+- **Blind5-Main simulated suite (5 classes):** **96.67%** mean recall across new simulated renders from the training structure pool (91.67% monoclinic recall).
+- **Operational guidance:** Output scores are uncalibrated relative match scores, not Bayesian probabilities. Five-class Shannon entropy `H > 0.850` triggers manual review. See [deployments/PiezoAI_v1.1.0/ACCEPTANCE.md](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) and [deployments/PiezoAI_v1.1.0/README_DEPLOY.md](../deployments/PiezoAI_v1.1.0/README_DEPLOY.md) for stress tests and usage details.
 
-## 2. Frozen baseline, terminated campaigns & deployment state (2026-12-17)
-
-| Track | State | Boundary & authoritative reference |
-|---|---|---|
-| **GEN4.2 V3.1** | **TERMINATED DEVELOPMENT / FROZEN BASELINE RETAINED** (2026-12-17) | Cu Kα simulator with a source library of 154,975 records (154,968 distinct parent fingerprints); multi-task backbone frozen. Broadening & March–Dollase audits closed; P2/P3 did not meet promotion gate; no dedicated MD repair retraining authorized. See [GEN4_2_FINAL_FREEZE_DECISION_20261213.md](archive/GEN4_2_FINAL_FREEZE_DECISION_20261213.md). |
-| **PiezoAI v1.1.0** | **OFFICIAL LOCAL RELEASE (NORMAL MAINTENANCE)** | Standalone PySide6 desktop GUI, CLI, portable zero-install package, and CPU ONNX Runtime backend (`model_bundle.json`): ABO₃ domain-adapted ResNet18 backbone + unified 5-crystal-system linear head (`Monoclinic`, `Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`). Supports `.rasx/.raw/.ras`/text parsing, `{111}/{200}` local zoom, batch CSV/JSON/XLSX export, and calibrated 5-class entropy review (`H > 0.850`). Supersedes retired `PiezoAI v1.0.0`, Dot Flat, `v1.1-rc1`, and `v1.2-rc1`. See [piezoai_current.json](state/piezoai_current.json), [ACCEPTANCE.md](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md), and [README_DEPLOY.md](../deployments/PiezoAI_v1.1.0/README_DEPLOY.md). |
-| **PAW module** | **DISCONTINUED / ARCHIVED** (2026-12-13) | Retired and not integrated into PiezoAI. Historical prototypes remain local-only archives. |
-| **GEN3** | **TERMINATED** (2026-12-17) | Historical reference only; completed epoch-50 checkpoint frozen. See [GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md](archive/GEN3_ADAPTIVE_JS_EXECUTION_PLAN_20261208.md). |
-| **GEN4.1** | **TERMINATED** (2026-12-17) | Prior deferred plan is closed; historical artifacts retained. |
-| **GEN4.3 (domain-specific)** | **TERMINATED** (2026-12-17) | Domain-priority direction and v2 candidate-admission protocol recorded for provenance only ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](archive/GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [GEN4_3_DATA_PROTOCOL.md](archive/GEN4_3_DATA_PROTOCOL.md)); no formal split, training, or scoring authorized. The [historical machine-readable protocol](state/gen4_3_data_protocol.json) retains its then-effective status and original audit paths for provenance; those paths are not current execution entry points. |
-| **Ceramic-XRD case study** | **CLOSED / HANDED OFF** (2026-12-01) | Generic closure record only ([EXTERNAL_CERAMIC_XRD_COLLABORATION.md](archive/EXTERNAL_CERAMIC_XRD_COLLABORATION.md)). Separate archived case-study track, distinct from the host laboratory's internal PIEZO powder-XRD cohort retained locally for PiezoAI. Working materials remain outside this repository. |
-| **PQE (Quantitative Extension)** | **DEFERRED / ARCHIVED** (2026-12-18) | R&D terminated and archived locally (`_local/tasks/piezo_lattice_explore_20261217/`). Simulated feasibility confirmed without extra ML regressors, but independent Class A real quantitative truth is absent; `PiezoAI v1.2.0` **NOT INITIATED**; `PiezoAI v1.1.0` **UNCHANGED**. |
-| **PGCR (Research Concept)** | **UNVALIDATED / DEFERRED** (2026-12-18) | Independent research concept archived at [PGCR_RESEARCH_CONCEPT_20261218.md](archive/PGCR_RESEARCH_CONCEPT_20261218.md) (`RESEARCH CONCEPT — UNVALIDATED — DEFERRED`); references PQE reserve; no development initiated. |
-
-### PiezoAI v1.1.0 evaluation and limits
-
-- Category I (dominant crystal system, reported 19-group LOGO) — **130/133 (97.74%)**, four-class Macro-F1 **0.9902**. The saved confusion matrix supports both values. Per-fold membership and entropy alerts could not be independently reconstructed.
-- Category II (complex patterns) — **16/23** working-reference hits. The public tetragonal BaTiO₃ check yielded **19/19**. Both checks informed the release decision.
-- Blind5-Main — **96.67%** mean recall across five classes on new simulated profiles from the training structure pool. This measures robustness to rendering changes. The real Category I cohort has no monoclinic positives.
-- Review scores express relative matches. Inspect flagged or ambiguous cases manually. See [acceptance and evidence limits](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) for stress tests and the reported entropy threshold.
-
-- **Design principle (2026-12-13):** AI should adapt to experimental measurements rather than forcing lab scans to match idealized ranges ([PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md](archive/PIEZOAI_MEASUREMENT_ADAPTIVE_PRINCIPLE_20261213.md)).
-
-## 3. Retained scientific decisions and frozen validation boundaries
-
-- **Legacy six-profile OOD retired (2026-12-13):** Artificial six-profile OOD has zero weight in any future model selection, early stopping, or simulator acceptance. Preserve full GEN4 80/10/10 split (15,496 Test parents) for normal train-law Val/Test evaluation; retain independent March–Dollase diagnostic and historical OOD scores for reproducibility.
-- **Target-domain priority (2026-12-12):** Ferroelectric/piezoelectric and ABO₃ measured crystal-system classification was the research target ([GEN4_DOMAIN_SCOPE_DECISION_20261212.md](archive/GEN4_DOMAIN_SCOPE_DECISION_20261212.md), [gen4_domain_direction.json](state/gen4_domain_direction.json)). OPXRD-98 and extreme synthetic OOD are not dedicated optimization targets; space-group and lattice-parameter heads were optional extensions, not outstanding tasks.
-- **Phase 1 (V9) interim evidence (COMPLETE / FROZEN):** Same-parent Dynamic JS vs matched Dynamic ERM on 14,060 parents (+5.46 pp Simulated OOD Macro-F1 across 5 seeds; RRUFF-301 K=1/2/5 few-shot gains +4.33/+4.60/+5.45 pp; CNRS-318 zero-shot completed at +1.87 pp Macro-F1 delta with low absolute accuracy and bootstrap CI crossing zero). Phase 1 alone is interim method evidence; see [RESULTS.md](../xrd_robustness/reports/RESULTS.md).
-
-### Evidence by question
+## Evidence by question
 
 | Question | Evidence and scope |
 |---|---|
-| Does same-parent supervision improve V9 classification? | [Matched V9 results](../xrd_robustness/reports/RESULTS.md) separate simulated OOD, RRUFF few-shot and CNRS zero-shot results. The [calibration analysis](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) examines probability quality on frozen models without additional training. |
-| Do the gains persist across training-set sizes? | The [completed supplementary study](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) compared 984, 2,460, 4,921 and 9,842 parents at fixed optimizer steps. JS exceeded ERM on simulated OOD Macro-F1 in [all 20 paired comparisons](../xrd_robustness/reports/parent_budget_efficiency/paired_deltas.csv) across five seeds per size ([40 runs](../xrd_robustness/reports/parent_budget_efficiency/per_seed_metrics.csv)). The study reused the V9 simulated Test split. [Paired uncertainty](../xrd_robustness/reports/parent_budget_efficiency/results.json) did not establish a reduction in the required number of parents. |
-| Did V11 replicate the matched comparison? | The paired campaign ended before completion. The [standalone ERM evaluations](archive/REAL_DOMAIN_COMPETITION_TABLES_20261207.md) document historical performance. They cannot establish a paired V11 JS effect. |
-| What does the deployed model support? | The [release record](state/piezoai_current.json) identifies the software. The [acceptance report](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) distinguishes internal leave-one-group-out evaluation of the linear head, checks used for release selection and new simulated profiles from the same structure pool. These answer different questions from independent validation on new laboratory materials. |
+| Does same-parent supervision improve 7-system PXRD classification? | [RESULTS.md](../xrd_robustness/reports/RESULTS.md) separates simulated OOD (+5.46 pp Macro-F1), RRUFF-301 few-shot (+4.33 / +4.60 / +5.45 pp), and CNRS-318 zero-shot (+1.87 pp, low absolute accuracy, CI crossing zero). [CALIBRATION_ANALYSIS.md](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md) examines probability calibration on the frozen models. |
+| Do the gains persist across training-set sizes? | [PARENT_BUDGET_EFFICIENCY.md](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md) compared 984, 2,460, 4,921, and 9,842 parents at fixed optimizer steps; Dynamic JS exceeded Dynamic ERM on simulated OOD Macro-F1 in all 20 paired comparisons ([paired_deltas.csv](../xrd_robustness/reports/parent_budget_efficiency/paired_deltas.csv), [per_seed_metrics.csv](../xrd_robustness/reports/parent_budget_efficiency/per_seed_metrics.csv)). |
+| Did universal 7-system scale-up replicate the matched comparison? | The paired 154,975-structure campaign ended before completion. Standalone ERM benchmark records ([REAL_DOMAIN_COMPETITION_TABLES_20261207.md](archive/REAL_DOMAIN_COMPETITION_TABLES_20261207.md)) and simulator forensics ([SIMULATOR_FORENSICS_20261207.md](archive/SIMULATOR_FORENSICS_20261207.md)) document the sim-to-real transfer bottleneck. |
+| What does PiezoAI v1.1.0 support and where are its limits? | The release pointer ([piezoai_current.json](state/piezoai_current.json)) and [ACCEPTANCE.md](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) distinguish internal 19-group LOGO evaluation, release-selection checks, and simulated Blind5 stress panels from independent external laboratory validation. |
 
-## 4. Legacy V10–V11 status record (auto-synced)
+## Historical universal 7-system campaign record (auto-synced)
 
 <!-- DOCS_SYNC:BEGIN research_status -->
 **Historical V9/V10-V11 record (2026-12-07):** PXRD seven-crystal-system classification. Phase 1 (through V9): **COMPLETE**; Phase 1 evidence: **FROZEN**. Phase 2 (V10-V11): **TERMINATED**; execution: **TERMINATED**. Legacy manuscript gate: **NOT_APPLICABLE**.
@@ -66,19 +51,4 @@ Raw laboratory measurements, spectrum-level results, sample/process records, mod
 - This status is not experiment authorization. Separate owner approval and applicable evidence gates are required.
 <!-- DOCS_SYNC:END research_status -->
 
-## Historical Phase 2 plan: paired JS/ERM, 380 total cap (TERMINATED)
-
-**Historical, terminated 2026-12-07.** The 380-epoch cap is inactive. The partial V11 campaign consumed 19.93 active GPU hours (4×2 HPO-Lite PASS selecting `A0 / λ=12`; paired training stopped at ERM epoch 60 / JS epoch 70) and was terminated rather than paused. Standalone epoch-85 V11 ERM external evaluations and 2026-12-07 forensic audits remain preserved as historical evidence:
-
-- [Termination record in PROJECT_HISTORY.md](PROJECT_HISTORY.md#2026-12-07-termination-of-v11-380-epoch-js-campaign-for-full-js-redesign)
-- [Archived 380-epoch machine plan](../archive/server_migration/phase2_paired_plan.json)
-- [Frozen 108,478-parent Train gradient gate](../archive/server_migration/gradient_gate_v11_train_108478.json)
-- [Historical external benchmark comparison](archive/REAL_DOMAIN_COMPETITION_TABLES_20261207.md)
-- [V9–V11 simulator forensics](archive/SIMULATOR_FORENSICS_20261207.md) and [V11 ERM diagnosis](archive/V11_ERM_REAL_DOMAIN_DIAGNOSIS_20261207.md)
-- [Archived RRUFF / InformedXRD / AlphaDiffract audits](README.md)
-
-No legacy V10–V11 schedule, GPU budget, or held-out scoring route is active. Any future training or formal external scoring requires a scoped plan and explicit owner authorization.
-
-## Local PIEZO asset governance (2026-12-17)
-
-The PIEZO structural catalogue (187 frozen + 9 verified COD CC0 monoclinic ABO₃ perovskites), simulation assets (`piezo_simulator_archive_v1`), and `GEN4 V3.1` base model are retained locally alongside the official **PiezoAI v1.1.0** release. All staging candidates and superseded v1.0.0 deployment artifacts are retired. This ABO₃ R&D cycle is formally closed and software enters normal maintenance. Structure inventories, raw spectra, weights, and provenance records remain local.
+Historical archives for the terminated campaign and earlier prototypes are indexed in [docs/archive/README.md](archive/README.md) and [archive/README.md](../archive/README.md).

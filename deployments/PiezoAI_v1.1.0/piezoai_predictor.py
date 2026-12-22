@@ -26,13 +26,13 @@ from piezoai_utils import (
     MIN_COVERAGE_BINS,
     MODEL_GRID,
     MODES,
-    PiezoLinearHead4,
+    PiezoLinearHead,
     SIDEHEAD_MIN_BINS,
     SIDEHEAD_V4_FILENAME,
     SIDEHEAD_V4_SHA256,
     SIDEHEAD_WINDOW_DEG,
     SUPPORTED_EXTENSIONS,
-    align_spectrum_to_gen3_grid,
+    align_spectrum_to_model_grid,
     build_summary_csv_bytes,
     build_summary_xlsx_bytes,
     compute_energy_score,
@@ -42,7 +42,7 @@ from piezoai_utils import (
     prepare_main_model_input,
     prepare_sidehead_input,
     softmax_np,
-    try_load_plan_d_sidehead,
+    try_load_auxiliary_sidehead,
     verify_sha256,
 )
 
@@ -317,7 +317,7 @@ def _find_artifact(model_dir: Path, filename: str) -> Path:
 
 
 class PiezoAIPredictor:
-    """Self-contained dual-mode PXRD predictor (piezo 4-system + general 7-system)."""
+    """Self-contained PXRD predictor (piezo 5-system M/O/T/R/C + optional general 7-system)."""
 
     def __init__(
         self,
@@ -366,7 +366,13 @@ class PiezoAIPredictor:
 
         head_meta = self.artifacts["head_npz"]
         head_path = _find_artifact(self.model_dir, head_meta["filename"])
-        self.head = PiezoLinearHead4(head_path, head_meta["sha256"])
+        if not head_path.is_file():
+            raise FileNotFoundError(
+                f"PiezoAI model weights not found at {head_path}. "
+                "Private model weights are omitted from the public repository; "
+                "see examples/public_piezoai_demo.py for a synthetic-data walkthrough."
+            )
+        self.head = PiezoLinearHead(head_path, head_meta["sha256"])
 
         self.backend = self._select_backend(backend)
         self._ort_backbone = None
@@ -468,7 +474,7 @@ class PiezoAIPredictor:
             sh_filename = sh_meta["filename"]
             sh_sha = sh_meta["sha256"]
             sh_dir = self.model_dir if (self.model_dir / sh_filename).is_file() else self.model_dir.parent
-            self._pt_sidehead = try_load_plan_d_sidehead(
+            self._pt_sidehead = try_load_auxiliary_sidehead(
                 sh_dir,
                 expected_encoder_sha256=enc_meta["sha256"],
                 expected_head_sha256=self.artifacts["head_npz"]["sha256"],
@@ -603,7 +609,7 @@ class PiezoAIPredictor:
                 self.head,
                 spectra_tv,
                 MODEL_GRID,
-                align_spectrum_to_gen3_grid,
+                align_spectrum_to_model_grid,
             )
         else:
             sidehead_scores = [None] * len(spectra_tv)

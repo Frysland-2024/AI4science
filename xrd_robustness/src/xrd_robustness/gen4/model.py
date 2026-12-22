@@ -368,3 +368,8 @@ class Gen4MultiTaskModel(nn.Module):
     @property
     def parameter_count(self) -> int:
         return sum(p.numel() for p in self.parameters())
+
+
+# Semantic aliases for downstream callers while preserving frozen checkpoint names.
+MultiTaskPXRDConfig = Gen4ModelConfig
+MultiTaskPXRDModel = Gen4MultiTaskModel
