@@ -13,6 +13,8 @@ on:
       - "xrd_robustness/tests/**"
       - "deployments/PiezoAI_v1.1.0/**"
       - "!deployments/PiezoAI_v1.1.0/*.md"
+      - "deployments/PiezoAI_v1.2.0/**"
+      - "!deployments/PiezoAI_v1.2.0/*.md"
       - "examples/**"
       - "tests/**"
       - ".github/workflows/tests.yml"
@@ -26,6 +28,8 @@ on:
       - "xrd_robustness/tests/**"
       - "deployments/PiezoAI_v1.1.0/**"
       - "!deployments/PiezoAI_v1.1.0/*.md"
+      - "deployments/PiezoAI_v1.2.0/**"
+      - "!deployments/PiezoAI_v1.2.0/*.md"
       - "examples/**"
       - "tests/**"
       - ".github/workflows/tests.yml"
@@ -75,10 +79,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-          python -m pip install -e "deployments/PiezoAI_v1.1.0[test,excel]"
+          python -m pip install -e "deployments/PiezoAI_v1.2.0[test,excel]"
       - name: Verify package imports and CLI entrypoint
         run: |
-          python -c "import piezoai_utils, piezoai_predictor, piezoai_cli; print('PiezoAI imports OK')"
+          python -c "import piezoai_utils, piezoai_predictor, piezoai_physics, piezoai_v12_modules, piezoai_cli; print('PiezoAI v1.2.0 imports OK')"
           piezoai --help
       - name: Run public synthetic-data demo
         run: python examples/public_piezoai_demo.py --no-plot

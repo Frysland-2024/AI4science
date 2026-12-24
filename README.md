@@ -57,7 +57,7 @@ In the 14,060-crystal study (`xrd_robustness/`), paired-pattern training (**Dyna
 
 ## Quick start & download
 
-- **Windows portable app (recommended):** Download `PiezoAI_v1.1.0_portable.zip` from the [PiezoAI v1.1.0 Release](https://github.com/Frysland-2024/AI4science/releases/tag/piezoai-v1.1.0), extract it, and run `PiezoAI.bat` (includes embedded Python, CPU ONNX Runtime, inference weights, and a ready-to-import synthetic Cu Kα BaTiO₃ example in `examples/BaTiO3_Tetragonal_Synthetic.xy`; no raw laboratory scans are included).
+- **Windows portable app (recommended — PiezoAI v1.2.0):** Download `PiezoAI_v1.2.0_portable.zip` from the GitHub Releases page (`piezoai-v1.2.0`), extract it, and run `PiezoAI.bat`. Built directly on frozen **v1.1.0** ONNX weights with pure-CPU `{200}_pc` physical profile descriptors, conditional LBPF relative lattice geometry (`a, c, c/a`), explicit applicability guardrails, unified JSON evidence export, and public synthetic Cu Kα examples (`examples/01_single_phase_BaTiO3_T.xy`, `examples/02_knn_with_CuO_impurity.xy`, `examples/03_series_distortion/`; no raw laboratory scans are included). The frozen [PiezoAI v1.1.0 Release](https://github.com/Frysland-2024/AI4science/releases/tag/piezoai-v1.1.0) remains archived for reproducibility.
 - **Offline public demo from source:** Git clones exclude binary model weights and laboratory scans. You can still test the `piezoai_utils` file parser, `10°–80°` resampling, `{111}/{200}` peak view, and entropy review logic offline using simulated Cu Kα curves and clearly labeled placeholder demo scores:
 
 ```bash
@@ -66,7 +66,7 @@ python examples/public_piezoai_demo.py --plot-out demo_spectra.png
 
 ## Where to go next
 
-- **Software & deployment:** [PiezoAI v1.1.0 Deployment Guide](deployments/PiezoAI_v1.1.0/README_DEPLOY.md) and [Evaluation Summary](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md)
+- **Software & deployment:** [PiezoAI v1.2.0 Deployment Guide](deployments/PiezoAI_v1.2.0/README_DEPLOY.md), [PiezoAI v1.1.0 Deployment Guide](deployments/PiezoAI_v1.1.0/README_DEPLOY.md), and [Evaluation Summary](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md)
 - **Research code & reports:** [xrd_robustness README](xrd_robustness/README.md), [Seven-System Results](xrd_robustness/reports/RESULTS.md), [CNRS-318 Zero-Shot Analysis](xrd_robustness/reports/CNRS_318.md), and [Calibration Analysis](xrd_robustness/reports/CALIBRATION_ANALYSIS.md)
 - **Data & reproducibility:** [Data and Reproducibility](docs/DATA_AND_REPRODUCIBILITY.md)
 
