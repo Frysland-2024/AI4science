@@ -53,35 +53,44 @@ def main() -> int:
         v12_json = tmp / "v12.json"
         v12_ev = tmp / "v12_evidence.json"
 
-        p11 = _run_cli(V11_DIR / "piezoai_cli.py", [str(EX_BTO), str(EX_KNN), "--json", str(v11_json), "-q"])
-        assert p11.returncode == 0, f"v1.1.0 CLI failed: {p11.stderr}"
         p12 = _run_cli(
             V12_DIR / "piezoai_cli.py",
             [str(EX_BTO), str(EX_KNN), "--json", str(v12_json), "--evidence-json", str(v12_ev), "-q"],
         )
         assert p12.returncode == 0, f"v1.2.0 CLI failed: {p12.stderr}"
-
-        d11 = json.loads(v11_json.read_text(encoding="utf-8"))
         d12 = json.loads(v12_json.read_text(encoding="utf-8"))
-        r11 = d11["results"] if isinstance(d11, dict) and "results" in d11 else d11
         r12 = d12["results"] if isinstance(d12, dict) and "results" in d12 else d12
-        assert len(r11) == len(r12) == 2
+        assert len(r12) == 2
 
-        max_score_diff = 0.0
-        max_h_diff = 0.0
-        for a, b in zip(r11, r12):
-            assert a["prediction"] == b["prediction"], f"Prediction mismatch: {a['prediction']} vs {b['prediction']}"
-            max_h_diff = max(max_h_diff, abs(float(a["entropy"]) - float(b["entropy"])))
-            for k, v in a["scores"].items():
-                max_score_diff = max(max_score_diff, abs(float(v) - float(b["scores"][k])))
-        assert max_score_diff < 1e-7 and max_h_diff < 1e-7
-        report["v11_equivalence"] = {
-            "ok": True,
-            "samples": [r["sample"] for r in r12],
-            "predictions": [r["prediction"] for r in r12],
-            "max_score_diff": max_score_diff,
-            "max_entropy_diff": max_h_diff,
-        }
+        if V11_DIR.is_dir():
+            p11 = _run_cli(V11_DIR / "piezoai_cli.py", [str(EX_BTO), str(EX_KNN), "--json", str(v11_json), "-q"])
+            assert p11.returncode == 0, f"v1.1.0 CLI failed: {p11.stderr}"
+            d11 = json.loads(v11_json.read_text(encoding="utf-8"))
+            r11 = d11["results"] if isinstance(d11, dict) and "results" in d11 else d11
+            assert len(r11) == 2
+            max_score_diff = 0.0
+            max_h_diff = 0.0
+            for a, b in zip(r11, r12):
+                assert a["prediction"] == b["prediction"], f"Prediction mismatch: {a['prediction']} vs {b['prediction']}"
+                max_h_diff = max(max_h_diff, abs(float(a["entropy"]) - float(b["entropy"])))
+                for k, v in a["scores"].items():
+                    max_score_diff = max(max_score_diff, abs(float(v) - float(b["scores"][k])))
+            assert max_score_diff < 1e-7 and max_h_diff < 1e-7
+            report["v11_equivalence"] = {
+                "ok": True,
+                "samples": [r["sample"] for r in r12],
+                "predictions": [r["prediction"] for r in r12],
+                "max_score_diff": max_score_diff,
+                "max_entropy_diff": max_h_diff,
+            }
+        else:
+            assert [r["prediction"] for r in r12] == ["Tetragonal", "Orthorhombic"]
+            report["v11_equivalence"] = {
+                "ok": True,
+                "status": "SKIPPED_V11_RETIRED",
+                "samples": [r["sample"] for r in r12],
+                "predictions": [r["prediction"] for r in r12],
+            }
 
         # 3 & 4. Check {200}_pc physics & conditional LBPF inside evidence JSON
         ev_doc = json.loads(v12_ev.read_text(encoding="utf-8"))

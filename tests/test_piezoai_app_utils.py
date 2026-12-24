@@ -18,7 +18,7 @@ import torch
 from torch import nn
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.1.0"
+DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.2.0"
 if str(DEPLOY_DIR) not in sys.path:
     sys.path.insert(0, str(DEPLOY_DIR))
 

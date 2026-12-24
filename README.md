@@ -2,7 +2,7 @@
 
 Built jointly by [@Frysland-2024](https://github.com/Frysland-2024) and [@CUIFA01](https://github.com/CUIFA01).
 
-Powder X-ray diffraction (PXRD) classifiers trained on ideal simulated patterns often fail on real laboratory scans due to peak shifts, broadening, preferred orientation, and noise. This project tests how far physics-guided Cu Kα simulation and paired-pattern training can bridge that gap, and delivers **PiezoAI v1.1.0**, an offline crystal-system screening tool for ABO₃ ferroelectric and piezoelectric ceramics.
+Powder X-ray diffraction (PXRD) classifiers trained on ideal simulated patterns often fail on real laboratory scans due to peak shifts, broadening, preferred orientation, and noise. This project tests how far physics-guided Cu Kα simulation and paired-pattern training can bridge that gap, and delivers **PiezoAI v1.2.0**, an offline crystal-system screening tool for ABO₃ ferroelectric and piezoelectric ceramics.
 
 The project concluded in December 2026 and is kept here for reference and reproducibility alongside our companion [pxrd-analysis-skill](https://github.com/Frysland-2024/pxrd-analysis-skill).
 
@@ -14,16 +14,16 @@ We built a Cu Kα PXRD simulator with realistic instrument and sample perturbati
 
 1. **Seven-system study (`xrd_robustness/`):** On 14,060 crystal structures, Dynamic JS consistently outperformed Dynamic ERM on simulated out-of-distribution tests and few-shot mineral adaptation (`RRUFF-301`). However, zero-shot transfer to real `CNRS-318` scans stayed near chance.
 2. **Scaling limits:** Expanding the general library to 154,975 structures and testing on measured datasets (`InformedXRD`, `RRUFF-1036`, `CNRS-461`) still showed clear sim-to-real limits across arbitrary chemistries. We stopped the general seven-system effort and kept the 154,975-structure ResNet-18 weights.
-3. **ABO₃ pivot (`deployments/PiezoAI_v1.1.0/`):** Narrowing to one structurally coherent family—ABO₃ perovskite ceramics—let us fine-tune that 154,975-structure ResNet-18 on Voigt-profile ABO₃ simulations (using no measured lab labels during feature training) and fit a five-crystal-system classifier (`Monoclinic`, `Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) with a Shannon-entropy review flag (`H > 0.850`).
+3. **ABO₃ pivot (`deployments/PiezoAI_v1.2.0/`):** Narrowing to one structurally coherent family—ABO₃ perovskite ceramics—let us fine-tune that 154,975-structure ResNet-18 on Voigt-profile ABO₃ simulations (using no measured lab labels during feature training) and fit a five-crystal-system classifier (`Monoclinic`, `Orthorhombic`, `Tetragonal`, `Trigonal`, `Cubic`) with a Shannon-entropy review flag (`H > 0.850`), deterministic `{200}_pc` physical descriptors, conditional LBPF relative lattice geometry, and explicit applicability guardrails.
 
 ![Principle and System Architecture](docs/assets/architecture_principle.png)
 
-## PiezoAI v1.1.0: capabilities, results & limits
+## PiezoAI v1.2.0: capabilities, results & limits
 
-**PiezoAI v1.1.0** runs offline on a standard CPU as a PySide6 desktop app or CLI (via ONNX Runtime, verified against PyTorch). It reads `.rasx`, `.raw`, `.ras`, and two-column text scans, provides interactive `{111}/{200}` peak-splitting zoom, and exports batch `CSV`/`JSON`/`XLSX` tables.
+**PiezoAI v1.2.0** runs offline on a standard CPU as a PySide6 desktop app or CLI (via ONNX Runtime, verified against PyTorch) using frozen ABO₃ inference weights. It reads `.rasx`, `.raw`, `.ras`, and two-column text scans, provides interactive `{111}/{200}` peak-splitting zoom, quantitative `{200}_pc` FWHM/splitting descriptors, conditional LBPF (`a, c, c/a`) reference geometry, explicit Cu Kα / scope guardrails, and batch `CSV`/`JSON`/`XLSX` plus unified evidence JSON export.
 
-![PiezoAI v1.1.0 desktop GUI running on synthetic Cu K-alpha ABO3 demo spectra](docs/assets/piezoai_gui_demo.png)
-*PiezoAI v1.1.0 running on synthetic Cu Kα ABO₃ demo spectra (no laboratory measurements shown).*
+![PiezoAI desktop GUI running on synthetic Cu K-alpha ABO3 demo spectra](docs/assets/piezoai_gui_demo.png)
+*PiezoAI running on synthetic Cu Kα ABO₃ demo spectra (no laboratory measurements shown).*
 
 | Evaluation set | Result | Scope & limits |
 |---|---|---|
@@ -32,12 +32,12 @@ We built a Cu Kα PXRD simulator with realistic instrument and sample perturbati
 | Public tetragonal BaTiO₃ (Zenodo, 19 measured scans) | **19/19 (100%)** correctly classified | Single-class public check used for release selection, not independent validation |
 | Blind5-Main (1,424 simulated patterns; 5 classes) | **96.67%** mean class recall; **91.67%** monoclinic recall | New simulated profiles from training-pool crystal structures; tests profile robustness, not generalization to unseen structures |
 
-*Category I Macro-F1 is calculated from the aggregate confusion matrix across orthorhombic, tetragonal, trigonal and cubic classes, with monoclinic predictions retained as errors. Exact fold assignments and individual predictions are unavailable in the archived record. See [evaluation details](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) for the evidence and limitations.*
+*Category I Macro-F1 is calculated from the aggregate confusion matrix across orthorhombic, tetragonal, trigonal and cubic classes, with monoclinic predictions retained as errors. Exact fold assignments and individual predictions are unavailable in the archived record. See [evaluation details](deployments/PiezoAI_v1.2.0/ACCEPTANCE.md) for the evidence and limitations.*
 
 **What PiezoAI cannot do:**
 - It is scoped strictly to Cu Kα scans of ABO₃ perovskites (`10°–80°`).
 - Output values are relative class scores, not calibrated probabilities; low entropy does not rule out phase mixtures, impurities, or non-perovskite phases.
-- Weak monoclinic splitting can be missed, and monoclinic accuracy is currently verified only on simulated patterns. See [ACCEPTANCE.md](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md) for full stress tests.
+- Weak monoclinic splitting can be missed, and monoclinic accuracy is currently verified only on simulated patterns. See [ACCEPTANCE.md](deployments/PiezoAI_v1.2.0/ACCEPTANCE.md) for full stress tests.
 
 ## Seven-system simulation & negative results
 
@@ -57,7 +57,7 @@ In the 14,060-crystal study (`xrd_robustness/`), paired-pattern training (**Dyna
 
 ## Quick start & download
 
-- **Windows portable app (recommended — PiezoAI v1.2.0):** Download `PiezoAI_v1.2.0_portable.zip` from the GitHub Releases page (`piezoai-v1.2.0`), extract it, and run `PiezoAI.bat`. Built directly on frozen **v1.1.0** ONNX weights with pure-CPU `{200}_pc` physical profile descriptors, conditional LBPF relative lattice geometry (`a, c, c/a`), explicit applicability guardrails, unified JSON evidence export, and public synthetic Cu Kα examples (`examples/01_single_phase_BaTiO3_T.xy`, `examples/02_knn_with_CuO_impurity.xy`, `examples/03_series_distortion/`; no raw laboratory scans are included). The frozen [PiezoAI v1.1.0 Release](https://github.com/Frysland-2024/AI4science/releases/tag/piezoai-v1.1.0) remains archived for reproducibility.
+- **Windows portable app (recommended — PiezoAI v1.2.0):** Download `PiezoAI_v1.2.0_portable.zip` from the [PiezoAI v1.2.0 Release](https://github.com/Frysland-2024/AI4science/releases/tag/piezoai-v1.2.0), extract it, and run `PiezoAI.bat` (includes embedded Python 3.11.9, CPU ONNX Runtime, inference weights, pure-CPU `{200}_pc` & conditional LBPF physical descriptors, explicit applicability guardrails, and public synthetic Cu Kα examples in `examples/`; no raw laboratory scans are included).
 - **Offline public demo from source:** Git clones exclude binary model weights and laboratory scans. You can still test the `piezoai_utils` file parser, `10°–80°` resampling, `{111}/{200}` peak view, and entropy review logic offline using simulated Cu Kα curves and clearly labeled placeholder demo scores:
 
 ```bash
@@ -66,7 +66,7 @@ python examples/public_piezoai_demo.py --plot-out demo_spectra.png
 
 ## Where to go next
 
-- **Software & deployment:** [PiezoAI v1.2.0 Deployment Guide](deployments/PiezoAI_v1.2.0/README_DEPLOY.md), [PiezoAI v1.1.0 Deployment Guide](deployments/PiezoAI_v1.1.0/README_DEPLOY.md), and [Evaluation Summary](deployments/PiezoAI_v1.1.0/ACCEPTANCE.md)
+- **Software & deployment:** [PiezoAI v1.2.0 Deployment Guide](deployments/PiezoAI_v1.2.0/README_DEPLOY.md) and [Evaluation Summary](deployments/PiezoAI_v1.2.0/ACCEPTANCE.md)
 - **Research code & reports:** [xrd_robustness README](xrd_robustness/README.md), [Seven-System Results](xrd_robustness/reports/RESULTS.md), [CNRS-318 Zero-Shot Analysis](xrd_robustness/reports/CNRS_318.md), and [Calibration Analysis](xrd_robustness/reports/CALIBRATION_ANALYSIS.md)
 - **Data & reproducibility:** [Data and Reproducibility](docs/DATA_AND_REPRODUCIBILITY.md)
 

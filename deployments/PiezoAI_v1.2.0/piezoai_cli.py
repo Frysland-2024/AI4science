@@ -252,9 +252,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     if lbpf.get("available")
                     else f"LBPF={lbpf.get('status', 'N/A')}"
                 )
+                h_txt = f"H={cls['entropy_H']:.3f}" if cls.get("entropy_H") is not None else "H=N/A"
                 print(
                     f"  - {ev['sample']}: {cls['prediction']} ({cls['relative_score']:.1%}) | "
-                    f"H={cls['entropy_H']:.3f} | {pc_txt} | {lbpf_txt}"
+                    f"{h_txt} | {pc_txt} | {lbpf_txt}"
                 )
         for kind, out_p in written.items():
             print(f"[Saved {kind.upper()}] {out_p}")

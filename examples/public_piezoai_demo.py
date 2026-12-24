@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PIEZOAI_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.1.0"
+PIEZOAI_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.2.0"
 if str(PIEZOAI_DIR) not in sys.path:
     sys.path.insert(0, str(PIEZOAI_DIR))
 

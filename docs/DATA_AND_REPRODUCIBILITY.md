@@ -5,7 +5,7 @@ This repository publishes the source code, frozen experiment configurations, com
 ## What is tracked publicly
 
 - Core simulation, training, and evaluation code (`xrd_robustness/`)
-- PiezoAI v1.1.0 desktop GUI, CLI, and ONNX utilities (`deployments/PiezoAI_v1.1.0/`)
+- PiezoAI v1.2.0 desktop GUI, CLI, physical descriptors, and ONNX utilities (`deployments/PiezoAI_v1.2.0/`)
 - Offline public demonstration script (`examples/public_piezoai_demo.py`)
 - Frozen experiment configurations (`xrd_robustness/configs/`) and compact split/evaluation manifests (`xrd_robustness/manifests/`)
 - Scientific result reports and machine-readable summaries:
@@ -13,13 +13,13 @@ This repository publishes the source code, frozen experiment configurations, com
   - [`xrd_robustness/reports/CNRS_318.md`](../xrd_robustness/reports/CNRS_318.md)
   - [`xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md`](../xrd_robustness/reports/PARENT_BUDGET_EFFICIENCY.md)
   - [`xrd_robustness/reports/CALIBRATION_ANALYSIS.md`](../xrd_robustness/reports/CALIBRATION_ANALYSIS.md)
-  - [`deployments/PiezoAI_v1.1.0/ACCEPTANCE.md`](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md)
+  - [`deployments/PiezoAI_v1.2.0/ACCEPTANCE.md`](../deployments/PiezoAI_v1.2.0/ACCEPTANCE.md)
 
 ## What is intentionally kept local
 
 - Materials Project crystal structure dumps, raw RRUFF spectra, and raw opXRD/CNRS source archives (externally sourced; obtain from original providers under their licenses)
 - Private laboratory ferroelectric ceramic scans and private structure inventories
-- Trained PyTorch training checkpoints, spectrum caches, and intermediate build artifacts (the packaged Windows portable bundle `PiezoAI_v1.1.0_portable.zip` with CPU ONNX inference weights is published separately as a GitHub Release attachment rather than in Git history)
+- Trained PyTorch training checkpoints, spectrum caches, and intermediate build artifacts (the packaged Windows portable bundle `PiezoAI_v1.2.0_portable.zip` with CPU ONNX inference weights is published separately as a GitHub Release attachment rather than in Git history)
 
 ## Materials Project structures
 
@@ -29,7 +29,7 @@ Structure acquisition uses `xrd_robustness/scripts/acquire_mp_structures.py` and
 
 - **RRUFF-301 (few-shot adaptation):** Real mineral PXRD patterns used to test label-efficient adaptation (`K = 1, 2, 5` labels/class). Raw spectra must be obtained directly from RRUFF.
 - **CNRS-318 (zero-shot evaluation):** Independent experimental Cu Kα scans derived from opXRD/COD. Labels are reconstructed from deposited crystal structures rather than manually verified spectrum by spectrum; see [`CNRS_318.md`](../xrd_robustness/reports/CNRS_318.md) for dataset composition and limitations.
-- **ABO₃ laboratory ceramics (PiezoAI v1.1.0):** Private measured spectra remain strictly local. Public verification uses the offline synthetic demo (`examples/public_piezoai_demo.py`) and the public Zenodo tetragonal BaTiO₃ check reported in [`ACCEPTANCE.md`](../deployments/PiezoAI_v1.1.0/ACCEPTANCE.md).
+- **ABO₃ laboratory ceramics (PiezoAI v1.2.0):** Private measured spectra remain strictly local. Public verification uses the offline synthetic demo (`examples/public_piezoai_demo.py`) and the public Zenodo tetragonal BaTiO₃ check reported in [`ACCEPTANCE.md`](../deployments/PiezoAI_v1.2.0/ACCEPTANCE.md).
 
 ## Running offline verification
 

@@ -15,7 +15,7 @@ import torch
 from torch import nn
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.1.0"
+DEPLOY_DIR = REPO_ROOT / "deployments" / "PiezoAI_v1.2.0"
 if str(DEPLOY_DIR) not in sys.path:
     sys.path.insert(0, str(DEPLOY_DIR))
 
@@ -371,7 +371,7 @@ def test_relocated_chinese_path_cli_without_xrd_robustness(tmp_path: Path):
     models_dir, _, _, _, _ = _build_synthetic_onnx_bundle(tmp_path / "src_bundle")
     moved_dir = tmp_path / "移动目录_中文测试_PiezoAI"
     shutil.copytree(models_dir, moved_dir / "models")
-    for fname in ("piezoai_utils.py", "piezoai_predictor.py", "piezoai_cli.py"):
+    for fname in ("piezoai_utils.py", "piezoai_predictor.py", "piezoai_physics.py", "piezoai_v12_modules.py", "piezoai_cli.py"):
         shutil.copy2(DEPLOY_DIR / fname, moved_dir / fname)
 
     scans_dir = tmp_path / "实测谱图目录"
@@ -418,7 +418,7 @@ def test_release_zip_root_and_no_bytecode(tmp_path: Path):
     import zipfile
     from build_portable import _write_archive
 
-    root = tmp_path / "PiezoAI_v1.1.0_portable"
+    root = tmp_path / "PiezoAI_v1.2.0_portable"
     (root / "__pycache__").mkdir(parents=True)
     (root / "__pycache__" / "test.pyc").touch()
     (root / "PiezoAI.bat").touch()
@@ -432,8 +432,8 @@ def test_real_bundle_onnx_vs_pytorch_parity_if_present():
     models_dir = DEPLOY_DIR / "models"
     manifest = json.loads((models_dir / "model_bundle.json").read_text(encoding="utf-8"))
     required = [manifest["artifacts"][key]["filename"] for key in ("backbone_onnx", "head_npz", "encoder_pt")]
-    if not any((folder / name).is_file() for name in required for folder in (models_dir, DEPLOY_DIR)):
-        pytest.skip("No private model files in this checkout")
+    if not all(any((folder / name).is_file() for folder in (models_dir, DEPLOY_DIR)) for name in required):
+        pytest.skip("Incomplete private model files for ONNX/PyTorch parity in this checkout")
 
     p_onnx = PiezoAIPredictor(models_dir, backend="onnx")
     p_pt = PiezoAIPredictor(models_dir, backend="pytorch")

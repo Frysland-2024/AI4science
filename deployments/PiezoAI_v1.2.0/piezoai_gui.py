@@ -2691,20 +2691,35 @@ class PiezoAIMainWindow(QMainWindow):
                 self._v12_evidence_cache[cache_key] = ev
             gr = ev["domain_guardrail"]
             if not gr["ai_inference_allowed"]:
-                self.error_banner.setText("适用域护栏已拦截：" + " ".join(gr["reasons_zh"]))
+                if lang == "en":
+                    self.error_banner.setText("Applicability guardrail blocked: " + ", ".join(gr["blockers"]))
+                    self.lbl_pred_zh.setText("Blocked (Cu K-alpha unconfirmed)")
+                else:
+                    self.error_banner.setText("适用域护栏已拦截：" + " ".join(gr["reasons_zh"]))
+                    self.lbl_pred_zh.setText("已拦截（未确认 Cu Kα）")
                 self.error_banner.setVisible(True)
-                self.lbl_pred_zh.setText("已拦截（未确认 Cu Kα）")
             pc = ev.get("pseudocubic_200_profile", {})
             if pc.get("available"):
-                asym_s = f" | 左右面积比 {pc['left_right_area_ratio']}" if pc.get("left_right_area_ratio") is not None else ""
-                reason_lines.append(
-                    f"{{200}}_pc 物理峰形：FWHM={pc['envelope_fwhm_deg']:.3f}°，子峰数={pc['n_subpeaks']}，劈裂={pc['splitting_deg']:.3f}°{asym_s}"
-                )
+                if lang == "en":
+                    asym_s = f" | L/R area={pc['left_right_area_ratio']}" if pc.get("left_right_area_ratio") is not None else ""
+                    reason_lines.append(
+                        f"{{200}}_pc profile: FWHM={pc['envelope_fwhm_deg']:.3f} deg, subpeaks={pc['n_subpeaks']}, split={pc['splitting_deg']:.3f} deg{asym_s}"
+                    )
+                else:
+                    asym_s = f" | 左右面积比 {pc['left_right_area_ratio']}" if pc.get("left_right_area_ratio") is not None else ""
+                    reason_lines.append(
+                        f"{{200}}_pc 物理峰形：FWHM={pc['envelope_fwhm_deg']:.3f}°，子峰数={pc['n_subpeaks']}，劈裂={pc['splitting_deg']:.3f}°{asym_s}"
+                    )
             lbpf = ev.get("conditional_physics_fit", {})
             if lbpf.get("available"):
-                reason_lines.append(
-                    f"条件相对晶格 LBPF（非 Rietveld）：a={lbpf['a_angstrom']:.4f} Å，c={lbpf['c_angstrom']:.4f} Å，c/a={lbpf['c_over_a']:.4f}，R_prof={lbpf['r_prof']:.3f}"
-                )
+                if lang == "en":
+                    reason_lines.append(
+                        f"Conditional LBPF (non-Rietveld): a={lbpf['a_angstrom']:.4f} A, c={lbpf['c_angstrom']:.4f} A, c/a={lbpf['c_over_a']:.4f}, R_prof={lbpf['r_prof']:.3f}"
+                    )
+                else:
+                    reason_lines.append(
+                        f"条件相对晶格 LBPF（非 Rietveld）：a={lbpf['a_angstrom']:.4f} Å，c={lbpf['c_angstrom']:.4f} Å，c/a={lbpf['c_over_a']:.4f}，R_prof={lbpf['r_prof']:.3f}"
+                    )
             if reason_lines:
                 self.lbl_reasons.setText("• " + "\n• ".join(reason_lines))
             else:
